@@ -1,0 +1,1092 @@
+{
+  "updated_at": "2026-12-18",
+  "source_note": "城市特色词条：美食、饮品、文化民俗、玩法体验、街巷与季节特色；不含具体店铺、地址与营业信息。",
+  "categories": [
+    "美食",
+    "饮品",
+    "文化民俗",
+    "玩法体验",
+    "街巷",
+    "季节特色"
+  ],
+  "cities": {
+    "深圳": [
+      {
+        "term": "沙井蚝",
+        "category": "美食",
+        "aliases": [
+          "沙井生蚝",
+          "生蚝"
+        ]
+      },
+      {
+        "term": "公明烧鹅",
+        "category": "美食",
+        "aliases": [
+          "烧鹅"
+        ]
+      },
+      {
+        "term": "客家酿豆腐",
+        "category": "美食",
+        "aliases": [
+          "酿豆腐"
+        ]
+      },
+      {
+        "term": "椰子鸡",
+        "category": "美食",
+        "aliases": [
+          "椰子鸡火锅"
+        ]
+      },
+      {
+        "term": "潮汕牛肉火锅",
+        "category": "美食",
+        "aliases": [
+          "牛肉火锅"
+        ]
+      },
+      {
+        "term": "盆菜",
+        "category": "美食",
+        "aliases": [
+          "大盆菜"
+        ]
+      },
+      {
+        "term": "肠粉",
+        "category": "美食",
+        "aliases": [
+          "拉肠",
+          "布拉肠"
+        ]
+      },
+      {
+        "term": "啫啫煲",
+        "category": "美食",
+        "aliases": [
+          "啫煲"
+        ]
+      },
+      {
+        "term": "海鲜大排档",
+        "category": "美食",
+        "aliases": [
+          "海鲜排档"
+        ]
+      },
+      {
+        "term": "客家艾粄",
+        "category": "美食",
+        "aliases": [
+          "艾粄",
+          "艾糍"
+        ]
+      },
+      {
+        "term": "广式糖水",
+        "category": "饮品",
+        "aliases": [
+          "糖水"
+        ]
+      },
+      {
+        "term": "凉茶",
+        "category": "饮品",
+        "aliases": []
+      },
+      {
+        "term": "手打柠檬茶",
+        "category": "饮品",
+        "aliases": [
+          "柠檬茶"
+        ]
+      },
+      {
+        "term": "客家围屋",
+        "category": "文化民俗",
+        "aliases": [
+          "围屋",
+          "客家围"
+        ]
+      },
+      {
+        "term": "舞麒麟",
+        "category": "文化民俗",
+        "aliases": [
+          "麒麟舞"
+        ]
+      },
+      {
+        "term": "咸水歌",
+        "category": "文化民俗",
+        "aliases": []
+      },
+      {
+        "term": "义工文化",
+        "category": "文化民俗",
+        "aliases": [
+          "红马甲"
+        ]
+      },
+      {
+        "term": "拓荒牛精神",
+        "category": "文化民俗",
+        "aliases": [
+          "拓荒牛"
+        ]
+      },
+      {
+        "term": "滨海骑行",
+        "category": "玩法体验",
+        "aliases": [
+          "海边骑行"
+        ]
+      },
+      {
+        "term": "登高看城",
+        "category": "玩法体验",
+        "aliases": [
+          "爬山",
+          "登山"
+        ]
+      },
+      {
+        "term": "冬季观鸟",
+        "category": "玩法体验",
+        "aliases": [
+          "看候鸟",
+          "观候鸟"
+        ]
+      },
+      {
+        "term": "海边看日落",
+        "category": "玩法体验",
+        "aliases": [
+          "日落",
+          "晚霞"
+        ]
+      },
+      {
+        "term": "逛创意园",
+        "category": "玩法体验",
+        "aliases": [
+          "创意园"
+        ]
+      },
+      {
+        "term": "公园之城",
+        "category": "玩法体验",
+        "aliases": [
+          "千园之城"
+        ]
+      },
+      {
+        "term": "东门老街",
+        "category": "街巷",
+        "aliases": [
+          "东门"
+        ]
+      },
+      {
+        "term": "城中村烟火",
+        "category": "街巷",
+        "aliases": [
+          "城中村"
+        ]
+      },
+      {
+        "term": "龙舟水",
+        "category": "季节特色",
+        "aliases": [
+          "雨季"
+        ]
+      },
+      {
+        "term": "台风季",
+        "category": "季节特色",
+        "aliases": [
+          "台风"
+        ]
+      },
+      {
+        "term": "簕杜鹃",
+        "category": "季节特色",
+        "aliases": [
+          "勒杜鹃",
+          "三角梅"
+        ]
+      },
+      {
+        "term": "回南天",
+        "category": "季节特色",
+        "aliases": [
+          "回潮"
+        ]
+      }
+    ],
+    "杭州": [
+      {
+        "term": "西湖醋鱼",
+        "category": "美食",
+        "aliases": [
+          "醋鱼"
+        ]
+      },
+      {
+        "term": "东坡肉",
+        "category": "美食",
+        "aliases": []
+      },
+      {
+        "term": "龙井虾仁",
+        "category": "美食",
+        "aliases": []
+      },
+      {
+        "term": "片儿川",
+        "category": "美食",
+        "aliases": [
+          "片川"
+        ]
+      },
+      {
+        "term": "叫花鸡",
+        "category": "美食",
+        "aliases": [
+          "叫化鸡"
+        ]
+      },
+      {
+        "term": "定胜糕",
+        "category": "美食",
+        "aliases": []
+      },
+      {
+        "term": "葱包桧",
+        "category": "美食",
+        "aliases": [
+          "葱包烩"
+        ]
+      },
+      {
+        "term": "杭州酱鸭",
+        "category": "美食",
+        "aliases": [
+          "酱鸭"
+        ]
+      },
+      {
+        "term": "杭州小笼包",
+        "category": "美食",
+        "aliases": [
+          "小笼包"
+        ]
+      },
+      {
+        "term": "猫耳朵",
+        "category": "美食",
+        "aliases": [
+          "猫耳朵面"
+        ]
+      },
+      {
+        "term": "西湖龙井",
+        "category": "饮品",
+        "aliases": [
+          "龙井茶",
+          "龙井"
+        ]
+      },
+      {
+        "term": "九曲红梅",
+        "category": "饮品",
+        "aliases": [
+          "红茶"
+        ]
+      },
+      {
+        "term": "桂花龙井",
+        "category": "饮品",
+        "aliases": [
+          "桂花茶"
+        ]
+      },
+      {
+        "term": "杭白菊",
+        "category": "饮品",
+        "aliases": [
+          "菊花茶"
+        ]
+      },
+      {
+        "term": "白蛇传传说",
+        "category": "文化民俗",
+        "aliases": [
+          "白蛇传"
+        ]
+      },
+      {
+        "term": "梁祝传说",
+        "category": "文化民俗",
+        "aliases": [
+          "梁祝"
+        ]
+      },
+      {
+        "term": "南宋文化",
+        "category": "文化民俗",
+        "aliases": [
+          "宋韵",
+          "南宋"
+        ]
+      },
+      {
+        "term": "越剧",
+        "category": "文化民俗",
+        "aliases": []
+      },
+      {
+        "term": "丝绸文化",
+        "category": "文化民俗",
+        "aliases": [
+          "杭绸"
+        ]
+      },
+      {
+        "term": "环湖骑行",
+        "category": "玩法体验",
+        "aliases": [
+          "骑行"
+        ]
+      },
+      {
+        "term": "摇橹船",
+        "category": "玩法体验",
+        "aliases": [
+          "手摇船"
+        ]
+      },
+      {
+        "term": "问茶品茗",
+        "category": "玩法体验",
+        "aliases": [
+          "喝茶",
+          "品茶"
+        ]
+      },
+      {
+        "term": "钱塘观潮",
+        "category": "玩法体验",
+        "aliases": [
+          "观潮"
+        ]
+      },
+      {
+        "term": "逛运河",
+        "category": "玩法体验",
+        "aliases": [
+          "运河"
+        ]
+      },
+      {
+        "term": "清河坊",
+        "category": "街巷",
+        "aliases": [
+          "河坊街"
+        ]
+      },
+      {
+        "term": "小河直街",
+        "category": "街巷",
+        "aliases": []
+      },
+      {
+        "term": "黄梅天",
+        "category": "季节特色",
+        "aliases": [
+          "梅雨",
+          "梅雨季"
+        ]
+      },
+      {
+        "term": "赏桂季",
+        "category": "季节特色",
+        "aliases": [
+          "桂花",
+          "桂花季"
+        ]
+      },
+      {
+        "term": "春茶季",
+        "category": "季节特色",
+        "aliases": [
+          "采茶",
+          "明前茶"
+        ]
+      },
+      {
+        "term": "西湖荷花",
+        "category": "季节特色",
+        "aliases": [
+          "荷花季"
+        ]
+      }
+    ],
+    "成都": [
+      {
+        "term": "四川火锅",
+        "category": "美食",
+        "aliases": [
+          "成都火锅",
+          "麻辣火锅",
+          "火锅"
+        ]
+      },
+      {
+        "term": "串串香",
+        "category": "美食",
+        "aliases": [
+          "串串"
+        ]
+      },
+      {
+        "term": "冒菜",
+        "category": "美食",
+        "aliases": [
+          "冒菜"
+        ]
+      },
+      {
+        "term": "麻婆豆腐",
+        "category": "美食",
+        "aliases": [
+          "麻婆豆腐"
+        ]
+      },
+      {
+        "term": "回锅肉",
+        "category": "美食",
+        "aliases": [
+          "回锅肉"
+        ]
+      },
+      {
+        "term": "担担面",
+        "category": "美食",
+        "aliases": [
+          "担担面"
+        ]
+      },
+      {
+        "term": "甜水面",
+        "category": "美食",
+        "aliases": [
+          "甜水面"
+        ]
+      },
+      {
+        "term": "龙抄手",
+        "category": "美食",
+        "aliases": [
+          "抄手",
+          "红油抄手"
+        ]
+      },
+      {
+        "term": "钟水饺",
+        "category": "美食",
+        "aliases": [
+          "水饺"
+        ]
+      },
+      {
+        "term": "钵钵鸡",
+        "category": "美食",
+        "aliases": [
+          "钵钵鸡"
+        ]
+      },
+      {
+        "term": "兔头",
+        "category": "美食",
+        "aliases": [
+          "双流兔头",
+          "啃兔头"
+        ]
+      },
+      {
+        "term": "盖碗茶",
+        "category": "饮品",
+        "aliases": [
+          "盖碗儿茶",
+          "花茶"
+        ]
+      },
+      {
+        "term": "冰粉",
+        "category": "饮品",
+        "aliases": [
+          "红糖冰粉"
+        ]
+      },
+      {
+        "term": "竹叶青",
+        "category": "饮品",
+        "aliases": [
+          "竹叶青茶"
+        ]
+      },
+      {
+        "term": "川剧变脸",
+        "category": "文化民俗",
+        "aliases": [
+          "变脸"
+        ]
+      },
+      {
+        "term": "蜀绣",
+        "category": "文化民俗",
+        "aliases": []
+      },
+      {
+        "term": "摆龙门阵",
+        "category": "文化民俗",
+        "aliases": [
+          "龙门阵"
+        ]
+      },
+      {
+        "term": "茶馆文化",
+        "category": "文化民俗",
+        "aliases": [
+          "老茶馆"
+        ]
+      },
+      {
+        "term": "大熊猫文化",
+        "category": "文化民俗",
+        "aliases": [
+          "熊猫",
+          "大熊猫"
+        ]
+      },
+      {
+        "term": "采耳",
+        "category": "玩法体验",
+        "aliases": [
+          "掏耳朵"
+        ]
+      },
+      {
+        "term": "看川剧",
+        "category": "玩法体验",
+        "aliases": [
+          "川剧"
+        ]
+      },
+      {
+        "term": "绿道骑行",
+        "category": "玩法体验",
+        "aliases": [
+          "骑行"
+        ]
+      },
+      {
+        "term": "逛公园",
+        "category": "玩法体验",
+        "aliases": [
+          "晒太阳"
+        ]
+      },
+      {
+        "term": "夜游锦江",
+        "category": "玩法体验",
+        "aliases": [
+          "锦江夜游"
+        ]
+      },
+      {
+        "term": "宽窄巷子",
+        "category": "街巷",
+        "aliases": [
+          "宽窄巷"
+        ]
+      },
+      {
+        "term": "锦里",
+        "category": "街巷",
+        "aliases": [
+          "锦里古街"
+        ]
+      },
+      {
+        "term": "春熙路",
+        "category": "街巷",
+        "aliases": [
+          "春熙路商圈"
+        ]
+      },
+      {
+        "term": "银杏季",
+        "category": "季节特色",
+        "aliases": [
+          "银杏"
+        ]
+      },
+      {
+        "term": "芙蓉花",
+        "category": "季节特色",
+        "aliases": [
+          "木芙蓉"
+        ]
+      },
+      {
+        "term": "盆地阴天",
+        "category": "季节特色",
+        "aliases": [
+          "阴天",
+          "少太阳"
+        ]
+      }
+    ],
+    "西安": [
+      {
+        "term": "肉夹馍",
+        "category": "美食",
+        "aliases": [
+          "夹馍"
+        ]
+      },
+      {
+        "term": "牛羊肉泡馍",
+        "category": "美食",
+        "aliases": [
+          "泡馍",
+          "羊肉泡馍"
+        ]
+      },
+      {
+        "term": "凉皮",
+        "category": "美食",
+        "aliases": [
+          "陕西凉皮",
+          "擀面皮"
+        ]
+      },
+      {
+        "term": "油泼面",
+        "category": "美食",
+        "aliases": [
+          "油泼辣子面"
+        ]
+      },
+      {
+        "term": "臊子面",
+        "category": "美食",
+        "aliases": [
+          "岐山臊子面"
+        ]
+      },
+      {
+        "term": "biangbiang面",
+        "category": "美食",
+        "aliases": [
+          "biang面",
+          "裤带面"
+        ]
+      },
+      {
+        "term": "肉丸胡辣汤",
+        "category": "美食",
+        "aliases": [
+          "胡辣汤"
+        ]
+      },
+      {
+        "term": "甑糕",
+        "category": "美食",
+        "aliases": []
+      },
+      {
+        "term": "葫芦鸡",
+        "category": "美食",
+        "aliases": [
+          "葫芦鸡"
+        ]
+      },
+      {
+        "term": "水盆羊肉",
+        "category": "美食",
+        "aliases": [
+          "水盆"
+        ]
+      },
+      {
+        "term": "柿子饼",
+        "category": "美食",
+        "aliases": [
+          "黄桂柿子饼"
+        ]
+      },
+      {
+        "term": "冰峰",
+        "category": "饮品",
+        "aliases": [
+          "冰峰汽水"
+        ]
+      },
+      {
+        "term": "黄桂稠酒",
+        "category": "饮品",
+        "aliases": [
+          "稠酒"
+        ]
+      },
+      {
+        "term": "酸梅汤",
+        "category": "饮品",
+        "aliases": [
+          "乌梅汤"
+        ]
+      },
+      {
+        "term": "秦腔",
+        "category": "文化民俗",
+        "aliases": [
+          "秦腔戏"
+        ]
+      },
+      {
+        "term": "皮影戏",
+        "category": "文化民俗",
+        "aliases": [
+          "皮影"
+        ]
+      },
+      {
+        "term": "剪纸",
+        "category": "文化民俗",
+        "aliases": [
+          "窗花"
+        ]
+      },
+      {
+        "term": "城墙文化",
+        "category": "文化民俗",
+        "aliases": [
+          "城墙根"
+        ]
+      },
+      {
+        "term": "唐风古韵",
+        "category": "文化民俗",
+        "aliases": [
+          "大唐文化",
+          "唐文化"
+        ]
+      },
+      {
+        "term": "登城墙",
+        "category": "玩法体验",
+        "aliases": [
+          "城墙骑行"
+        ]
+      },
+      {
+        "term": "听秦腔",
+        "category": "玩法体验",
+        "aliases": [
+          "听戏"
+        ]
+      },
+      {
+        "term": "逛夜市",
+        "category": "玩法体验",
+        "aliases": [
+          "夜市"
+        ]
+      },
+      {
+        "term": "汉服体验",
+        "category": "玩法体验",
+        "aliases": [
+          "唐装",
+          "汉服"
+        ]
+      },
+      {
+        "term": "钟鼓楼打卡",
+        "category": "玩法体验",
+        "aliases": [
+          "钟楼",
+          "鼓楼"
+        ]
+      },
+      {
+        "term": "回民街",
+        "category": "街巷",
+        "aliases": [
+          "回坊",
+          "回民小吃街"
+        ]
+      },
+      {
+        "term": "永兴坊",
+        "category": "街巷",
+        "aliases": [
+          "永兴坊非遗美食街"
+        ]
+      },
+      {
+        "term": "书院门",
+        "category": "街巷",
+        "aliases": [
+          "书院门文化街"
+        ]
+      },
+      {
+        "term": "银杏秋景",
+        "category": "季节特色",
+        "aliases": [
+          "银杏"
+        ]
+      },
+      {
+        "term": "秋高气爽",
+        "category": "季节特色",
+        "aliases": [
+          "秋季"
+        ]
+      },
+      {
+        "term": "冬雪",
+        "category": "季节特色",
+        "aliases": [
+          "雪景",
+          "城墙雪景"
+        ]
+      }
+    ],
+    "三亚": [
+      {
+        "term": "文昌鸡",
+        "category": "美食",
+        "aliases": [
+          "白切鸡"
+        ]
+      },
+      {
+        "term": "东山羊",
+        "category": "美食",
+        "aliases": [
+          "红焖东山羊"
+        ]
+      },
+      {
+        "term": "和乐蟹",
+        "category": "美食",
+        "aliases": [
+          "清蒸和乐蟹"
+        ]
+      },
+      {
+        "term": "加积鸭",
+        "category": "美食",
+        "aliases": [
+          "白切鸭"
+        ]
+      },
+      {
+        "term": "椰子饭",
+        "category": "美食",
+        "aliases": [
+          "椰子船"
+        ]
+      },
+      {
+        "term": "清补凉",
+        "category": "美食",
+        "aliases": [
+          "椰奶清补凉"
+        ]
+      },
+      {
+        "term": "抱罗粉",
+        "category": "美食",
+        "aliases": [
+          "抱罗粉"
+        ]
+      },
+      {
+        "term": "海南粉",
+        "category": "美食",
+        "aliases": [
+          "腌粉"
+        ]
+      },
+      {
+        "term": "陵水酸粉",
+        "category": "美食",
+        "aliases": [
+          "酸粉"
+        ]
+      },
+      {
+        "term": "海鲜加工",
+        "category": "美食",
+        "aliases": [
+          "海鲜加工店",
+          "海鲜市场"
+        ]
+      },
+      {
+        "term": "鲜榨椰汁",
+        "category": "饮品",
+        "aliases": [
+          "椰子水",
+          "青椰"
+        ]
+      },
+      {
+        "term": "老盐柠檬水",
+        "category": "饮品",
+        "aliases": [
+          "老盐柠檬"
+        ]
+      },
+      {
+        "term": "椰子糖",
+        "category": "饮品",
+        "aliases": [
+          "椰糖"
+        ]
+      },
+      {
+        "term": "炒冰",
+        "category": "饮品",
+        "aliases": [
+          "水果炒冰"
+        ]
+      },
+      {
+        "term": "黎族文化",
+        "category": "文化民俗",
+        "aliases": [
+          "黎族"
+        ]
+      },
+      {
+        "term": "黎锦",
+        "category": "文化民俗",
+        "aliases": [
+          "黎族织锦"
+        ]
+      },
+      {
+        "term": "三月三",
+        "category": "文化民俗",
+        "aliases": [
+          "三月三节"
+        ]
+      },
+      {
+        "term": "疍家渔村",
+        "category": "文化民俗",
+        "aliases": [
+          "疍家",
+          "渔排"
+        ]
+      },
+      {
+        "term": "赶海",
+        "category": "玩法体验",
+        "aliases": [
+          "赶海抓蟹"
+        ]
+      },
+      {
+        "term": "潜水",
+        "category": "玩法体验",
+        "aliases": [
+          "浮潜",
+          "深潜"
+        ]
+      },
+      {
+        "term": "冲浪",
+        "category": "玩法体验",
+        "aliases": [
+          "冲浪看海"
+        ]
+      },
+      {
+        "term": "帆船游艇",
+        "category": "玩法体验",
+        "aliases": [
+          "帆船",
+          "游艇"
+        ]
+      },
+      {
+        "term": "海边看日落",
+        "category": "玩法体验",
+        "aliases": [
+          "日落",
+          "椰梦长廊"
+        ]
+      },
+      {
+        "term": "热带雨林徒步",
+        "category": "玩法体验",
+        "aliases": [
+          "雨林徒步"
+        ]
+      },
+      {
+        "term": "泡温泉",
+        "category": "玩法体验",
+        "aliases": [
+          "温泉"
+        ]
+      },
+      {
+        "term": "第一市场",
+        "category": "街巷",
+        "aliases": [
+          "三亚第一市场"
+        ]
+      },
+      {
+        "term": "后海村",
+        "category": "街巷",
+        "aliases": [
+          "后海"
+        ]
+      },
+      {
+        "term": "台风季",
+        "category": "季节特色",
+        "aliases": [
+          "台风"
+        ]
+      },
+      {
+        "term": "冬季避寒",
+        "category": "季节特色",
+        "aliases": [
+          "候鸟季",
+          "避寒"
+        ]
+      },
+      {
+        "term": "凤凰木花期",
+        "category": "季节特色",
+        "aliases": [
+          "凤凰花"
+        ]
+      }
+    ]
+  }
+}

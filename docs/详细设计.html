@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾程 Tripick · 详细设计 v0.18</title>
+<style>
+  :root {
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --ink: #1F2933;
+    --ink2: #3D4854;
+    --weak: #8A939E;
+    --line: #E8ECF1;
+    --orange: #FF7A45;
+    --orange-deep: #F26A2E;
+    --orange-soft: #FFEDE3;
+    --blue: #3FA9F5;
+    --blue-soft: #E3F1FF;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); line-height: 1.75;
+    font-family: Inter, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 16px 56px; }
+  header h1 { font-size: 26px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header .meta { font-size: 13px; color: var(--weak); }
+  .toc { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 18px; }
+  .toc a {
+    font-size: 12px; color: var(--ink2); text-decoration: none; background: var(--card);
+    border: 1px solid var(--line); padding: 4px 12px; border-radius: 99px;
+  }
+  .toc a:hover { border-color: var(--orange); color: var(--orange-deep); }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 20px 14px; margin: 0 0 16px;
+  }
+  h2 { font-size: 18px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  h2 .no {
+    display: inline-flex; width: 26px; height: 26px; border-radius: 8px;
+    background: var(--orange-soft); color: var(--orange-deep);
+    font-size: 13px; align-items: center; justify-content: center; font-weight: 800;
+  }
+  h3 { font-size: 14px; font-weight: 700; margin: 16px 0 6px; }
+  p, li { font-size: 13.5px; color: var(--ink2); margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 10px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--weak); font-weight: 600; font-size: 12px; background: #FAFBFD; }
+  code {
+    font-family: var(--mono); font-size: 12px; background: #F1F4F8;
+    color: #3D4854; padding: 1px 5px; border-radius: 5px;
+  }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .tag.drop { background: #FDE8E8; color: #D64545; }
+  .tag.ok { background: #E6F7F0; color: #1F9D6B; }
+  .tag.todo { background: #FFF4E0; color: #C97A12; }
+  .tag.blue { background: var(--blue-soft); color: #2B93E3; }
+  .callout {
+    background: #FAFBFD; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 13px; color: var(--ink2); margin: 8px 0;
+  }
+  ol, ul { padding-left: 20px; margin: 6px 0; }
+  .note { font-size: 12px; color: var(--weak); }
+  .strike { text-decoration: line-through; color: #A3AAB4; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 10px; }
+  .flow span {
+    font-size: 12px; background: var(--orange-soft); color: #8A3C1B;
+    border-radius: 99px; padding: 3px 10px;
+  }
+  .flow i { font-style: normal; color: var(--weak); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>拾程 Tripick · 详细设计</h1>
+    <div class="meta">v0.18 · 2026-12-21 · 本设计已落到代码：知识库景点库已录入 30 城 × 15 = 450 条（city_spots.json）；槽位（去 origin / transport）、追问、state、知识库景点（收录城市补证据 / 未收录用示例）、选点（按人/属性/兴趣/预算/防扎堆，solo 每天 4 个）、排程（餐占位、23:00 上限、带娃带爸妈不排晚上）、检索源博查；pytest 全绿。v0.9：餐占位拆段（segment=start/continue）、家庭日 19:00–20:30 晚餐占位固定追加、候选不足提示、summary 校验 ≤50、住宿卡片显示 poi_id 与出处、文案与生命周期措辞对齐代码。v0.10：7.4 补“无任何景点排入时不追加晚餐占位”；7.6 更正 23:30 超时用例归属（test_agent_graph）。v0.11：补知识库资料录入情况（30 城 × 15 = 450 条）与 city_terms 改为检索线索。v0.12：COMPOSE 回复校验接入 diagnostics（数字白名单含诊断数字、必须含卡点词、不许可行口吻）；补 3 条测试（共 128 条）。v0.13：POI 类目黑名单补“机构团体 / 公检法”（防消防中队等被核实为景点）；补 2 条测试（共 130 条）。v0.14：<code>_day_problem</code> 跨午夜识别（end_time &lt; start_time → 次日，仍报“太晚”）；补 2 条测试（共 132 条）。v0.15：排程诊断退回时选点目标数每退一次 −1（下限 1 / 必去点数，见 6.1 / 6.2 / 7.2）；补 2 条测试（共 134 条）。v0.16：收录城市不再按人群粗筛，知识库 15 景点全量补证据（每景 top-2 / 上限 30 / 核实上限 15）；检索词改“城市 景点名”；证据与核实支持简称（去城市前缀 / 通用后缀）与别名；杭州补“断桥残雪→断桥、苏堤春晓→苏堤”别名；共 136 条测试。v0.17：未收录城市检索词改固定骨架 4 条（必去景点 / 热门景点排名 / 景点推荐+兴趣 / N天行程攻略+人群）+ 必去 / 词条 / 假期补 3 条，上限 7 条、证据上限 21；EXTRACT 提示词改为“尽量抽全 + 优先代表性”，共 138 条测试。v0.18：点名排除支持别名 / 简称 / 复合名分段；腾讯官方名替换后原名留 aliases；“换一批”在既有排除项上累加不清空；共 140 条测试。</div>
+  </header>
+
+  <nav class="toc">
+    <a href="#slots">1 槽位</a>
+    <a href="#clarify">2 追问</a>
+    <a href="#state">3 全局 state</a>
+    <a href="#changes">4 改动清单</a>
+    <a href="#kb">5 知识库设计</a>
+    <a href="#select">6 选点设计</a>
+    <a href="#schedule">7 排程设计</a>
+    <a href="#entry">8 入口路由</a>
+    <a href="#search">9 检索证据</a>
+    <a href="#extract">10 抽取核实</a>
+    <a href="#feedback">11 反馈</a>
+    <a href="#output">12 输出</a>
+    <a href="#errors">13 错误兜底</a>
+    <a href="#prompts">14 提示词</a>
+  </nav>
+
+  <section id="slots">
+    <h2><span class="no">1</span>槽位设计</h2>
+
+    <h3>1.1 必填 5 项（固定顺序，缺一即追问）</h3>
+    <table>
+      <thead><tr><th>槽位</th><th>字段</th><th>合法值 / 规则</th><th>非法或不明确时</th></tr></thead>
+      <tbody>
+        <tr><td>城市</td><td><code>city</code></td><td>非空字符串（去掉首尾空格）</td><td>缺失 → 追问</td></tr>
+        <tr><td>天数</td><td><code>days</code></td><td>正整数</td><td>0、负数、小数 → 作废并记假设，再追问</td></tr>
+        <tr><td>出发日期</td><td><code>start_date</code></td><td>YYYY-MM-DD，且不早于今天</td><td>过去日期、非法日期 → 作废；用户无日期说法时模型自编的日期直接丢弃，改用规则兜底（今天/明天/后天/周末/具体日期）</td></tr>
+        <tr><td>总预算</td><td><code>budget_total</code></td><td>非负整数</td><td>负数/非法 → 作废；说“不设预算” → 记假设“未设上限”，<b>不算缺项</b></td></tr>
+        <tr><td>同行人</td><td><code>party</code></td><td>枚举：<code>solo</code> 一个人 / <code>couple</code> 情侣 / <code>friends</code> 朋友 / <code>family_kids</code> 带娃 / <code>family_elders</code> 带爸妈 / <code>unknown</code> 未明确</td><td>枚举外的值 → 归为 <code>unknown</code> 并记假设</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.2 选填（有就抽，不追问）与推导项</h3>
+    <table>
+      <thead><tr><th>字段</th><th>含义</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td><code>interests</code></td><td>兴趣</td><td>字符串列表；模型给字符串时按逗号/顿号拆</td></tr>
+        <tr><td><code>must_go</code></td><td>必去的地点</td><td>字符串列表；选点时若在候选池里必须入选</td></tr>
+        <tr><td><code>pace</code></td><td>节奏</td><td>不抽，由同行人推导：带娃/带爸妈 → <code>relaxed</code>，其余 → <code>normal</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.3 已废弃字段 <span class="tag drop">删除</span></h3>
+    <table>
+      <thead><tr><th>字段</th><th>原含义</th><th>废弃原因</th></tr></thead>
+      <tbody>
+        <tr><td><span class="strike"><code>transport</code></span></td><td>市内交通方式（地铁/步行/打车/自驾/混合）</td><td>排程固定按公共交通算路，用户不用提前选，交通方式多余</td></tr>
+        <tr><td><span class="strike"><code>origin</code></span></td><td>出发地</td><td>不做城际订票，出发地用不上</td></tr>
+      </tbody>
+    </table>
+    <p class="note">删除后 <code>constraints</code> 内部键从 10 个变为 8 个：city、days、start_date、budget_total、party、pace、interests、must_go。</p>
+
+    <h3>1.4 清洗与合并规则</h3>
+    <ul>
+      <li>非法值作废，并把原因写进 <code>assumptions</code>（如“天数不合法，已作废，请重新确认玩几天”）。</li>
+      <li>没提预算说法且没给数 → 不忘默认值，交给追问判定缺项。</li>
+      <li>合并：旧值打底保留，新值非空才覆盖；空列表不覆盖旧列表。</li>
+      <li>重新抽条件（每轮追问后）用同一套规则再洗一遍。</li>
+    </ul>
+  </section>
+
+  <section id="clarify">
+    <h2><span class="no">2</span>追问设计</h2>
+
+    <div class="flow">
+      <span>缺项判定（代码）</span><i>→</i>
+      <span>中断并发问（一轮问全）</span><i>→</i>
+      <span>用户回答</span><i>→</i>
+      <span>回槽位重抽 + 合并</span><i>→</i>
+      <span>再判缺项</span>
+    </div>
+
+    <h3>2.1 谁判定缺项</h3>
+    <ul>
+      <li>代码按必填 5 项重算，顺序固定；<b>覆盖</b>模型自己报的 missing。</li>
+      <li>例外：<code>budget_total</code> 为空但假设里有“未设预算上限” → 不算缺。</li>
+    </ul>
+
+    <h3>2.2 问句来源：写死，不用 AI 生成</h3>
+    <table>
+      <thead><tr><th>缺的字段</th><th>固定问句</th></tr></thead>
+      <tbody>
+        <tr><td><code>city</code></td><td>您想去哪个城市呀？</td></tr>
+        <tr><td><code>days</code></td><td>您打算玩几天呢？</td></tr>
+        <tr><td><code>start_date</code></td><td>您大概哪天出发比较合适？</td></tr>
+        <tr><td><code>budget_total</code></td><td>这次总预算大概多少呢？（含住宿和交通，我好帮您把花销算准）</td></tr>
+        <tr><td><code>party</code></td><td>这次您是一个人，还是和谁一起呀？（一个人 / 情侣 / 朋友 / 带娃 / 带爸妈）</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.3 轮次与止损</h3>
+    <ul>
+      <li>最多 <b>2 轮</b>；每轮把当前所有缺项一次问完，不挤牙膏。</li>
+      <li>2 轮后仍缺项：
+        <ul>
+          <li>软项给默认：预算 → “未设上限”；同行人 → <code>unknown</code>（按 2 人估算），节奏 <code>normal</code>。</li>
+          <li>硬项（城市、天数、出发日期）还缺 → <b>中止</b>：固定文案“还缺少城市、天数这几项，暂时没法排行程，补充后再发起一次吧。”</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>2.4 交互流程与边界</h3>
+    <ul>
+      <li>追问这一步<b>不调模型</b>：中断时把载荷（第几轮 / 共几轮 / 问题列表[字段, 问句]）交给页面显示，等用户输入。</li>
+      <li>用户回答作为一条用户消息追加进 <code>messages</code>，轮数 +1，回到槽位重抽再合并。</li>
+      <li>能不能追问只由缺项决定；模型只负责“抽”，不负责“问”。这样模型不能乱问、不能漏问、也不会凭空加问题。</li>
+      <li>追问中途用户改了旧条件（如改日期）照常合并覆盖。</li>
+    </ul>
+  </section>
+
+  <section id="state">
+    <h2><span class="no">3</span>全局 State</h2>
+    <div class="callout">
+      顶层 28 个字段（全部可选，节点只返回自己改的字段，由框架合并）。短期记忆，每页面会话一份，刷新会重建会话（旧 MemorySaver 由垃圾回收释放），不落盘。
+    </div>
+
+    <table>
+      <thead><tr><th>组</th><th>字段</th><th>含义</th><th>写入</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td>对话</td><td><code>messages</code></td><td>会话消息列表</td><td>各节点</td><td>只追加，不删；只存当前会话</td></tr>
+        <tr><td>对话</td><td><code>stage</code></td><td>当前走到哪一步</td><td>各节点</td><td>parse / kb_match / research / poi_verify / select / solve / done / error 等</td></tr>
+        <tr><td>约束</td><td><code>constraints</code></td><td>已抽到的条件</td><td>槽位抽取、反馈</td><td>8 个键：city、days、start_date、budget_total、party、pace、interests、must_go</td></tr>
+        <tr><td>约束</td><td><code>missing</code></td><td>缺项列表</td><td>槽位抽取</td><td>代码按 5 必填重算，顺序固定</td></tr>
+        <tr><td>约束</td><td><code>assumptions</code></td><td>假设记录</td><td>槽位抽取、反馈等</td><td>页面显示“本次采用的假设”</td></tr>
+        <tr><td>约束</td><td><code>clarify_round</code></td><td>已追问轮数</td><td>追问、槽位抽取</td><td>上限 2</td></tr>
+        <tr><td>知识库</td><td><code>kb</code></td><td>命中的词条与假期</td><td>知识库匹配</td><td>只当线索，不当证据（本版待改版，见第 5 节）</td></tr>
+        <tr><td>检索</td><td><code>search_queries</code></td><td>检索词</td><td>检索</td><td>≤ 7 条</td></tr>
+        <tr><td>检索</td><td><code>evidence</code></td><td>证据列表</td><td>检索</td><td>ev_ 编号、标题、链接、日期、旧文标记</td></tr>
+        <tr><td>检索</td><td><code>raw_candidates</code></td><td>未核实的原始候选景点</td><td>检索</td><td>来自证据抽取</td></tr>
+        <tr><td>检索</td><td><code>raw_lodgings</code></td><td>未核实的原始候选住宿</td><td>检索</td><td>来自证据抽取</td></tr>
+        <tr><td>检索</td><td><code>candidates</code></td><td>已核实景点</td><td>核实</td><td>带 verified、经纬度、地址</td></tr>
+        <tr><td>检索</td><td><code>lodgings</code></td><td>已核实住宿</td><td>核实</td><td>带 verified、经纬度、地址</td></tr>
+        <tr><td>选点排程</td><td><code>selected</code></td><td>选点结果</td><td>选点</td><td>picks（poi_id、reason、evidence_ids）+ summary；重选前清空</td></tr>
+        <tr><td>选点排程</td><td><code>itinerary</code></td><td>行程</td><td>排程</td><td>days（每天时间轴）、totals、assumptions、住宿</td></tr>
+        <tr><td>选点排程</td><td><code>diagnostics</code></td><td>不可行诊断</td><td>排程</td><td>错误码 + 文案 + 建议</td></tr>
+        <tr><td>选点排程</td><td><code>solve_retry_count</code></td><td>排程退回次数</td><td>排程</td><td>上限 2</td></tr>
+        <tr><td>反馈</td><td><code>feedback</code></td><td>反馈原文</td><td>反馈</td><td>选点时作为输入传给模型</td></tr>
+        <tr><td>反馈</td><td><code>excluded_pois</code></td><td>被排除的点</td><td>反馈</td><td>被点名或“换一批”排除的点；跨反馈累加，换城市 / 重新开始才清空</td></tr>
+        <tr><td>反馈</td><td><code>pick_target_override</code></td><td>选点数量覆盖</td><td>反馈</td><td>“太赶了” → 目标数减 1</td></tr>
+        <tr><td>反馈</td><td><code>reselect_count</code></td><td>已重选次数</td><td>反馈</td><td>上限 2，第 3 次只给提示</td></tr>
+        <tr><td>输出</td><td><code>weather</code></td><td>按日期的天气</td><td>输出</td><td>只提醒，不参与选点</td></tr>
+        <tr><td>输出</td><td><code>budget</code></td><td>预算估算</td><td>输出</td><td>餐饮 + 地铁公交；门票住宿标未核实</td></tr>
+        <tr><td>输出</td><td><code>warnings</code></td><td>提醒列表</td><td>输出</td><td>页面展示</td></tr>
+        <tr><td>输出</td><td><code>reply</code></td><td>最终回复</td><td>输出</td><td>≤ 120 字；出错时也放错误提示文案</td></tr>
+        <tr><td>输出</td><td><code>notice</code></td><td>通知</td><td>反馈等</td><td>如“已经重选过 2 次了……”</td></tr>
+        <tr><td>输出</td><td><code>citations</code></td><td>引用</td><td>输出</td><td>被选点用到的证据链接</td></tr>
+        <tr><td>输出</td><td><code>error</code></td><td>错误码</td><td>各节点</td><td>parse_failed、missing_after_clarify、search_failed、no_evidence、extract_failed、no_candidates、no_pool、no_verified_candidates、select_failed</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.1 生命周期与规则</h3>
+    <ul>
+      <li>每个页面会话一份 MemorySaver；刷新会重建会话（旧实例由 GC 回收，无显式释放）。</li>
+      <li>节点只返回变更字段，框架合并；<code>messages</code> 是追加，不覆盖。</li>
+      <li>重新抽条件时清掉上一版结果：selected、itinerary、budget、weather、warnings、citations、lodgings、reply 等归零。</li>
+      <li>反馈重选时清 selected、itinerary、diagnostics，保留 constraints、candidates、lodgings、evidence、assumptions。</li>
+      <li>新增 state 字段的流程：先改字段表（本节）→ 再改实现 → 补测试。</li>
+    </ul>
+  </section>
+
+  <section id="changes">
+    <h2><span class="no">4</span>改动清单（本版已落地）</h2>
+    <p class="note">下表为删除 transport / origin、选点数量调整与排程新增规则的落点，均已按本设计实现。</p>
+    <table>
+      <thead><tr><th>位置</th><th>改什么</th></tr></thead>
+      <tbody>
+        <tr><td><code>app/agent/constraints.py</code></td><td>删 <code>VALID_TRANSPORT</code> 常量；<code>DEFAULT_CONSTRAINTS</code> 删 origin、transport 两键；清洗里删 transport 枚举校验段，<code>("city", "origin")</code> 只留 city</td></tr>
+        <tr><td><code>docs/prompts.md</code></td><td>字段约定表删 transport 一行；PARSE 字段说明删 transport；4 个示例 JSON 的 constraints 去掉 origin、transport</td></tr>
+        <tr><td><code>scripts/flow_parse.py</code>、<code>flow_research.py</code></td><td>示例约束里去掉 origin、transport</td></tr>
+        <tr><td><code>tests/</code> 4 个文件</td><td>约束样例与断言去掉 origin、transport（agent_graph、agent_robustness、flows_e2e、script_logic）</td></tr>
+        <tr><td><code>app/agent/selecting.py</code>、<code>scripts/flow_select.py</code> · <code>per_day</code></td><td>一个人（solo）每天点数 3 → 4（带娃/带爸妈仍 2，情侣/朋友/未明确仍 3），见第 6 节</td></tr>
+        <tr><td><code>tests/</code> 里选点相关</td><td><code>test_select_per_day</code>（solo 3 → 4）；2 天 solo 用例的选点数/断言（6 → 8）</td></tr>
+        <tr><td>排程（<code>solver/route.py</code>、<code>nodes.py</code>、页面）</td><td>午餐 / 晚餐占位（暂停后继续）、最晚 23:00、带娃带爸妈不排晚上，见第 7 节</td></tr>
+        <tr><td>不动</td><td>提示词其余部分、追问逻辑、预算</td></tr>
+      </tbody>
+    </table>
+    <p class="note">验收：pytest 全绿；新增/改动断言：<code>constraints</code> 不再出现这两键。</p>
+  </section>
+
+  <section id="kb">
+    <h2><span class="no">5</span>知识库设计</h2>
+
+    <h3>5.1 定位与分工</h3>
+    <ul>
+      <li><b>知识库有收录的城市</b>：景点由知识库<b>直接给</b>（进候选）；因为知识库景点没有证据，所以<b>检索只补证据</b>——按景点名搜网页，把出处挂到景点下。</li>
+      <li><b>知识库没收录的城市</b>（比如新疆）：<b>网页检索负责景点 + 证据</b>（照旧：城市 + 关键词搜 → 抽候选）；知识库此时只当<b>辅助检索的示例</b>（few-shot）——给模型看已收录城市“景点 → 属性 → 适合人群”的写法，让它知道目标城市的“城市标识”怎么找，加速检索。</li>
+      <li>天气只做提醒、不参与选点 → <b>不做室内 / 室外属性</b>。</li>
+      <li>已收录 <b>30 座城市 × 15 个景点 = 450 条</b>（<code>knowledge/city_spots.json</code>，2026-12-19 整理自《旅游知识库.docx》；字段 name / aliases / category / activities / tags / best_for，原文 1–3 条证据链接保留在 docx 中）。</li>
+      <li>收录城市的 <b>15 个景点全部</b>进入补证据与候选流程，<b>不按同行人 / 兴趣提前粗筛</b>；人群与属性只在选点阶段做优先。</li>
+    </ul>
+
+    <h3>5.2 两类城市的链路</h3>
+    <table>
+      <thead><tr><th>城市类型</th><th>检索负责</th><th>候选从哪来</th><th>链路</th></tr></thead>
+      <tbody>
+        <tr><td><b>有收录</b></td><td>只按<b>景点名</b>搜证据（补出处）</td><td>知识库景点直接进</td><td>知识库景点 → 按名补证据 → 带 evidence_ids → 腾讯 POI 核实 → 选点</td></tr>
+        <tr><td><b>没收录</b></td><td>搜<b>景点 + 证据</b>（照旧）</td><td>网页检索 → LLM 抽候选</td><td>拼检索词 → 搜索 → 按示例抽候选 → 腾讯 POI 核实 → 选点</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><b>拿不到证据的景点直接剔除</b>：没证据不推荐；候选不足目标数时按实际数量排，并给提示（同现有“候选不足”处理）。</li>
+      <li><b>全量补证据，不做人群粗筛</b>：知识库 15 个景点全部各搜 1 次（取 top-2），检索词用 <code>城市 景点名</code>（不加“攻略 玩法”，避免搜偏）；证据上限 30 条（15 × top-2，<code>MAX_KB_EVIDENCE=30</code>）。</li>
+      <li><b>证据归属</b>：只收标题或摘要里含该景点 <b>全名 / 别名 / 简称</b>的结果，挂到该景点名下（防张冠李戴）。简称由代码派生：去城市前缀（杭州宋城→宋城）、去通用后缀（千岛湖景区→千岛湖、西溪国家湿地公园→西溪、良渚古城遗址公园→良渚古城），<code>aliases</code> 里另补了“断桥残雪→断桥、苏堤春晓→苏堤”这类约定俗成的简称。</li>
+    </ul>
+
+    <h3>5.3 提示词里的示例句（只用于没收录的城市）</h3>
+    <div class="callout">
+      参考以下广州的景点的选择方法，挑选 &lt;目标城市&gt; 的若干条景点。<br>
+      资料：&lt;已收录城市的景点条目：名称、属性标签、适合人群、活动&gt;
+    </div>
+    <p class="note">用途：让模型照着例子的写法理解目标城市的景点（城市标识是什么），不是机械照搬。</p>
+
+    <h3>5.4 一条景点的字段（草案，无 indoor）</h3>
+    <table>
+      <thead><tr><th>字段</th><th>含义</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>景点名</td><td>腾讯地图能搜到的官方名</td></tr>
+        <tr><td><code>aliases</code></td><td>别名</td><td>如“小蛮腰”，没有就空数组</td></tr>
+        <tr><td><code>category</code></td><td>类别</td><td>供排程停留时长分类用（风景名胜、公园、博物馆等）</td></tr>
+        <tr><td><code>activities</code></td><td>能干什么</td><td>短动作短语：登塔看夜景、拍照、徒步</td></tr>
+        <tr><td><code>tags</code></td><td>属性 / 体验标签</td><td>不设封闭词表，按资料整理成 2–4 个短词（如 地标、夜景、出片、浪漫）</td></tr>
+        <tr><td><code>best_for</code></td><td>适合人群</td><td>solo / couple / friends / family_kids / family_elders，可为空</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="font-family: var(--mono); font-size: 12px;">
+      {"name":"广州塔","aliases":["小蛮腰"],"category":"风景名胜","activities":["登塔看夜景","拍照"],"tags":["地标","夜景","出片"],"best_for":["couple","friends"]}
+    </div>
+
+    <h3>5.5 不做死规则，但要防同质化</h3>
+    <ul>
+      <li>人群 → 属性只作倾向与示例，<b>不做硬绑定</b>（不是“情侣只能选浪漫”）。</li>
+      <li>一批候选 / 选点不能全是同一类（不能一路逛博物馆）：给模型的要求写成“同批同类不超过一半、至少覆盖 3 个类别”，数值后面可调。</li>
+      <li>标签数量、覆盖类型不做硬上限，按资料允许的范围来。</li>
+    </ul>
+
+    <h3>5.6 老知识库过渡</h3>
+    <ul>
+      <li><code>holidays.json</code> 不动（节假日 / 寒暑假照旧用）。</li>
+      <li><code>city_terms.json</code>（5 城 × 30 词条）保留作<b>检索词条线索</b>（如未收录的深圳提到“沙井蚝”时拼检索词），不再当候选来源；景点候选以 <code>city_spots.json</code> 为准。</li>
+    </ul>
+
+    <h3>5.7 资料到位后的落地情况（已接通）</h3>
+    <ul>
+      <li>已落地：<code>knowledge/city_spots.json</code> 共 450 条（30 城 × 15），字段由《旅游知识库.docx》规则抽取；未收录城市（如深圳）仍走检索 + 示例分支。</li>
+      <li><b>有收录的城市</b>：知识库景点直接进候选 → 按景点名补搜证据（标题/摘要含景点名才收）→ 带 evidence_ids → 腾讯 POI 核实；搜不到证据的景点剔除。</li>
+      <li><b>没收录的城市</b>：网页检索照旧（景点 + 证据）；候选抽取提示词加“示例块”（用已收录城市的景点当 few-shot 示例）。</li>
+      <li>检索词拼装与选点提示词与新库对齐；文档（<code>docs/prompts.md</code>）与测试样例同步。</li>
+    </ul>
+  </section>
+
+  <section id="select">
+    <h2><span class="no">6</span>选点设计（SELECT_PROMPT）</h2>
+
+    <h3>6.1 每天点数（pick_target）</h3>
+    <table>
+      <thead><tr><th>同行人 party</th><th>每天点数</th></tr></thead>
+      <tbody>
+        <tr><td><b>一个人 <code>solo</code></b></td><td><b>4</b></td></tr>
+        <tr><td>情侣 <code>couple</code> / 朋友 <code>friends</code> / 未明确 <code>unknown</code></td><td>3</td></tr>
+        <tr><td>带娃 <code>family_kids</code> / 带爸妈 <code>family_elders</code></td><td>2</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>总数 <code>pick_target</code> = 每天点数 × 天数。</li>
+      <li>用户反馈“太赶 / 太累”时总数 −1（覆盖值，<code>pick_target_override</code>）。</li>
+      <li>排程诊断退回（<code>diagnostics</code> 非空）时总数同样 −1：第 1 次退回 −1、第 2 次再 −1（按“原目标 − 已退回次数”算），下限 1 且不低于必去点数量；候选不足时再按实际数量并给提示。</li>
+      <li>候选不足目标数时按实际数量选，并给提示（compose 的 warnings 第一条：“候选景点只有 X 个可用，比原计划的 Y 个少 Z 个，已按实际数量安排”）。</li>
+    </ul>
+
+    <h3>6.2 挑选标准（按优先级，是筛选+排序，不是打分）</h3>
+    <table>
+      <thead><tr><th>顺序</th><th>依据</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>数量硬指标</td><td>正好 <code>pick_target</code> 个；只有候选不足时才全选</td></tr>
+        <tr><td>2</td><td>必去锁定</td><td><code>must_go</code> 里的地点只要在候选池就必进，不参与取舍</td></tr>
+        <tr><td>3</td><td>贴兴趣、看人</td><td>与 <code>interests</code> 最贴的优先；结合同行人与节奏（带娃 / 带爸妈 = 轻松）</td></tr>
+        <tr><td>4</td><td>预算</td><td>预算有上限时避开“贵且非必去”的点（是否超支由后端算，模型不算）；天气只做提醒、不参与选点</td></tr>
+        <tr><td>5</td><td>理由要有出处</td><td>每条 pick 挂 1–3 个该候选自己的 <code>evidence_ids</code>；理由 5–80 字，只能用候选 / 证据里的事实，不出现输入外的数字</td></tr>
+        <tr><td>6</td><td>覆盖反馈与诊断</td><td>有反馈：按反馈重调（“太赶” → 更集中顺路；已排除的点不能再选）；有诊断（排程退回）：<code>$pick_target</code> 已 −1，按新目标选满，优先去掉最绕路 / 最易被挤掉的点，其余换更近更顺路的候选</td></tr>
+      </tbody>
+    </table>
+    <p class="note">选点只输出扁平 picks，不排“哪天去哪个”；分天由排程按经度切片。</p>
+
+    <h3>6.3 喂给模型的输入</h3>
+    <p>约束、假设列表、候选池（poi_id / name / category / tags / activities / best_for / evidence_ids）、证据（核对理由用）、诊断（首次为 null）、<code>pick_target</code>、反馈（首次为 null）。天气不传给模型（只提醒）。</p>
+
+    <h3>6.4 输出与硬校验</h3>
+    <ul>
+      <li>输出：<code>{"picks":[{"poi_id","reason","evidence_ids"}],"summary"}</code>；summary ≤50 字。</li>
+      <li>硬校验（代码）：poi_id 在池内且已核实、不重复、数量正好等于目标、必去全覆盖、理由 5–80 字、过禁词表、不出现输入外数字、<code>evidence_ids</code> ⊆ 该候选证据。</li>
+      <li>校验失败重试 1 次 → 仍失败用规则兜底（必去优先、按候选顺序选满，理由用候选摘要）。重选最多 2 次（第 3 次只给提示）。</li>
+    </ul>
+
+    <h3>6.5 现状</h3>
+    <ul>
+      <li>候选池已带 <code>tags / activities / best_for</code>（收录城市来自知识库景点；未收录城市这三个字段暂为空，靠名字、类别与证据摘要判断）。</li>
+      <li>防同质化（同批同类不超过一半、至少覆盖 3 个类别，见 5.5）已写入 SELECT_PROMPT。</li>
+      <li>每天点数 solo=4 已生效（见 6.1）。</li>
+    </ul>
+  </section>
+
+  <section id="schedule">
+    <h2><span class="no">7</span>排程设计</h2>
+
+    <h3>7.1 输入与产出</h3>
+    <ul>
+      <li>输入：已选中的景点（poi_id / 名称 / 经纬度 / category）、天数、出发日期、已核实住宿（仅多天用）、路线矩阵。</li>
+      <li>产出：<code>itinerary.days[]</code>（date、start_time、end_time、total_travel_min、total_km、items[]、start_anchor、end_anchor、return_leg）+ totals。</li>
+      <li>纯算法，不调模型；先有选点才排程。</li>
+    </ul>
+
+    <h3>7.2 现有计算步骤</h3>
+    <table>
+      <thead><tr><th>步骤</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td>分天</td><td>按经度从西到东（同经度按纬度）排序，再按天数均分；余数天数多 1 个</td></tr>
+        <tr><td>住宿锚点</td><td>仅多天行程；从已核实住宿里挑直线离景点群质心最近的一家</td></tr>
+        <tr><td>路线矩阵</td><td>景点 + 住宿两两调腾讯路线（transit 优先地铁 → 失败试 walk → 再失败直线估算并标 estimated）；SQLite 缓存 7 天；请求间隔 ≥0.3s；单次重试 2 次</td></tr>
+        <tr><td>单日排序</td><td>总路上耗时最小（起点→首站、末站→终点计入）；≤8 个点全排列，>8 个点多起点最近邻；平手按起点序号 + poi_id 稳定</td></tr>
+        <tr><td>时间轴</td><td>每天 09:30 开始；停留时长按 category：游乐场 180、国家级 150、风景名胜 / 植物园 / 博物馆 120、公园 90、默认 120 分钟；路线段用矩阵耗时</td></tr>
+        <tr><td>路线形态</td><td>单天 / 无住宿：景点→景点；多天：第 1 天景点→住宿，中间天住宿→景点→住宿，最后一天住宿→景点</td></tr>
+        <tr><td>可行性校验</td><td>没排到景点 / 太晚（> 23:00，或跨午夜回绕成次日 00:xx / 01:xx 也算）/ 当天路上 &gt; 180 分钟 → 诊断 <code>day_overpacked</code> → 回选点（每次退回目标数 −1，见 6.1），最多 2 次；还不行带诊断输出</td></tr>
+      </tbody>
+    </table>
+
+    <h3>7.3 吃饭占位（本轮新增）</h3>
+    <table>
+      <thead><tr><th>餐</th><th>时段</th><th>时长</th></tr></thead>
+      <tbody>
+        <tr><td>午餐</td><td>11:30–13:00</td><td>90 分钟</td></tr>
+        <tr><td>晚餐</td><td>19:00–20:30</td><td>90 分钟</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><b>暂停后继续</b>：正在进行的占用（景点停留，或跨饭点的路程段）到饭点起点暂停，插入餐占位，饭点结束后从剩余时长接着算。</li>
+      <li><b>时间轴拆分</b>：被餐点打断的景点拆成两段——前段 <code>segment=start</code>（带路上时间、理由、证据），餐占位夹在中间，后段 <code>segment=continue</code>（只有时间与停留时长）；景点计数、门票数、交通段按主段算一次。</li>
+      <li>到达或开始时间落在饭点区间内 → 先吃饭，区间结束后再开始。</li>
+      <li>当天行程没跨到饭点就结束 → 不插入。</li>
+      <li><b>显示</b>：时间轴里以占位项显示（“午餐 11:30–13:00”“晚餐 19:00–20:30”）；不算景点数、不算停留时长、不算路上时长，不计入预算（餐饮仍按 120 元/人/天）。</li>
+    </ul>
+
+    <h3>7.4 晚上与最晚结束（本轮新增）</h3>
+    <ul>
+      <li><b>最晚结束 23:00</b>：超过 23:00 结束视为“太晚”，诊断回选点（原 21:30 上限作废）；跨午夜时 <code>end_time</code> 会回绕成 00:xx / 01:xx，用 <code>end_time &lt; start_time</code> 判为跨夜，文案显示“次日 hh:mm”。</li>
+      <li><b>带娃 / 带爸妈</b>：不排晚上 —— 所有景点须在 19:00 前结束，排不进 19:00 前的 → 回选点重选；活动只受午餐占位打断，不因晚餐打断停留；当天结束后固定追加 19:00–20:30 晚餐占位（即使景点 19:00 前就结束也显示），结束时间记为 20:30。例外：当天没有任何景点排入（全部 unplaced）时不追加晚餐占位，按诊断（<code>day_overpacked</code>）处理。</li>
+      <li><b>其余人群</b>（solo / couple / friends / unknown）：20:30 后可继续排景点，最晚 23:00 结束。</li>
+    </ul>
+
+    <h3>7.5 不做（本版范围外）</h3>
+    <p>不看开放时间、闭馆日、预约、午休；不按地图聚类（只按经度切片）；住宿只挑最近的一家，不因行程换住宿。</p>
+
+    <h3>7.6 改动清单（排程，已落地）</h3>
+    <ul>
+      <li><code>app/solver/route.py</code> <code>build_day</code>：时间轴加午餐 / 晚餐占位 + 暂停后继续，被打断的景点拆成 <code>segment=start / continue</code> 两段；item 增加 <code>kind</code>（spot / lunch / dinner）与 <code>segment</code>；带娃 / 带爸妈只在当天结束后追加 19:00–20:30 晚餐占位。</li>
+      <li><code>app/agent/nodes.py</code> <code>_day_problem</code>：结束上限 21:30 → 23:00；带娃 / 带爸妈 19:00 后不得有景点（排不进 → 诊断回选点）。</li>
+      <li><code>streamlit_app.py</code>：时间轴渲染支持餐占位项与被拆开的续段（续段不重复显示理由 / 出处）；住宿卡片显示 <code>poi_id</code> 与证据编号。</li>
+      <li>测试：<code>test_solver_route</code>（饭点打断拆段、暂停续、家庭 19:00 截断、家庭晚餐占位）、<code>test_agent_graph</code>（<code>_day_problem</code> 23:00 边界与文案、22:00 起排到 23:30 触发超时、候选不足提示、summary ≤50）；示例与文档里的 21:30 同步改 23:00。</li>
+    </ul>
+  </section>
+
+  <section id="entry">
+    <h2><span class="no">8</span>入口与路由</h2>
+    <p>每来一条用户消息，先看当前状态决定当“新需求”还是“反馈”处理：</p>
+    <table>
+      <thead><tr><th>条件</th><th>走向</th></tr></thead>
+      <tbody>
+        <tr><td>上一轮报错（<code>error</code> 有值）</td><td>当新需求，重新抽条件</td></tr>
+        <tr><td>已有行程或回复（<code>itinerary</code> / <code>reply</code> 有值）</td><td>当反馈，进反馈处理</td></tr>
+        <tr><td>其余（首次或已重置）</td><td>当新需求，抽条件</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>抽条件后：缺项 → 追问；条件齐全 → 知识库匹配；出错 → 结束并告知。</li>
+      <li>反馈后：换城市 → 从头抽条件；出通知 / 出错 → 结束；其余 → 重新选点。</li>
+      <li>每步都回写 <code>stage</code>，页面按它显示进度。</li>
+    </ul>
+  </section>
+
+  <section id="search">
+    <h2><span class="no">9</span>检索与证据</h2>
+
+    <h3>9.1 检索词（规则模板，不调模型，≤7 条）</h3>
+    <table>
+      <thead><tr><th>顺序</th><th>模板</th><th>用的输入</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>城市 + “必去景点 推荐”（必带，负责热门代表性景点）</td><td>city</td></tr>
+        <tr><td>2</td><td>城市 + “热门景点 排名”（必带，负责排行榜类清单）</td><td>city</td></tr>
+        <tr><td>3</td><td>城市 + “景点 推荐” + 兴趣前 2 个（必带）</td><td>city、interests</td></tr>
+        <tr><td>4</td><td>城市 + 天数 + “天 行程 攻略” + 人群词（有天数必带，负责多日路线里出现的点）</td><td>city、days、party</td></tr>
+        <tr><td>5</td><td>必去第一个 + “开放时间 预约” + 城市</td><td>must_go</td></tr>
+        <tr><td>6</td><td>城市 + 知识库命中词条 + “推荐”（取前 1 个词条）</td><td>kb 词条</td></tr>
+        <tr><td>7</td><td>城市 + 首个假期/寒暑假 + “旅游 预约 人多”</td><td>kb 假期</td></tr>
+      </tbody>
+    </table>
+    <p class="note">前 4 条是未收录城市的固定骨架（避免只搜 1–2 条就定候选、结果又少又冷门）；后 3 条按输入补充。去重后截 7 条；没有城市不搜。收录城市不走这组模板，走“城市 景点名”补证据（见 5.2）。</p>
+
+    <h3>9.2 证据怎么来</h3>
+    <ul>
+      <li>每个检索词调<b>网页搜索</b>（博查 Web Search，`BOCHA_API_KEY`），每词取 <b>top-3</b>；按链接去重（没链接的丢）。</li>
+      <li>每条整理成证据（<code>ev_0001</code> 起自动编号，最多 <b>21</b> 条，7 词 × top-3）：<code>ev_id</code>、<code>title</code>、<code>url</code>、<code>snippet</code>、<code>media</code>（来源站点）、<code>publish_date</code>、<code>fetched_at</code>（抓取日）、<code>source_type="web"</code>、<code>is_stale</code> 旧文标记（没日期或早于今天 1 年）。知识库补证据分支例外：每景取 top-2、上限 <b>30</b> 条（15 个景点 × top-2，<code>MAX_KB_EVIDENCE=30</code>），检索词为 <code>城市 景点名</code>。</li>
+      <li><b>住宿另起一路</b>：住宿检索词 2 条（预算 ≤3000 用“性价比”，否则“舒适”；再加“民宿 青旅 推荐 住宿”），接着编号，最多 6 条；失败不致命，留空。</li>
+    </ul>
+
+    <h3>9.3 失败分类</h3>
+    <table>
+      <thead><tr><th>情况</th><th>错误码</th><th>给用户的话</th></tr></thead>
+      <tbody>
+        <tr><td>搜索请求全失败</td><td><code>search_failed</code></td><td>区分“额度用完 / 限频”和“连不上”，各一句</td></tr>
+        <tr><td>搜到 0 条证据</td><td><code>no_evidence</code></td><td>没搜到可用的网页资料，先没法定候选</td></tr>
+        <tr><td>抽取调用失败</td><td><code>extract_failed</code></td><td>网页资料没整理出可用的候选景点</td></tr>
+        <tr><td>抽完 0 个候选</td><td><code>no_candidates</code></td><td>搜到的网页里没整理出可去的景点</td></tr>
+      </tbody>
+    </table>
+    <p class="note">新知识库上线后（第 5 节）：收录城市由知识库给景点，本节只按景点名补证据；未收录城市走本节全流程 + 知识库示例。</p>
+  </section>
+
+  <section id="extract">
+    <h2><span class="no">10</span>抽候选与核实</h2>
+
+    <h3>10.1 LLM 抽候选（只摘不写）</h3>
+    <ul>
+      <li><b>一次全量</b>：全部证据（≤21 条，摘要截 500 字）一次放进提示词，一轮抽完；不逐条调、不多轮。</li>
+      <li>只认“证据里点过名 + 地图查得到的游览地”；<code>name</code> 从原文原样复制；每条挂 1–3 个真实 <code>evidence_ids</code>；摘要 ≤45 字。</li>
+      <li><b>抽全且优先代表性</b>：证据里出现的合格地点都要抽出（通常 6–12 个，硬上限 12），不能只挑最有名的两三个、也不能因知名度低或摘要短就丢；超过 12 个时才按“被多条证据提到 / 城市代表性 / 与用户兴趣相关”保留。</li>
+      <li>输出 <code>{"items":[{"name","summary","claim_type","evidence_ids"}]}</code>；最多 2 次尝试（第 2 次 max_tokens +1000）。</li>
+    </ul>
+
+    <h3>10.2 清洗（代码）</h3>
+    <ul>
+      <li>去空名；过滤明显非景点（餐厅、小吃、特产、酒店民宿、商场等词表）。</li>
+      <li><code>evidence_ids</code> 只留真实存在的，一个都没有就丢；摘要为空丢。</li>
+      <li>同（名字, 类型）合并证据；名称去重；最多 12 个名字。</li>
+      <li>住宿同理：最多 5 个；去掉“附近 / 周边 / 连锁酒店 / 酒店推荐”这类泛词。</li>
+    </ul>
+
+    <h3>10.3 腾讯 POI 核实</h3>
+    <ul>
+      <li>每个名字调腾讯地点搜索（取 5 条），按名称匹配打分取最高分：同名 6 分、包含 2 分；匹配键含景点全名、别名与简称（去城市前缀 / 去通用后缀，如 千岛湖景区→千岛湖 对上 千岛湖风景区）。</li>
+      <li>类目含 美食 / 餐饮 / 购物 / 住宿 / 生活服务 / 公司 / 机构团体 / 公检法 等 → 直接判不匹配；类目含“旅游景点” +4；名字含 入口 / 出口 / 停车场 / 售票 / 地铁站 / 公交站 → −5。分数 ≤0 视为未匹配。</li>
+      <li>命中 → 写入真实 <code>poi_id</code>、官方名、地址、区、分类、经纬度，<code>verified=true</code>；否则 <code>verified=false</code>、<code>poi_id=null</code>。</li>
+      <li>同名多条摘要合并为同一候选；景点最多核 <b>15</b> 个；住宿最多核 <b>5</b> 个（住宿类目 +4、非住宿 −3、带 停车场/入口 等 −5）。</li>
+      <li>全都没核实上 → <code>no_verified_candidates</code> 停。</li>
+    </ul>
+  </section>
+
+  <section id="feedback">
+    <h2><span class="no">11</span>反馈与重选</h2>
+    <ol>
+      <li><b>上限</b>：已重选 2 次 → 直接通知“已经按你的反馈重选过 2 次了，先看看当前这版；想大改可以重新开始。”并结束。</li>
+      <li><b>换城市</b>：反馈里出现别的城市名（常见城市词表）→ 清空约束、假设、排除项、重选计数等，从抽条件重来。</li>
+      <li><b>点名不要</b>：反馈里出现已选景点的名字 → 该点加入排除（<code>excluded_pois</code>）。名字按“全名 / 别名 / 去城市前缀 / 去通用后缀的简称 / 复合名分段”匹配（如反馈“不想去西湖”能命中官方名“杭州西湖风景名胜区-花港观鱼”，“不想去世界之窗”能命中“深圳世界之窗”）；腾讯官方名替换候选原名时，原名保留进 <code>aliases</code>。</li>
+      <li><b>换一批</b>：“换一批 / 全部换 / 都换 / 重新选 / 都不满意 / 都不喜欢 / 换个方案” → 当前选中的全部排除；<b>在已有排除项上累加</b>，不清空之前点名的点（换城市 / 重新开始才清空）。</li>
+      <li><b>太赶</b>：“太赶 / 太累 / 少一点 / 少去 / 轻松 / 走不动 / 别太满” → 目标数 −1（<code>pick_target_override</code>）。</li>
+      <li>被排除的必去点，从 <code>must_go</code> 里去掉。</li>
+      <li>其余文本原样作为 <code>feedback</code> 传给 SELECT_PROMPT（被排除的候选不再进候选池）。重选次数 +1，清空上一版 selected / itinerary / diagnostics。</li>
+    </ol>
+  </section>
+
+  <section id="output">
+    <h2><span class="no">12</span>输出（天气 · 预算 · 回复）</h2>
+
+    <h3>12.1 天气（只提醒，不参与选点）</h3>
+    <ul>
+      <li>Open-Meteo 按选中景点质心 + 出发日期 + 天数取预报：天气文本、最低/最高温、降水概率、日出、日落；取不到 → 留空，不阻塞。</li>
+      <li>提醒：某天降水概率 ≥50% 提示带伞；assumptions 追加“天气来自 Open-Meteo（查询日 …）”或“天气未获取”。</li>
+    </ul>
+
+    <h3>12.2 预算（纯计算）</h3>
+    <table>
+      <thead><tr><th>项</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td>餐饮</td><td>人数 × 天数 × 120 元/人/天（人数：solo = 1，其余 = 2）</td></tr>
+        <tr><td>市内交通</td><td>地铁 / 公交段数 × 5 元/人次 × 人数；步行段不计；含估算段与回住宿那段</td></tr>
+        <tr><td>门票 / 住宿</td><td><code>amount=null</code> 标“未核实”，不计入合计（住宿注 N 晚；1 天 = 当天往返无需住宿）</td></tr>
+      </tbody>
+    </table>
+
+    <h3>12.3 回复与引用</h3>
+    <ul>
+      <li>COMPOSE_PROMPT：一段 ≤120 字中文；不分点、不换行、不用 markdown。</li>
+      <li>硬校验：数字白名单（输入里没有的数字不许出现；有 diagnostics 时诊断里的数字也允许引用）；禁词表；有未核实费用必须说“未核实 / 未计入”；不可行时说清卡在哪 + 给 2 条建议。</li>
+      <li>有 diagnostics 时另校验：回复必须出现卡点词（太赶 / 太晚 / 排不进 / 超过…），不许写成“给你排了…”这类可行口吻，也不许说“已帮你改好”；不通过重试 1 次，仍不过走模板兜底（<code>_fallback_reply</code>）。</li>
+      <li>模型 2 次不过 → 模板兜底回复（可排报天数 / 点数 / 估算花费 / 余额；不可行报诊断 + 建议）。</li>
+      <li>引用只带被选点用到的那几条证据（ev_id、标题、链接、来源类型、发布日期、抓取日、旧文标记）。</li>
+      <li>住宿卡片：已核实住宿 → 名称、区域、价位（未核实写“未核实”）、地址、poi_id、证据编号。</li>
+    </ul>
+  </section>
+
+  <section id="errors">
+    <h2><span class="no">13</span>错误码、上限与兜底</h2>
+    <table>
+      <thead><tr><th>错误码</th><th>触发</th></tr></thead>
+      <tbody>
+        <tr><td>parse_failed</td><td>抽条件 2 次都失败</td></tr>
+        <tr><td>missing_after_clarify</td><td>追问 2 轮后仍缺硬项（城市 / 天数 / 日期）</td></tr>
+        <tr><td>search_failed</td><td>网页搜索全部失败（额度 / 网络）</td></tr>
+        <tr><td>no_evidence</td><td>搜到 0 条证据</td></tr>
+        <tr><td>extract_failed</td><td>候选抽取调用失败</td></tr>
+        <tr><td>no_candidates</td><td>抽取后 0 个候选</td></tr>
+        <tr><td>no_pool</td><td>选点时候选池为空</td></tr>
+        <tr><td>no_verified_candidates</td><td>腾讯核实没有通过的候选</td></tr>
+        <tr><td>select_failed</td><td>选点两次校验失败且规则兜底也无结果</td></tr>
+      </tbody>
+    </table>
+    <p class="note">可重试诊断（diagnostics.code）：insufficient_spots（没有可排景点）、day_overpacked（太晚 / 路上太久等）。</p>
+
+    <h3>上限一览</h3>
+    <table>
+      <thead><tr><th>项</th><th>值</th></tr></thead>
+      <tbody>
+        <tr><td>追问轮数 / 反馈重选 / 排程退回</td><td>2 / 2 / 2</td></tr>
+        <tr><td>检索词 / 每条结果数 / 证据总数 / 住宿证据</td><td>5 / 3 / 12 / 6</td></tr>
+        <tr><td>抽候选 / 住宿候选 / 核实景点 / 核实住宿</td><td>12 / 5 / 12 / 5</td></tr>
+        <tr><td>模型输出校验重试</td><td>每类 2 次尝试；JSON 容错：剥代码围栏、items / picks 截断抢救</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="prompts">
+    <h2><span class="no">14</span>提示词与模型参数</h2>
+    <table>
+      <thead><tr><th>提示词</th><th>用在哪</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>PARSE_PROMPT</td><td>抽条件</td><td>已接</td></tr>
+        <tr><td>EXTRACT_CANDIDATES_PROMPT</td><td>检索后抽候选景点</td><td>已接</td></tr>
+        <tr><td>EXTRACT_LODGINGS_PROMPT</td><td>检索后抽住宿</td><td>已接</td></tr>
+        <tr><td>SELECT_PROMPT</td><td>选点</td><td>已接</td></tr>
+        <tr><td>COMPOSE_PROMPT</td><td>写最终回复</td><td>已接</td></tr>
+        <tr><td>AGENT_SYSTEM_PROMPT</td><td>工具调用阶段</td><td>未接（预留）</td></tr>
+        <tr><td>EXPLAIN_DAY_PROMPT</td><td>解释某天安排</td><td>未接（预留）</td></tr>
+      </tbody>
+    </table>
+    <p>统一结构：角色 → 能力边界 → 上下文与输入 → 要求 → 内部步骤 → 输出格式 → 示例 → 输出前自检（≤1 轮）；除系统提示外只输出纯 JSON；占位符 <code>$var</code>；唯一来源 <code>docs/prompts.md</code>。</p>
+    <table>
+      <thead><tr><th>调用</th><th>max_tokens</th><th>temperature</th></tr></thead>
+      <tbody>
+        <tr><td>抽条件 parse</td><td>1000</td><td>0.1</td></tr>
+        <tr><td>选点 select</td><td>1800</td><td>0.1</td></tr>
+        <tr><td>写回复 compose</td><td>500</td><td>0.2</td></tr>
+        <tr><td>抽候选（景点 / 住宿）</td><td>3000 / 2000 起步（重试各 +1000）</td><td>0.1</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>
