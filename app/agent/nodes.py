@@ -31,6 +31,7 @@ from app.agent.prompts import get_prompt
 from app.agent.state import TripState
 from app.providers.weather import fetch_daily_forecast
 from app.services.budget import build_budget
+from app.solver.map_data import build_itinerary_map
 from app.solver.matrix import build_travel_matrix
 from app.solver.route import build_day, choose_lodging, split_days
 
@@ -43,11 +44,6 @@ BANNED_REPLY = [
     "已识别", "未识别", "匹配到", "你选择了", "你认可了", "按你的意思",
     "亲", "宝子", "绝绝子", "天花板", "```", "**",
 ]
-DIAG_REPLY_CUES = (
-    "赶", "太晚", "来不及", "排不进", "排不下", "排不到", "安排不下", "放不下",
-    "没排", "没安排", "超时", "超预算", "超过预算", "超过", "排满", "太满", "有点满",
-)
-DIAG_REPLY_BANNED = ("已经帮你改好", "已帮你改好", "改好了")
 
 
 def _last_user_text(state: dict) -> str:
@@ -496,6 +492,13 @@ def node_solve(state: TripState) -> dict:
         "days": days,
         "totals": totals,
     }
+    # 只为已经排好的最终日程取真实折线；缺 key、估算或任一几何失败都会返回
+    # unavailable，前端据此保留路线示意。地图补全不能影响排程结果本身。
+    itinerary["map"] = build_itinerary_map(
+        itinerary,
+        points_by_id={str(p["poi_id"]): p for p in route_points if p.get("poi_id")},
+        matrix=matrix,
+    )
     if issues:
         return {
             "itinerary": itinerary,
@@ -533,33 +536,24 @@ def _collect_numbers(obj, out: set | None = None) -> set:
     return out
 
 
-def _validate_reply(data: dict, c: dict, assumptions: list, payload: dict, budget: dict,
-                    diagnostics: dict | None = None) -> str:
+def _validate_reply(data: dict, c: dict, assumptions: list, payload: dict, budget: dict) -> str:
     assert isinstance(data, dict) and isinstance(data.get("reply"), str), "顶层字段应含 reply"
     reply = (data.get("reply") or "").strip()
     assert 1 <= len(reply) <= 120, f"回复长度不合规({len(reply)}字)"
     assert "\n" not in reply, "回复不应换行"
     for w in BANNED_REPLY:
         assert w not in reply, f"回复出现禁用词「{w}」"
-    allowed = _collect_numbers({"c": c, "a": assumptions, "i": payload, "d": diagnostics or {}})
+    allowed = _collect_numbers({"c": c, "a": assumptions, "i": payload})
     for num in re.findall(r"\d+", reply):
         assert num in allowed, f"回复出现输入外的数字「{num}」"
     if any(it.get("amount") is None for it in budget["items"]):
         assert any(k in reply for k in ("未核实", "未计入", "没算", "不含", "未包含", "另计")), \
             "门票/住宿未核实时，回复必须说明未计入费用"
-    if diagnostics:
-        assert any(k in reply for k in DIAG_REPLY_CUES), \
-            "有诊断时回复必须说清卡在哪（如太赶 / 太晚 / 排不进），不能写成可行安排"
-        assert not any(w in reply for w in DIAG_REPLY_BANNED), "有诊断时不能声称已帮你改好"
     return reply
 
 
-def _fallback_reply(c: dict, days: list[dict], budget: dict, diagnostics: dict | None) -> str:
-    if diagnostics:
-        sugg = "、".join((diagnostics.get("suggestions") or [])[:2])
-        text = (f"{c.get('city') or '行程'}这版：{diagnostics.get('message') or '有些排不下'}。"
-                f"可以考虑{sugg or '少选一个点'}。门票和住宿未核实，未计入。")
-    elif days:
+def _fallback_reply(c: dict, days: list[dict], budget: dict) -> str:
+    if days:
         total = budget.get("estimated_total")
         rem = budget.get("remaining_vs_budget")
         n_spots = sum(1 for d in days for it in (d.get("items") or []) if _is_spot_head(it))
@@ -595,7 +589,6 @@ def node_compose(state: TripState) -> dict:
     c = state.get("constraints") or {}
     assumptions = list(state.get("assumptions") or [])
     itinerary = state.get("itinerary")
-    diagnostics = state.get("diagnostics")
     evidence = state.get("evidence") or []
     kb = state.get("kb") or {}
     days = (itinerary or {}).get("days") or []
@@ -675,17 +668,16 @@ def node_compose(state: TripState) -> dict:
             constraints_json=json.dumps(c, ensure_ascii=False),
             assumptions_json=json.dumps(assumptions, ensure_ascii=False),
             itinerary_json=json.dumps(itinerary_payload, ensure_ascii=False),
-            diagnostics_json=json.dumps(diagnostics, ensure_ascii=False) if diagnostics else "null",
         )
         for _ in range(2):
             try:
                 data = llm.chat_json(prompt, max_tokens=500, temperature=0.2)
-                reply = _validate_reply(data, c, assumptions, itinerary_payload, budget, diagnostics)
+                reply = _validate_reply(data, c, assumptions, itinerary_payload, budget)
                 break
             except Exception:
                 reply = None
     if not reply:
-        reply = _fallback_reply(c, days_ww, budget, diagnostics)
+        reply = _fallback_reply(c, days_ww, budget)
 
     used_ev = []
     for p in ((state.get("selected") or {}).get("picks") or []):

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>拾程 Tripick · 详细设计 v0.18</title>
+<title>拾程 Tripick · 详细设计 v0.19</title>
 <style>
   :root {
     --bg: #F5F7FA;
@@ -76,7 +76,7 @@
 <div class="wrap">
   <header>
     <h1>拾程 Tripick · 详细设计</h1>
-    <div class="meta">v0.18 · 2026-12-21 · 本设计已落到代码：知识库景点库已录入 30 城 × 15 = 450 条（city_spots.json）；槽位（去 origin / transport）、追问、state、知识库景点（收录城市补证据 / 未收录用示例）、选点（按人/属性/兴趣/预算/防扎堆，solo 每天 4 个）、排程（餐占位、23:00 上限、带娃带爸妈不排晚上）、检索源博查；pytest 全绿。v0.9：餐占位拆段（segment=start/continue）、家庭日 19:00–20:30 晚餐占位固定追加、候选不足提示、summary 校验 ≤50、住宿卡片显示 poi_id 与出处、文案与生命周期措辞对齐代码。v0.10：7.4 补“无任何景点排入时不追加晚餐占位”；7.6 更正 23:30 超时用例归属（test_agent_graph）。v0.11：补知识库资料录入情况（30 城 × 15 = 450 条）与 city_terms 改为检索线索。v0.12：COMPOSE 回复校验接入 diagnostics（数字白名单含诊断数字、必须含卡点词、不许可行口吻）；补 3 条测试（共 128 条）。v0.13：POI 类目黑名单补“机构团体 / 公检法”（防消防中队等被核实为景点）；补 2 条测试（共 130 条）。v0.14：<code>_day_problem</code> 跨午夜识别（end_time &lt; start_time → 次日，仍报“太晚”）；补 2 条测试（共 132 条）。v0.15：排程诊断退回时选点目标数每退一次 −1（下限 1 / 必去点数，见 6.1 / 6.2 / 7.2）；补 2 条测试（共 134 条）。v0.16：收录城市不再按人群粗筛，知识库 15 景点全量补证据（每景 top-2 / 上限 30 / 核实上限 15）；检索词改“城市 景点名”；证据与核实支持简称（去城市前缀 / 通用后缀）与别名；杭州补“断桥残雪→断桥、苏堤春晓→苏堤”别名；共 136 条测试。v0.17：未收录城市检索词改固定骨架 4 条（必去景点 / 热门景点排名 / 景点推荐+兴趣 / N天行程攻略+人群）+ 必去 / 词条 / 假期补 3 条，上限 7 条、证据上限 21；EXTRACT 提示词改为“尽量抽全 + 优先代表性”，共 138 条测试。v0.18：点名排除支持别名 / 简称 / 复合名分段；腾讯官方名替换后原名留 aliases；“换一批”在既有排除项上累加不清空；共 140 条测试。</div>
+    <div class="meta">v0.19 · 2026-12-21 · 本设计已落到代码：知识库景点库已录入 30 城 × 15 = 450 条（city_spots.json）；槽位（去 origin / transport）、追问、state、知识库景点（收录城市补证据 / 未收录用示例）、选点（按人/属性/兴趣/预算/防扎堆，solo 每天 4 个）、排程（餐占位、23:00 上限、带娃带爸妈不排晚上）、检索源博查；pytest 全绿。v0.9：餐占位拆段（segment=start/continue）、家庭日 19:00–20:30 晚餐占位固定追加、候选不足提示、summary 校验 ≤50、住宿卡片显示 poi_id 与出处、文案与生命周期措辞对齐代码。v0.10：7.4 补“无任何景点排入时不追加晚餐占位”；7.6 更正 23:30 超时用例归属（test_agent_graph）。v0.11：补知识库资料录入情况（30 城 × 15 = 450 条）与 city_terms 改为检索线索。v0.12：COMPOSE 回复校验接入 diagnostics（数字白名单含诊断数字、必须含卡点词、不许可行口吻）；补 3 条测试（共 128 条）。v0.13：POI 类目黑名单补“机构团体 / 公检法”（防消防中队等被核实为景点）；补 2 条测试（共 130 条）。v0.14：<code>_day_problem</code> 跨午夜识别（end_time &lt; start_time → 次日，仍报“太晚”）；补 2 条测试（共 132 条）。v0.15：排程诊断退回时选点目标数每退一次 −1（下限 1 / 必去点数，见 6.1 / 6.2 / 7.2）；补 2 条测试（共 134 条）。v0.16：收录城市不再按人群粗筛，知识库 15 景点全量补证据（每景 top-2 / 上限 30 / 核实上限 15）；检索词改“城市 景点名”；证据与核实支持简称（去城市前缀 / 通用后缀）与别名；杭州补“断桥残雪→断桥、苏堤春晓→苏堤”别名；共 136 条测试。v0.17：未收录城市检索词改固定骨架 4 条（必去景点 / 热门景点排名 / 景点推荐+兴趣 / N天行程攻略+人群）+ 必去 / 词条 / 假期补 3 条，上限 7 条、证据上限 21；EXTRACT 提示词改为“尽量抽全 + 优先代表性”，共 138 条测试。v0.18：点名排除支持别名 / 简称 / 复合名分段；腾讯官方名替换后原名留 aliases；“换一批”在既有排除项上累加不清空；共 140 条测试。v0.19：FastAPI 后端 + SQLite 持久化（SqliteSaver + jobs/threads 表，四接口、任务状态机、幂等/409/超时/启动恢复、Streamlit 改走 HTTP）；共 152 条测试。</div>
   </header>
 
   <nav class="toc">
@@ -94,6 +94,7 @@
     <a href="#output">12 输出</a>
     <a href="#errors">13 错误兜底</a>
     <a href="#prompts">14 提示词</a>
+    <a href="#backend">15 后端与持久化</a>
   </nav>
 
   <section id="slots">
@@ -192,7 +193,7 @@
   <section id="state">
     <h2><span class="no">3</span>全局 State</h2>
     <div class="callout">
-      顶层 28 个字段（全部可选，节点只返回自己改的字段，由框架合并）。短期记忆，每页面会话一份，刷新会重建会话（旧 MemorySaver 由垃圾回收释放），不落盘。
+      顶层 28 个字段（全部可选，节点只返回自己改的字段，由框架合并）。运行时按 thread_id 存在 LangGraph SqliteSaver（<code>data/tripick.db</code>，见第 15 节）；前端页面会话只保留 thread_id 与渲染快照。
     </div>
 
     <table>
@@ -231,7 +232,7 @@
 
     <h3>3.1 生命周期与规则</h3>
     <ul>
-      <li>每个页面会话一份 MemorySaver；刷新会重建会话（旧实例由 GC 回收，无显式释放）。</li>
+      <li>每会话一份状态，由后端 <code>SqliteSaver</code> 按 thread_id 持久化；前端刷新后由 <code>GET /api/threads/{id}</code> 可恢复，服务重启不丢（见 15.2）。</li>
       <li>节点只返回变更字段，框架合并；<code>messages</code> 是追加，不覆盖。</li>
       <li>重新抽条件时清掉上一版结果：selected、itinerary、budget、weather、warnings、citations、lodgings、reply 等归零。</li>
       <li>反馈重选时清 selected、itinerary、diagnostics，保留 constraints、candidates、lodgings、evidence、assumptions。</li>
@@ -590,8 +591,8 @@
       <thead><tr><th>项</th><th>值</th></tr></thead>
       <tbody>
         <tr><td>追问轮数 / 反馈重选 / 排程退回</td><td>2 / 2 / 2</td></tr>
-        <tr><td>检索词 / 每条结果数 / 证据总数 / 住宿证据</td><td>5 / 3 / 12 / 6</td></tr>
-        <tr><td>抽候选 / 住宿候选 / 核实景点 / 核实住宿</td><td>12 / 5 / 12 / 5</td></tr>
+        <tr><td>检索词 / 每条结果数 / 证据总数 / 住宿证据</td><td>7（收录城市每景 1 词）/ 3 / 21（收录城市 30）/ 6</td></tr>
+        <tr><td>抽候选 / 住宿候选 / 核实景点 / 核实住宿</td><td>12 / 5 / 15 / 5</td></tr>
         <tr><td>模型输出校验重试</td><td>每类 2 次尝试；JSON 容错：剥代码围栏、items / picks 截断抢救</td></tr>
       </tbody>
     </table>
@@ -621,6 +622,93 @@
         <tr><td>抽候选（景点 / 住宿）</td><td>3000 / 2000 起步（重试各 +1000）</td><td>0.1</td></tr>
       </tbody>
     </table>
+  </section>
+
+  <section id="backend">
+    <h2><span class="no">15</span>后端与持久化（FastAPI + SQLite）</h2>
+    <p class="note">目标：不用服务器 / 数据库服务，也能有一个独立、可持久化、能防重复提交与卡死的真后端；业务规则仍只在原有节点里，后端只是壳 + 任务管理。</p>
+
+    <h3>15.1 结构与边界</h3>
+    <div class="flow">
+      <span>Streamlit（纯前端，HTTP）</span><i>→</i><span>FastAPI（app/api 路由 + Pydantic）</span><i>→</i><span>JobService（任务管理）</span><i>→</i><span>LangGraph（SqliteSaver）</span><i>→</i><span>原有节点 / solver / providers</span>
+    </div>
+    <ul>
+      <li><b>Streamlit 不再 import graph</b>：只调 HTTP 接口，删掉进程内 MemorySaver；以后换 Vue 前端不用改流程。</li>
+      <li><b>FastAPI 不复制业务逻辑</b>：只做参数校验、幂等、任务排队、状态查询、结果快照；节点、提示词、检索、排程、预算全部复用。</li>
+      <li><b>单进程 uvicorn</b> + 线程池（默认 2 个 worker）：本地零成本方案，不支持多副本部署（见 15.8）。</li>
+    </ul>
+
+    <h3>15.2 SQLite（<code>data/tripick.db</code>）</h3>
+    <ul>
+      <li>路径可由环境变量 <code>TRIPICK_DB_PATH</code> 覆盖，默认 <code>data/tripick.db</code>；路线缓存 <code>data/route_cache.sqlite</code> 继续分开不动。</li>
+      <li>连接参数：<code>journal_mode=WAL</code>、<code>busy_timeout=5000</code>、<code>foreign_keys=ON</code>；路由 Handler 不开事务包住 LLM/网络，写操作一律短事务。</li>
+      <li>对话状态：LangGraph <code>SqliteSaver</code> 自动建 <code>checkpoints / writes</code> 表，按 <code>thread_id</code> 保存；服务重启后仍能继续追问 / 反馈。</li>
+      <li>业务表：</li>
+    </ul>
+    <table>
+      <thead><tr><th>表</th><th>关键列</th><th>约束 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>threads</code></td><td><code>thread_id</code> PK、<code>created_at</code>、<code>updated_at</code></td><td>一个会话一行；<code>thread_id</code> 由前端 UUID 生成（不可猜）</td></tr>
+        <tr><td><code>jobs</code></td><td><code>job_id</code> PK、<code>thread_id</code>、<code>client_msg_id</code>、<code>message</code>、<code>status</code>、<code>stage</code>、<code>error_code</code>、<code>error_message</code>、<code>clarify_json</code>、<code>result_json</code>、<code>created_at/started_at/finished_at</code></td><td><code>UNIQUE(thread_id, client_msg_id)</code> 幂等；部分唯一索引 <code>UNIQUE(thread_id) WHERE status IN ('pending','running')</code> 防同一会话并发</td></tr>
+      </tbody>
+    </table>
+    <p class="note">时间戳用 Unix 秒（REAL）；<code>result_json</code> 只存精简快照：reply / notice / error / warnings / diagnostics / itinerary / budget / weather / citations / lodgings / assumptions / constraints / kb / search_queries / stage，不存大段证据与候选过程。</p>
+
+    <h3>15.3 接口（<code>/docs</code> 自动可见）</h3>
+    <table>
+      <thead><tr><th>方法 / 路径</th><th>作用</th><th>返回</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /api/threads/{thread_id}/messages</code></td><td>提交一句话（首次需求 / 追问回答 / 反馈）</td><td><b>202</b> <code>{job_id, thread_id, status:"pending"}</code>；幂等重放返回同一 job；同会话已有任务返回 <b>409</b></td></tr>
+        <tr><td><code>GET /api/jobs/{job_id}</code></td><td>查任务状态（前端每 1–2 秒轮询）</td><td>status / stage / elapsed / clarify / result / error</td></tr>
+        <tr><td><code>GET /api/threads/{thread_id}</code></td><td>恢复会话：历史最近结果 + 最近 job 列表</td><td>thread + jobs 摘要 + latest 完整 job 视图</td></tr>
+        <tr><td><code>GET /healthz</code></td><td>健康检查</td><td><code>{"status":"ok"}</code></td></tr>
+      </tbody>
+    </table>
+    <p class="note">请求体：<code>{"message": "1–2000 字非空", "client_msg_id": "1–64 字"}</code>；错误统一 <code>{"detail": {"code": "...", "message": "中文说明"}}</code>；<code>thread_id</code> 允许 <code>[A-Za-z0-9_-]{1,64}</code>。</p>
+
+    <h3>15.4 任务状态机与后台执行</h3>
+    <div class="flow">
+      <span>pending</span><i>→</i><span>running</span><i>→</i><span>done</span><i> / </i><span>failed</span><i> / </i><span>waiting_clarify</span>
+    </div>
+    <ol>
+      <li>提交：校验 → 幂等键查重（命中直接回旧 job）→ 若该会话有 pending/running 则 409 → 写 pending + 线程 → 丢线程池 → 立即 202。</li>
+      <li>执行：原子 <code>UPDATE ... SET status='running' WHERE status='pending'</code> 抢占；根据 <code>graph.get_state()</code> 是否停在 interrupt 决定 <code>Command(resume=message)</code> 还是新消息输入。</li>
+      <li>进度：用 <code>graph.stream(..., stream_mode="updates")</code>，每完成一个节点把节点名写入 <code>stage</code>（parse / kb_match / research / ...），页面轮询即可看到阶段推进。</li>
+      <li>结束：遇到 <code>__interrupt__</code> → <code>waiting_clarify</code>，问题载荷写 <code>clarify</code>；图状态带 <code>error</code>（如 search_failed）→ <code>failed</code> + 友好 reply；否则 → <code>done</code> + 精简快照。</li>
+      <li>异常：任何未捕获异常 → <code>failed / internal_error</code>，用户只看到“处理时出了点问题，请稍后重试。”，不返回堆栈与内部路径。</li>
+      <li>超时看门狗：<code>GET /api/jobs</code> 发现 running 且已运行超过 240 秒 → 标 <code>failed / timeout</code>；后续线程即使跑完因状态已非 running 不再覆盖结果。</li>
+      <li>启动恢复：FastAPI lifespan 启动时把所有 pending/running 改为 <code>failed / interrupted</code>（“服务重启中断了上次处理，请重新发送”）。</li>
+    </ol>
+
+    <h3>15.5 防脆与 Streamlit 切换</h3>
+    <table>
+      <thead><tr><th>场景</th><th>处理</th></tr></thead>
+      <tbody>
+        <tr><td>重复点击 / 重复提交</td><td>一次发送固定一个 <code>client_msg_id</code>，唯一键命中返回同一个 job，不重复调模型/搜索；重复请求不重复扣额度</td></tr>
+        <tr><td>同一会话并发</td><td>部分唯一索引 + 409 “上一条还在处理，请稍候”，同幂等键仍放行</td></tr>
+        <tr><td>没有返回 / 用户干等</td><td>Streamlit 提交后每 0.4 秒轮询，显示已完成阶段与下一步、已用时间；超过 240 秒提示超时并保留错误文案</td></tr>
+        <tr><td>后端未启动 / 连不上</td><td>前端显示“连不上后端服务，请确认 uvicorn 已启动（默认 http://127.0.0.1:8000）”，不抛 Traceback</td></tr>
+        <tr><td>追问中断</td><td>job 结束为 waiting_clarify，返回 round/max_rounds/questions；页面显示问题；下一次输入按 resume 继续同一 thread</td></tr>
+        <tr><td>重启后继续</td><td>SqliteSaver 保存 thread 状态；<code>GET /api/threads/{id}</code> 可恢复最近结果；等待追问的会话重启后仍可回答</td></tr>
+        <tr><td>失败后重来</td><td>Streamlit 在一次 job 失败（中断/超时/内部错误）后换新 thread_id，避免旧状态把新需求当反馈；backend 侧仍允许新 thread 继续</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Streamlit 使用标准库 <code>urllib</code> 调 API，不新增 HTTP 依赖；<code>TRIPICK_API_URL</code> 环境变量可覆盖后端地址（默认 <code>http://127.0.0.1:8000</code>）。</li>
+      <li>页面会话只保留 <code>sid</code>（thread_id）、对话记录、pending（追问载荷）、final_state（结果快照）、started；“重新开始”只换新 thread_id。</li>
+    </ul>
+
+    <h3>15.6 运行与测试</h3>
+    <ul>
+      <li>启动后端：<code>.venv\Scripts\python.exe -m uvicorn app.api.main:app --port 8000</code>；接口文档 <code>http://127.0.0.1:8000/docs</code>；启动前端：<code>.venv\Scripts\python.exe -m streamlit run streamlit_app.py</code>。</li>
+      <li>测试：<code>tests/test_api.py</code>（临时 SQLite + 可注入假图，覆盖 202/幂等/409/查询/追问恢复/重启恢复/超时/异常脱敏/health/422/404）；<code>tests/test_agent_graph.py</code> 增 SqliteSaver 跨实例恢复测试；原有 140 条保持全绿。</li>
+    </ul>
+
+    <h3>15.7 明确边界（本轮不做）</h3>
+    <ul>
+      <li>不做登录 / 权限（本地演示用不可猜 uuid 当会话凭据）；不做 Redis / Celery / 多副本 / 公网部署。</li>
+      <li>不把路线缓存并入业务库；不把大段证据、候选池写入 <code>jobs.result_json</code>；不新增业务型接口（重新开始 / 取消）——前端“重新开始”就是换 thread_id。</li>
+    </ul>
   </section>
 </div>
 </body>

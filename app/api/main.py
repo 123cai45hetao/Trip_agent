@@ -1,0 +1,117 @@
+"""FastAPI 入口：四个接口（发消息 / 查任务 / 查会话 / 健康检查）。"""
+from __future__ import annotations
+
+import os
+import re
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
+
+from app.api import schemas
+from app.api.service import JobService, job_view
+from app.storage.jobs import ThreadBusy
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB = ROOT / "data" / "tripick.db"
+ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+BUSY_DETAIL = {"code": "thread_busy", "message": "上一条还在处理，请稍候。"}
+
+
+def _check_id(value: str, name: str) -> None:
+    if not ID_RE.fullmatch(value or ""):
+        raise HTTPException(422, detail={"code": f"invalid_{name}",
+                                         "message": f"{name} 只能包含字母、数字、下划线、连字符，长度 1–64。"})
+
+
+def create_app(db_path: str | Path | None = None, service: JobService | None = None) -> FastAPI:
+    """构造应用；测试可注入临时 db_path 或自定义 service。"""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        owned = service is None
+        svc = service or JobService(db_path or os.environ.get("TRIPICK_DB_PATH") or DEFAULT_DB)
+        app.state.service = svc
+        svc.recover_startup()
+        try:
+            yield
+        finally:
+            if owned:
+                svc.close()
+
+    app = FastAPI(title="拾程 Tripick API", version="0.19.0", lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    def svc_of(request: Request) -> JobService:
+        return request.app.state.service
+
+    @app.exception_handler(Exception)
+    async def unhandled(request: Request, exc: Exception):
+        return JSONResponse(status_code=500, content={
+            "detail": {"code": "internal_error", "message": "服务内部错误，请稍后重试。"}})
+
+    @app.get("/", include_in_schema=False)
+    def index():
+        return RedirectResponse("/docs")
+
+    @app.get("/healthz", response_model=schemas.HealthOut)
+    def healthz(request: Request):
+        try:
+            svc_of(request).store.ping()
+        except Exception:
+            raise HTTPException(503, detail={"code": "db_unavailable",
+                                             "message": "数据库暂时不可用。"}) from None
+        return {"status": "ok"}
+
+    @app.post("/api/threads/{thread_id}/messages", status_code=202,
+              response_model=schemas.JobAccepted)
+    def post_message(thread_id: str, body: schemas.MessageIn, request: Request):
+        _check_id(thread_id, "thread_id")
+        message = body.message.strip()
+        client_msg_id = body.client_msg_id.strip()
+        if not message:
+            raise HTTPException(422, detail={"code": "empty_message", "message": "消息不能为空。"})
+        if not client_msg_id:
+            raise HTTPException(422, detail={"code": "empty_client_msg_id",
+                                             "message": "client_msg_id 不能为空。"})
+        try:
+            job, _ = svc_of(request).submit(thread_id, message, client_msg_id)
+        except ThreadBusy:
+            raise HTTPException(409, detail=BUSY_DETAIL) from None
+        return {"job_id": job["job_id"], "thread_id": thread_id, "status": job["status"]}
+
+    @app.get("/api/jobs/{job_id}", response_model=schemas.JobView)
+    def get_job(job_id: str, request: Request):
+        _check_id(job_id, "job_id")
+        job = svc_of(request).get_job(job_id)
+        if job is None:
+            raise HTTPException(404, detail={"code": "job_not_found", "message": "找不到这个任务。"})
+        return job_view(job)
+
+    @app.get("/api/threads/{thread_id}", response_model=schemas.ThreadView)
+    def get_thread(thread_id: str, request: Request):
+        _check_id(thread_id, "thread_id")
+        thread = svc_of(request).get_thread(thread_id)
+        if thread is None:
+            raise HTTPException(404, detail={"code": "thread_not_found", "message": "找不到这个会话。"})
+        return {
+            "thread_id": thread["thread_id"],
+            "created_at": thread["created_at"],
+            "updated_at": thread["updated_at"],
+            "jobs": thread["jobs"],
+            "latest": job_view(thread["latest"]),
+        }
+
+    return app
+
+
+app = create_app()

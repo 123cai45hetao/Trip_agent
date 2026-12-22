@@ -1,0 +1,161 @@
+"""任务服务：提交、后台执行 LangGraph、查询、超时看门狗与启动恢复。"""
+from __future__ import annotations
+
+import sqlite3
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.types import Command
+
+from app.agent.graph import build_graph
+from app.storage.jobs import JobStore
+
+RUN_TIMEOUT_SEC = 240.0
+RUNNER_WORKERS = 2
+INTERNAL_MESSAGE = "处理时出了点问题，请稍后重试。"
+TIMEOUT_MESSAGE = "这次处理超过 4 分钟还没完成，先停下来了，请稍后重试。"
+INTERRUPTED_MESSAGE = "服务重启中断了上次处理，请重新发送。"
+
+# 只把前端渲染需要的字段写入 jobs.result_json（不存大段证据候选）
+SNAPSHOT_FIELDS = (
+    "reply", "notice", "error", "warnings", "diagnostics", "itinerary", "budget",
+    "weather", "citations", "lodgings", "assumptions", "constraints", "kb",
+    "search_queries", "stage",
+)
+
+
+def _snapshot(state: dict) -> dict:
+    return {k: state.get(k) for k in SNAPSHOT_FIELDS if state.get(k) is not None}
+
+
+def job_view(job: dict | None) -> dict | None:
+    """把仓储行转成 API 输出视图。"""
+    if not job:
+        return None
+    err = None
+    if job.get("error_code"):
+        err = {"code": job["error_code"], "message": job.get("error_message") or "处理没成功。"}
+    return {
+        "job_id": job["job_id"],
+        "thread_id": job["thread_id"],
+        "status": job["status"],
+        "stage": job.get("stage"),
+        "error": err,
+        "clarify": job.get("clarify"),
+        "result": job.get("result"),
+        "created_at": job["created_at"],
+        "started_at": job.get("started_at"),
+        "finished_at": job.get("finished_at"),
+    }
+
+
+class JobService:
+    """FastAPI 的唯一业务入口；图与提示词仍复用 app.agent。"""
+
+    def __init__(self, db_path: str | Path, *, graph_builder=None,
+                 max_workers: int = RUNNER_WORKERS, run_timeout: float = RUN_TIMEOUT_SEC):
+        self.store = JobStore(db_path)
+        self.run_timeout = float(run_timeout)
+        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="tripick-job")
+        self._conn: sqlite3.Connection | None = None
+        if graph_builder is None:
+            self._conn = sqlite3.connect(str(db_path), check_same_thread=False, timeout=5.0)
+            self._conn.execute("PRAGMA busy_timeout=5000")
+            saver = SqliteSaver(self._conn)
+            saver.setup()
+            self.graph = build_graph(saver)
+        else:
+            self.graph = graph_builder()
+
+    def close(self) -> None:
+        self._executor.shutdown(wait=False, cancel_futures=True)
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None
+
+    def recover_startup(self) -> int:
+        """启动恢复：上次进程遗留的 pending/running 一律标记中断失败。"""
+        return self.store.fail_stale(INTERRUPTED_MESSAGE)
+
+    def submit(self, thread_id: str, message: str, client_msg_id: str) -> tuple[dict, bool]:
+        job, existed = self.store.create_job(thread_id, client_msg_id, message)
+        if not existed:
+            self._executor.submit(self._run_job, job["job_id"])
+        return job, existed
+
+    def get_job(self, job_id: str) -> dict | None:
+        row = self.store.get_job(job_id)
+        if row is None:
+            return None
+        if row["status"] == "running" and row.get("started_at"):
+            if time.time() - row["started_at"] > self.run_timeout:
+                self.store.timeout_job(job_id, TIMEOUT_MESSAGE,
+                                       cutoff=time.time() - self.run_timeout)
+                row = self.store.get_job(job_id)
+        return row
+
+    def get_thread(self, thread_id: str) -> dict | None:
+        thread = self.store.get_thread(thread_id)
+        if thread is None:
+            return None
+        jobs = self.store.list_jobs(thread_id, limit=10)
+        if jobs and jobs[0]["status"] == "running":
+            self.get_job(jobs[0]["job_id"])
+            jobs = self.store.list_jobs(thread_id, limit=10)
+        summaries = [
+            {"job_id": j["job_id"], "status": j["status"], "stage": j.get("stage"),
+             "created_at": j["created_at"]}
+            for j in jobs
+        ]
+        latest = self.store.get_job(jobs[0]["job_id"]) if jobs else None
+        return {
+            **thread,
+            "jobs": summaries,
+            "latest": latest,
+        }
+
+    def _run_job(self, job_id: str) -> None:
+        job = self.store.get_job(job_id)
+        if not job or job["status"] != "pending":
+            return
+        if not self.store.claim(job_id):
+            return
+        try:
+            cfg = {"configurable": {"thread_id": job["thread_id"]}}
+            snapshot = self.graph.get_state(cfg)
+            pending_interrupt = bool(getattr(snapshot, "interrupts", None))
+            graph_input = (Command(resume=job["message"]) if pending_interrupt
+                           else {"messages": [{"role": "user", "content": job["message"]}]})
+            interrupt_payload = None
+            for chunk in self.graph.stream(graph_input, config=cfg, stream_mode="updates"):
+                if "__interrupt__" in chunk:
+                    first = chunk["__interrupt__"][0]
+                    interrupt_payload = getattr(first, "value", first)
+                    continue
+                for node in chunk:
+                    if isinstance(node, str):
+                        self.store.update_stage(job_id, node)
+            if interrupt_payload is not None:
+                self.store.finish(job_id, "waiting_clarify", stage="clarify",
+                                  clarify=interrupt_payload)
+                return
+            state_obj = self.graph.get_state(cfg)
+            state = dict(state_obj.values) if state_obj and state_obj.values else {}
+            self._finish_from_state(job_id, state)
+        except Exception:
+            self.store.finish(job_id, "failed", stage="error", error_code="internal_error",
+                              error_message=INTERNAL_MESSAGE)
+
+    def _finish_from_state(self, job_id: str, state: dict) -> None:
+        if state.get("error"):
+            self.store.finish(
+                job_id, "failed", stage=state.get("stage") or "error",
+                error_code=str(state["error"]),
+                error_message=str(state.get("reply") or "处理没成功，请稍后再试。"),
+                result=_snapshot(state),
+            )
+            return
+        self.store.finish(job_id, "done", stage=state.get("stage") or "done",
+                          result=_snapshot(state))

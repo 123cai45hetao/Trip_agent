@@ -245,3 +245,136 @@ def test_tencent_fetch_route_walking_and_status_error(monkeypatch):
     _patch_urlopen(monkeypatch, payload={"status": 121, "message": "此key每日调用量已达到上限"})
     with pytest.raises(RuntimeError, match="status=121"):
         tencent_map.fetch_route("walk", {"lat": 22.54, "lng": 114.05}, {"lat": 22.55, "lng": 114.06})
+
+
+def test_tencent_decode_polyline_uses_relative_deltas_and_ignores_leading_separator():
+    # 第一对是绝对坐标，其余是相对前一点的百万分之一度差值。
+    decoded = tencent_map.decode_polyline(";22.54,114.05;500,1200;600,-400;")
+
+    assert decoded == [
+        (22.54, 114.05),
+        (22.5405, 114.0512),
+        (22.5411, 114.0508),
+    ]
+
+
+def test_tencent_decode_polyline_accepts_current_numeric_array():
+    # direction/v1 实际返回扁平数组：首对是十进制度，后续才是百万分之一度的差值。
+    decoded = tencent_map.decode_polyline([22.482912, 113.948681, 132, -244, -10, 60])
+
+    assert decoded == [
+        (22.482912, 113.948681),
+        (22.483044, 113.948437),
+        (22.483034, 113.948497),
+    ]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        None,
+        "",
+        "22540000,114050000",
+        "bad",
+        "22540000,114050000;oops,1",
+        [],
+        [22.54, 114.05],
+        [22.54, 114.05, 100],
+        [22.54, 114.05, "oops", 1],
+        [22.54, 114.05, float("nan"), 0],
+        [100, 114.05, 0, 0],
+    ],
+)
+def test_tencent_decode_polyline_rejects_broken_input(raw):
+    with pytest.raises((TypeError, ValueError)):
+        tencent_map.decode_polyline(raw)
+
+
+def test_tencent_fetch_route_geometry_joins_walk_and_subway_segments_in_order(monkeypatch):
+    payload = _route_payload([
+        {"distance": 500, "duration": 7, "polyline": "22.54,114.05;1000,0", "steps": []},
+        {
+            "distance": 2800,
+            "duration": 16,
+            "steps": [
+                {"mode": "WALKING", "polyline": "22.54,114.05;1000,0"},
+                {
+                    "mode": "TRANSIT",
+                    "lines": [{
+                        "vehicle": "SUBWAY",
+                        "title": "地铁 2 号线",
+                        "polyline": "22.541,114.05;0,1000",
+                    }],
+                },
+                {"mode": "WALKING", "polyline": "22.541,114.051;0,500"},
+            ],
+        },
+    ])
+    calls = []
+    _patch_urlopen(monkeypatch, payload=payload, recorder=calls)
+
+    leg = tencent_map.fetch_route_geometry(
+        "transit", {"lat": 22.54, "lng": 114.05}, {"lat": 22.541, "lng": 114.0515}
+    )
+
+    assert leg["mode"] == "transit" and leg["duration_min"] == 16 and leg["distance_km"] == 2.8
+    assert leg["polyline"] == [
+        [22.54, 114.05],
+        [22.541, 114.05],
+        [22.541, 114.051],
+        [22.541, 114.0515],
+    ]
+    assert leg["source"] == "tencent" and len(calls) == 1
+
+
+def test_tencent_fetch_route_geometry_falls_back_to_route_polyline_and_rejects_missing(monkeypatch):
+    _patch_urlopen(monkeypatch, payload=_route_payload([
+        {"distance": 900, "duration": 12, "polyline": "22.54,114.05;300,400", "steps": []},
+    ]))
+    leg = tencent_map.fetch_route_geometry(
+        "walk", {"lat": 22.54, "lng": 114.05}, {"lat": 22.5403, "lng": 114.0504}
+    )
+    assert leg["polyline"] == [[22.54, 114.05], [22.5403, 114.0504]]
+    assert leg["mode"] == "walk"
+
+    _patch_urlopen(monkeypatch, payload=_route_payload([
+        {"distance": 900, "duration": 12, "steps": []},
+    ]))
+    with pytest.raises(RuntimeError, match="未返回可用折线"):
+        tencent_map.fetch_route_geometry(
+            "walk", {"lat": 22.54, "lng": 114.05}, {"lat": 22.5403, "lng": 114.0504}
+        )
+
+
+def test_tencent_fetch_route_geometry_joins_real_numeric_array_segments(monkeypatch):
+    payload = _route_payload([
+        {
+            "distance": 3200,
+            "duration": 18,
+            "steps": [
+                {"mode": "WALKING", "polyline": [22.54, 114.05, 1000, 0]},
+                {
+                    "mode": "TRANSIT",
+                    "lines": [{
+                        "vehicle": "SUBWAY",
+                        "title": "地铁 2 号线",
+                        "polyline": [22.541, 114.05, 0, 1000],
+                    }],
+                },
+                {"mode": "WALKING", "polyline": [22.541, 114.051, 0, 500]},
+            ],
+        },
+    ])
+    _patch_urlopen(monkeypatch, payload=payload)
+
+    leg = tencent_map.fetch_route_geometry(
+        "transit", {"lat": 22.54, "lng": 114.05}, {"lat": 22.541, "lng": 114.0515}
+    )
+
+    assert leg["polyline"] == [
+        [22.54, 114.05],
+        [22.541, 114.05],
+        [22.541, 114.051],
+        [22.541, 114.0515],
+    ]
+    assert leg["distance_km"] == 3.2 and leg["duration_min"] == 18

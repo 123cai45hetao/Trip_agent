@@ -1,0 +1,41 @@
+:root {
+  --paper: #f6f6f2;
+  --paper-2: #eef1f5;
+  --paper-warm: #fff8f2;
+  --card: #ffffff;
+  --ink: #1f2933;
+  --ink-2: #44515e;
+  --muted: #74808d;
+  --muted-light: #98a3af;
+  --line: #e5e9ee;
+  --line-2: #eff2f5;
+  --line-strong: #cfd8e2;
+
+  --orange: #ff7a45;
+  --orange-deep: #e9612b;
+  --orange-soft: #ffede3;
+  --orange-ink: #9d431f;
+  --blue: #3fa9f5;
+  --blue-deep: #2b93e3;
+  --blue-soft: #e4f2ff;
+  --blue-ink: #1d6fb8;
+  --amber: #d88a2c;
+  --amber-soft: #fff3e2;
+  --danger: #c5492f;
+  --danger-soft: #fdece7;
+  --success: #2a8560;
+  --success-soft: #e9f6ef;
+
+  --font-sans: 'Inter', 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Courier New', monospace;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 20px 44px -32px rgba(31, 41, 55, 0.42);
+  --shadow-float: 0 26px 54px -32px rgba(31, 41, 55, 0.46);
+  --shadow-soft: 0 10px 24px -20px rgba(31, 41, 55, 0.38);
+}

@@ -1,32 +1,74 @@
-"""拾程 Tripick · LangGraph 流程测试页（Streamlit）。
+"""拾程 Tripick · 流程前端（Streamlit，通过 HTTP 调 FastAPI 后端）。
 
-运行（项目根目录）：
+运行（项目根目录，先启动后端）：
+    .\\.venv\\Scripts\\python.exe -m uvicorn app.api.main:app --port 8000
     .\\.venv\\Scripts\\python.exe -m streamlit run streamlit_app.py
 """
 from __future__ import annotations
 
+import json
+import os
+import time
+import urllib.error
+import urllib.request
 import uuid
 
 import streamlit as st
-from langgraph.types import Command
 
-from app.agent.graph import new_memory_graph
+API_BASE = os.environ.get("TRIPICK_API_URL", "http://127.0.0.1:8000").rstrip("/")
+POLL_INTERVAL = 0.4
+POLL_TIMEOUT = 240.0
+
+
+class ApiError(RuntimeError):
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.message = message
+        self.status = status
+
+
+def _api(method: str, path: str, payload: dict | None = None, timeout: float = 10.0) -> dict:
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(
+        f"{API_BASE}{path}", data=data, method=method,
+        headers={"Content-Type": "application/json"} if data is not None else {},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        msg = f"请求失败（HTTP {e.code}）"
+        try:
+            body = json.loads(e.read().decode("utf-8", "ignore")).get("detail")
+            if isinstance(body, dict):
+                msg = body.get("message") or msg
+            elif isinstance(body, str):
+                msg = body
+        except Exception:
+            pass
+        raise ApiError(msg, e.code) from None
+    except Exception:
+        raise ApiError(f"连不上后端服务，请确认 uvicorn 已启动（{API_BASE}）") from None
+
+
+def _submit(thread_id: str, text: str, client_msg_id: str) -> dict:
+    return _api("POST", f"/api/threads/{thread_id}/messages",
+                {"message": text, "client_msg_id": client_msg_id})
+
+
+def _get_job(job_id: str) -> dict:
+    return _api("GET", f"/api/jobs/{job_id}")
 
 st.set_page_config(page_title="拾程 Tripick · 流程测试", layout="wide")
 
 st.markdown("""
 <style>
 .stApp { background-color: #F5F7FA; }
-.block-container { padding-top: 1.6rem; padding-bottom: 5rem; max-width: 1100px; }
+.block-container { padding-top: 4.2rem; padding-bottom: 5rem; max-width: 1100px; }
 h1, h2, h3 { color: #1F2933; }
 </style>
 """, unsafe_allow_html=True)
 
-
-# 每个页面会话一份图（含 MemorySaver 短期记忆）：随会话创建，刷新/关闭页面即释放，不跨会话共享
-if "graph" not in st.session_state:
-    st.session_state["graph"] = new_memory_graph()
-graph = st.session_state["graph"]
 
 if "sid" not in st.session_state:
     st.session_state["sid"] = uuid.uuid4().hex
@@ -38,10 +80,6 @@ if "final_state" not in st.session_state:
     st.session_state["final_state"] = None
 if "started" not in st.session_state:
     st.session_state["started"] = False
-
-
-def _config() -> dict:
-    return {"configurable": {"thread_id": st.session_state["sid"]}}
 
 
 NODE_LABELS = {
@@ -66,39 +104,51 @@ NEXT_HINT = {
 }
 
 
-def _stream_run(graph_input, cfg) -> tuple[dict | None, dict | None]:
-    """分阶段跑图，边跑边把已完成步骤刷到页面上；返回 (追问载荷, 最终状态)。"""
+def _run_via_api(text: str) -> tuple[dict | None, dict | None]:
+    """提交到 FastAPI 并轮询任务进度；返回 (追问载荷, 最终状态)。"""
     progress = st.empty()
     done_labels: list[str] = []
+    started = time.time()
 
     def paint(active: str) -> None:
-        lines = ["**正在为你排行程，请稍候…**", ""]
+        elapsed = int(time.time() - started)
+        lines = [f"**正在为你排行程，请稍候…（已 {elapsed} 秒）**", ""]
         for label in done_labels:
             lines.append(f"- ✅ {label}")
         if active:
             lines.append(f"- ⏳ {active}")
         progress.markdown("\n".join(lines))
 
-    paint("理解你的需求")
-    interrupted = None
+    paint("提交需求")
     try:
-        for chunk in graph.stream(graph_input, config=cfg, stream_mode="updates"):
-            if "__interrupt__" in chunk:
-                interrupted = chunk["__interrupt__"]
-                paint("等您补充信息")
-                continue
-            for node in chunk:
-                label = NODE_LABELS.get(node, node)
+        job_id = _submit(st.session_state["sid"], text, uuid.uuid4().hex)["job_id"]
+        deadline = time.time() + POLL_TIMEOUT
+        while time.time() < deadline:
+            view = _get_job(job_id)
+            status = view.get("status")
+            stage = view.get("stage")
+            if status == "pending":
+                paint("排队等待处理")
+            elif status == "running" and stage in NODE_LABELS:
+                label = NODE_LABELS[stage]
                 if label not in done_labels:
                     done_labels.append(label)
-                paint(NEXT_HINT.get(node, "继续处理"))
+                paint(NEXT_HINT.get(stage, "继续处理"))
+            if status == "waiting_clarify":
+                return view.get("clarify"), None
+            if status == "done":
+                return None, view.get("result") or {}
+            if status == "failed":
+                err = view.get("error") or {}
+                state = dict(view.get("result") or {})
+                state["error"] = err.get("code") or state.get("error") or "failed"
+                state["reply"] = err.get("message") or state.get("reply") or "处理没成功，请稍后再试。"
+                return None, state
+            time.sleep(POLL_INTERVAL)
+        return None, {"error": "timeout",
+                      "reply": "等了 4 分钟还没出结果，先在页面下方重新发送一次吧。"}
     finally:
         progress.empty()
-    if interrupted:
-        first = interrupted[0]
-        return getattr(first, "value", first), None
-    state_obj = graph.get_state(cfg)
-    return None, dict(state_obj.values) if state_obj and state_obj.values else {}
 
 
 def reset_chat() -> None:
@@ -107,7 +157,6 @@ def reset_chat() -> None:
     st.session_state["pending"] = None
     st.session_state["final_state"] = None
     st.session_state["started"] = False
-    st.session_state["graph"] = new_memory_graph()
 
 
 with st.sidebar:
@@ -115,7 +164,7 @@ with st.sidebar:
     if st.button("重新开始", use_container_width=True):
         reset_chat()
         st.rerun()
-    st.caption("短期记忆只保存在当前页面会话：刷新或关闭页面就清空，不记录历史对话。")
+    st.caption("会话与任务由 FastAPI + SQLite 记录；点“重新开始”会换新会话。")
     st.divider()
     st.markdown("**流程**")
     st.markdown("抽条件 → 缺项追问 → 知识库匹配 → 检索/补证据 → 地点核实 → 选点 → 排程 → 输出")
@@ -299,23 +348,18 @@ if text:
     if text:
         st.session_state["chat"].append(("user", text))
         try:
-            if pending:
-                graph_input = Command(resume=text)
-            else:
+            if not pending:
                 st.session_state["started"] = True
-                graph_input = {"messages": [{"role": "user", "content": text}]}
-            payload, final_state = _stream_run(graph_input, _config())
+            payload, final_state = _run_via_api(text)
             if payload is not None:
                 st.session_state["pending"] = payload
                 st.session_state["final_state"] = None
             else:
                 st.session_state["pending"] = None
                 st.session_state["final_state"] = final_state
-        except Exception as e:
-            st.session_state["sid"] = uuid.uuid4().hex
+                if final_state and final_state.get("error") in ("interrupted", "timeout", "internal_error"):
+                    st.session_state["sid"] = uuid.uuid4().hex
+        except ApiError as e:
             st.session_state["pending"] = None
-            st.session_state["final_state"] = {
-                "reply": f"流程运行出错（已重置会话，可直接再试一次）：{type(e).__name__}: {e}",
-                "error": "exception",
-            }
+            st.session_state["final_state"] = {"reply": e.message, "error": "api_error"}
         st.rerun()

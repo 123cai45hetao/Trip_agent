@@ -1,9 +1,18 @@
 # 拾程 Tripick
 
-一句话输入旅行需求 → 多节点 Agent 抽条件 / 追问 / 检索 / 核实 / 选点 / 排程 / 输出。
-Python 3 · LangGraph · Streamlit 测试页 · 全离线 mock 测试。
+一句话输入旅行需求 → 多节点 Agent 抽条件 / 追问 / 检索 / 核实 / 选点 / 排程 → 带真实腾讯地图、时间轴与预算的行程。
+Python 3 · LangGraph · FastAPI · SQLite · Vue 3 + 腾讯地图 JavaScript API GL · Streamlit 测试页 · 全离线 mock 测试。
 
-## 流程架构
+## 架构
+
+```
+Vue 3 前端（frontend/，推荐）──HTTP──┐
+Streamlit 测试页（对照 / 调试）─HTTP──┴──► FastAPI 后端（app/api，任务队列 / 幂等 / 超时恢复）
+                                              ├──► SQLite data/tripick.db（SqliteSaver 对话状态 + threads/jobs 任务表）
+                                              └──► LangGraph（9 节点：parse → … → compose，支持 interrupt 追问与反馈重选）
+```
+
+流内链路：
 
 ```
 用户输入
@@ -27,7 +36,7 @@ Python 3 · LangGraph · Streamlit 测试页 · 全离线 mock 测试。
 | research | 收录城市：知识库景点按名补证据；未收录：博查搜索 + LLM 抽候选（知识库当示例）；住宿另路 | evidence / candidates / lodgings |
 | poi_verify | 腾讯 POI 核实经纬度，名称打分过滤误匹配 | verified 候选 |
 | select | LLM 从候选池选点（按同行人 / 属性 / 兴趣 / 预算，防同类扎堆，带排除/反馈约束） | selected |
-| solve | 路线矩阵 → 分天 → 排序 → 时间轴（午餐 11:30–13:00、晚餐 19:00–20:30 占位，带娃/带爸妈不排晚上） | itinerary / diagnostics |
+| solve | 路线矩阵 → 分天 → 排序 → 时间轴（午餐 11:30–13:00、晚餐 19:00–20:30 占位，带娃/带爸妈不排晚上）→ 定稿后补真实地图点位与路线 | itinerary（含 map） / diagnostics |
 | compose | 天气、预算、回复、引用、提醒 | reply / budget / warnings |
 | feedback | 判断不满意 / 换城市 / 更新条件 | 路由回 select 或 parse |
 
@@ -37,20 +46,23 @@ Python 3 · LangGraph · Streamlit 测试页 · 全离线 mock 测试。
 
 ```
 app/agent/      LangGraph 编排、提示词加载、约束清洗、检索、选点、节点（nodes.py）
+app/api/        FastAPI 路由 / Pydantic 模型 / 任务服务（幂等、轮询、超时、重启恢复）
+app/storage/    SQLite 业务库（threads / jobs 表）
 app/providers/  博查网页搜索、腾讯地图 POI/路线规划、Open-Meteo 天气
 app/solver/     路线矩阵（SQLite 缓存 7 天）、分天、排序、时间轴（含餐占位）
 app/services/   预算估算
 app/knowledge/  节假日 / 城市词条 / 城市景点库加载与匹配
 knowledge/      holidays.json（2026/2027）、city_terms.json（5 城 × 30 词条）、city_spots.json（30 城 × 15 景点 = 450 条）
 scripts/        parse → research → select → route → compose 分步脚本 + kb_demo
-streamlit_app.py 测试页（分阶段进度、追问、知识库/诊断提示、每天一个 tab、天气/预算/引用）
-docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、详细设计.html、主流程图.html、流程测试用例 xlsx（108 条）、拾程_功能与边界测试用例.xlsx（47 条）
-tests/          pytest 离线测试（140 条，全 mock）
+frontend/       Vue 3 + Vite + TypeScript 正式前端（首页 / 追问 / 进度 / 结果 / 真实腾讯地图 / 脱敏分享；含 Vitest 测试）
+streamlit_app.py Streamlit 测试页（HTTP 调 FastAPI；分阶段进度、追问、知识库/诊断、每天一 tab、天气/预算/引用）
+docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调测试用例 xlsx、archive/（历史测试用例归档）
+tests/          pytest 离线测试（178 条，全 mock）；前端测试与依赖见 frontend/package.json
 ```
 
 ## 快速开始
 
-需要 Python 3.11+（开发环境 3.13，Windows）。
+需要 Python 3.11+（开发环境 3.13，Windows）；运行前端还需要 Node.js 20+ 与 npm。
 
 ```powershell
 # 1) 安装依赖（建议新建虚拟环境）
@@ -61,35 +73,70 @@ python -m venv .venv
 Copy-Item .env.example .env
 # .env 需要：ZHIPU_API_KEY / ZHIPU_MODEL / ZHIPU_BASE_URL / TENCENT_MAP_KEY / BOCHA_API_KEY
 
-# 3) 运行测试页（浏览器打开 http://localhost:8501）
+# 3) 启动后端（终端 A；接口文档 http://127.0.0.1:8000/docs，健康检查 /healthz）
+.\.venv\Scripts\python.exe -m uvicorn app.api.main:app --port 8000
+
+# 4) 启动 Vue 前端（终端 B；浏览器打开 http://localhost:5173）
+cd frontend
+npm install
+npm run dev
+
+# 可选：在 frontend/.env.local 配置真实地图浏览 key（留空则自动展示路线示意）
+# VITE_TENCENT_MAP_KEY=你的腾讯地图 JavaScript API GL key（配置 localhost 域名白名单，不是后端 WebService key）
+
+# 5)（可选）启动 Streamlit 测试页（终端 C；浏览器打开 http://localhost:8501）
+cd ..
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 
-# 4) 离线测试（全 mock，不消耗额度、不需要外网）
+# 6) 离线测试（全 mock，不消耗额度、不需要外网）
 .\.venv\Scripts\python.exe -m pytest -q
+cd frontend
+npm test
 ```
 
-> 说明：真实行程流程需要联网并配置 `.env`（智谱模型、博查搜索、腾讯地图）；离线测试全部 mock。`data/`、`.env`、`.venv/`、`.idea/` 均为本地文件，不进入版本库。
+> 说明：真实行程流程需要联网并配置 `.env`（智谱模型、博查搜索、腾讯地图 WebService）；离线测试全部 mock。浏览器底图另用 **前端** `VITE_TENCENT_MAP_KEY`（腾讯地图 JavaScript API GL，会随前端下发，必须配域名白名单；不要使用或泄露后端 `TENCENT_MAP_KEY`）。没有前端地图 key、旧行程没有地图数据或 SDK 加载失败时，前端自动回退到明确标注的路线示意。
+> `data/`（含 `tripick.db` 与路线缓存）、`.env`、`.env.local`、`.venv/`、`.idea/`、`frontend/node_modules/` 与构建产物均为本地文件，不进入版本库。
+> 可选后端环境变量：`TRIPICK_DB_PATH`（数据库路径，默认 `data/tripick.db`）；Streamlit 测试页可用 `TRIPICK_API_URL`（默认 `http://127.0.0.1:8000`）。前端环境变量与代理见 `frontend/README.md`。
 
-分步调试（需要联网与 .env）：`scripts/flow_parse.py` → `flow_research.py` → `flow_select.py` → `flow_route.py` → `flow_compose.py`。
+## 后端接口与防脆
+
+| 接口 | 作用 |
+|---|---|
+| `POST /api/threads/{thread_id}/messages` `{message, client_msg_id}` | 提交一句话（需求 / 追问回答 / 反馈）→ **202** `{job_id, thread_id, status}` |
+| `GET /api/jobs/{job_id}` | 查任务状态：`status`（pending / running / done / failed / waiting_clarify）、`stage`、`clarify`、`result`、`error` |
+| `GET /api/threads/{thread_id}` | 恢复会话：最近 job 列表 + 最新完整结果 |
+| `GET /healthz` | 健康检查 |
+
+- **不干等**：一次行程要几十秒到几分钟；提交立即返回 `job_id`，Vue 前端约每 1 秒轮询，Streamlit 测试页每 0.4 秒轮询，显示已完成阶段、下一步与已用秒数。
+- **防重复点击**：`(thread_id, client_msg_id)` 唯一约束，重复提交返回同一个 `job_id`；同一会话已有运行中任务返回 **409**。
+- **防卡死**：任务级 240 秒看门狗标 `timeout`；服务启动把所有残留 pending/running 标 `interrupted`；未捕获异常统一返回脱敏提示，不暴露堆栈。
+- **持久化**：LangGraph `SqliteSaver` 保存对话与追问中断状态，`jobs` 表保存任务结果快照；服务重启后等待追问的会话仍可继续回答。
+- **边界**：单进程 uvicorn + 线程池（默认 2），不做登录/多副本/公网部署；`thread_id` 由前端 UUID 生成。
+
+分步调试（直连图，需要联网与 .env）：`scripts/flow_parse.py` → `flow_research.py` → `flow_select.py` → `flow_route.py` → `flow_compose.py`。
 
 ## 数据源与降级
 
 - 博查网页搜索：返回证据 `ev_编号`（标题/链接/摘要/发布时间），无链接的条目丢弃；全部失败时报错并区分额度与网络。有收录的城市：知识库 15 个景点全量按名补证据（每景 top-2，标题/摘要含全名 / 别名 / 简称才收，搜不到就剔除该景点），不做人群粗筛。未收录城市：检索词固定 4 条骨架（必去景点 / 热门景点 排名 / 景点推荐+兴趣 / 多日行程攻略）+ 必去 / 词条 / 假期，最多 7 条；证据上限 21；抽取提示词要求“尽量抽全 + 优先代表性”。
-- 腾讯位置服务：POI 搜索核实经纬度（景点最多 15 个、住宿 5 个；匹配支持简称与别名），路线规划 `transit` 优先地铁。
-- 路线矩阵失败时降级为直线估算并标「估算」；7 天 SQLite 缓存（`data/route_cache.sqlite`）。
+- 腾讯位置服务：POI 搜索核实经纬度（景点最多 15 个、住宿 5 个；匹配支持简称与别名），路线规划 `transit` 优先地铁。定稿后后端把本次排程实际使用的地点坐标（GCJ-02）与逐段真实折线写入 `itinerary.map`；只有地点和路线都来自腾讯才为 `ready`，否则 `unavailable`，由前端明确降级为路线示意。前端只展示后端定稿数据，不在浏览器另算路。
+- 路线矩阵失败时降级为直线估算并标「估算」；7 天 SQLite 缓存（`data/route_cache.sqlite`，与业务库分开）。
 - 天气（Open-Meteo，免 key）只做提醒，不参与选点与排程。
 - 门票 / 住宿费用未核实，`amount=null` 并标注「未核实」；预算只把餐饮（120 元/人/天）和交通（5 元/人次，含回程）计入数字。
 
 ## 文档与测试
 
 - 提示词与字段约定：`docs/prompts.md`（代码按标题正则加载，唯一维护源）
-- 流程测试用例：`docs/拾程_LangGraph流程测试用例.xlsx`（108 条）
-- 离线测试：`tests/`（140 条，mock 掉所有外部接口与 LLM）
+- 详细设计：`docs/详细设计.html`（v0.19，含第 15 节后端与持久化）
+- 前端交接资料：`docs/前端交接说明.md`（第 9 节为真实腾讯地图增补）、`docs/openapi.json`（接口契约、状态机、字段、视觉与验收清单）
+- 前端说明：`frontend/README.md`（启动、环境变量、真实地图和降级边界、测试）
+- 需求与验收：`docs/项目需求与验收清单.md`（31 条，REQ-A1–H3）；联调测试用例：`docs/拾程_前后端联调测试用例.xlsx`（44 条 + 边界值矩阵 16 项 + 执行统计 + 缺陷记录）
+- 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
+- 离线测试：`tests/`（178 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest，前端状态机与组件测试）
 
 ## 已知限制
 
 - 网页搜索走博查（`BOCHA_API_KEY`）；额度用完或请求失败时报 `search_failed` 并区分额度 / 网络。
 - 知识库是 JSON 关键词 / 属性匹配（节假日 + 城市词条 + 城市景点库），不是向量检索；城市景点库已收录 30 城 × 15 个景点（`knowledge/city_spots.json`，字段由《旅游知识库.docx》规则整理为 name / aliases / category / activities / tags / best_for）。
 - `docs/prompts.md` 中的 AGENT_SYSTEM / EXPLAIN_DAY 提示词尚未接入节点；9 个工具与 explain_day 未实现。
-- 前端仅 Streamlit 测试页；FastAPI / Vue 未做。
-- 短期记忆仅保存在当前页面会话（刷新即清空），不落盘。
+- 地图底图依赖腾讯地图 JavaScript API GL 的合法浏览器 key 与域名白名单；后端 WebService key 的 POI 配额耗尽时，行程仍可能生成但地图降级为示意。没有真实 key 的自动化验证使用 fake SDK，不等于线上底图验收。
+- 后端为单进程本地演示：无登录鉴权、无多副本、无公网部署；会话结果按 `thread_id` 隔离，请勿把 `thread_id` 当作安全凭据用于公网。

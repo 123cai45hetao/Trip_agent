@@ -8,7 +8,9 @@ from langgraph.types import Command
 from app.agent import llm, nodes, research
 from app.agent.graph import new_memory_graph
 from app.agent.kb_context import build_kb_context, knowledge_prompt_payload
+from app.agent.prompts import get_prompt
 from app.agent import selecting
+from app.providers import tencent_map
 
 NAMES = ["莲花山公园", "深圳湾公园", "世界之窗", "仙湖植物园",
          "大梅沙海滨公园", "梧桐山", "欢乐谷", "深圳博物馆"]
@@ -373,6 +375,55 @@ def test_solve_multiday_first_last_open_middle_closed(monkeypatch):
     assert days[2]["end_anchor"] is None and days[2]["return_leg"] is None
 
 
+def test_solve_attaches_real_directed_geometry_to_the_final_itinerary(monkeypatch):
+    spots = [
+        {"poi_id": f"poi_{i}", "name": f"景点{i}", "verified": True,
+         "lng": 114.05 + i * 0.01, "lat": 22.54, "category": "公园"}
+        for i in range(1, 5)
+    ]
+    state = {
+        "constraints": {"city": "深圳", "days": 2, "start_date": "2026-12-19"},
+        "selected": {"picks": [{"poi_id": f"poi_{i}", "reason": "适合看城市风光",
+                                "evidence_ids": ["ev_0001"]} for i in range(1, 5)]},
+        "candidates": spots,
+        "lodgings": [{"poi_id": "hotel_1", "name": "深圳测试酒店", "address": "福田区",
+                      "verified": True, "lng": 114.06, "lat": 22.54}],
+    }
+
+    def fake_matrix(points, mode="transit"):
+        return {
+            (a["poi_id"], b["poi_id"]): {
+                "mode": "walk", "distance_km": 1.0, "duration_min": 12,
+                "source": "tencent", "estimated": False,
+            }
+            for a in points for b in points if a["poi_id"] != b["poi_id"]
+        }
+
+    calls = []
+
+    def fake_geometry(mode, from_point, to_point):
+        calls.append((mode, from_point["lat"], from_point["lng"], to_point["lat"], to_point["lng"]))
+        return {
+            "mode": mode, "duration_min": 12, "distance_km": 1.0, "source": "tencent",
+            "polyline": [[from_point["lat"], from_point["lng"]], [to_point["lat"], to_point["lng"]]],
+        }
+
+    monkeypatch.setattr(nodes, "build_travel_matrix", fake_matrix)
+    monkeypatch.setattr(tencent_map, "fetch_route_geometry", fake_geometry)
+
+    out = nodes.node_solve(state)
+    itinerary = out["itinerary"]
+    map_data = itinerary["map"]
+
+    assert map_data["status"] == "ready" and map_data["coordinate_system"] == "gcj-02"
+    assert calls and len(map_data["legs"]) == len(calls)
+    assert {leg["kind"] for leg in map_data["legs"]} == {"start", "between", "return"}
+    assert all(leg["source"] == "tencent" and len(leg["polyline"]) == 2 for leg in map_data["legs"])
+    assert all("深圳测试酒店" not in place["name"] for place in map_data["places"])
+    # 住宿只在地图数据里脱敏，原行程的锚点名称仍用于个人结果展示。
+    assert itinerary["days"][0]["return_leg"] and itinerary["days"][1]["start_anchor"]["name"] == "深圳测试酒店"
+
+
 def test_graph_covered_city_uses_kb_spots_and_attributes(monkeypatch):
     spots = [
         {"name": "莲花山公园", "aliases": [], "category": "公园",
@@ -517,37 +568,64 @@ def _compose_diag_state():
     }
 
 
-def test_compose_rejects_feasible_reply_when_diagnostics_and_falls_back(monkeypatch):
+def _stub_compose_budget(monkeypatch):
+    monkeypatch.setattr(nodes, "build_budget", lambda *a, **k: {
+        "budget_total": 1000,
+        "estimated_total": 120,
+        "remaining_vs_budget": 880,
+        "over_budget": False,
+        "currency": "CNY",
+        "items": [{"category": "餐饮", "amount": 120}, {"category": "门票", "amount": None}],
+        "warnings": [],
+    })
+
+
+def test_compose_accepts_feasible_reply_and_ignores_stale_diagnostics(monkeypatch):
     state = _compose_diag_state()
     feasible = "给你排了北京 1 天的行程，估算花费约 120 元，还剩 880 元；门票和住宿未核实，未计入。"
     monkeypatch.setattr(nodes, "fetch_daily_forecast", lambda *a, **k: {})
+    _stub_compose_budget(monkeypatch)
     monkeypatch.setattr(nodes.llm, "chat_json", lambda *a, **k: {"reply": feasible})
     out = nodes.node_compose(state)
-    assert out["reply"].startswith("北京这版")
-    assert "太赶" in out["reply"] and "少选 1 个景点" in out["reply"]
-    assert "门票和住宿未核实，未计入" in out["reply"]
+    assert out["reply"] == feasible
+    assert "太赶" not in out["reply"] and "少选 1 个景点" not in out["reply"]
+    # 诊断仍留给图路由/重试，不在成稿这一步被抹掉。
+    assert state["diagnostics"]["code"] == "day_overpacked"
 
 
-def test_compose_accepts_diagnostic_reply_with_numbers(monkeypatch):
+def test_compose_fallback_uses_itinerary_summary_not_diagnostics(monkeypatch):
     state = _compose_diag_state()
-    good = "第 1 天路上要 265 分钟，太赶（超过 180 分钟）。可以考虑少选 1 个景点。门票和住宿未核实，未计入。"
     monkeypatch.setattr(nodes, "fetch_daily_forecast", lambda *a, **k: {})
-    monkeypatch.setattr(nodes.llm, "chat_json", lambda *a, **k: {"reply": good})
+    _stub_compose_budget(monkeypatch)
+
+    def _broken_llm(*a, **k):
+        raise ValueError("模型输出不可用")
+
+    monkeypatch.setattr(nodes.llm, "chat_json", _broken_llm)
     out = nodes.node_compose(state)
-    assert out["reply"] == good
+    assert out["reply"] == (
+        "北京排了 1 天共 1 个景点，估算花费 120 元，按预算 1000 元还剩 880 元；"
+        "门票和住宿未核实未计入。"
+    )
+    assert all(w not in out["reply"] for w in ("太赶", "少选 1 个景点", "可以考虑"))
 
 
-def test_validate_reply_needs_problem_cue_when_diagnostics():
+def test_validate_reply_uses_only_itinerary_numbers():
     c = {"city": "北京", "days": 1, "budget_total": 1000}
     payload = {"days": 1, "spot_count": 1,
                "budget": {"budget_total": 1000, "estimated_total": 120, "remaining_vs_budget": 880}}
     budget = {"items": [{"amount": 120}, {"amount": None}]}
-    diag = _compose_diag_state()["diagnostics"]
-    good = "第 1 天路上要 265 分钟，太赶（超过 180 分钟）。可以考虑少选 1 个景点。门票和住宿未核实，未计入。"
-    assert nodes._validate_reply({"reply": good}, c, [], payload, budget, diag) == good
-    bad = "给你排了北京 1 天的行程，估算花费约 120 元，还剩 880 元；门票和住宿未核实，未计入。"
+    good = "给你排了北京 1 天的行程，估算花费约 120 元，还剩 880 元；门票和住宿未核实，未计入。"
+    assert nodes._validate_reply({"reply": good}, c, [], payload, budget) == good
+    stale = "第 1 天路上要 265 分钟，太赶（超过 180 分钟）。可以考虑少选 1 个景点。门票和住宿未核实，未计入。"
     with pytest.raises(AssertionError):
-        nodes._validate_reply({"reply": bad}, c, [], payload, budget, diag)
+        nodes._validate_reply({"reply": stale}, c, [], payload, budget)
+
+
+def test_compose_prompt_no_longer_accepts_diagnostics():
+    prompt = get_prompt("COMPOSE_PROMPT")
+    assert "diagnostics_json" not in prompt
+    assert "把已经排好的行程" in prompt
 
 
 def test_day_problem_detects_cross_midnight_end():
@@ -695,3 +773,52 @@ def test_feedback_mentions_city_prefixed_and_compound_names():
         "messages": [{"role": "user", "content": "不想去世界之窗，也不想去追风者"}],
     })
     assert set(r["excluded_pois"]) == {"poi_szw", "poi_hgg"}
+
+
+def test_sqlite_saver_persists_clarify_across_reconnects(tmp_path, monkeypatch):
+    """模拟服务重启：关闭 SQLite 连接后重新建图，仍能从追问中断处继续。"""
+    import sqlite3
+
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
+    from app.agent.graph import build_graph
+
+    future = date.today() + timedelta(days=10)
+    future_iso = future.isoformat()
+    future_cn = f"{future.month}月{future.day}日"
+    fake_llm = FakeLLM(
+        parse_queue=[
+            {"city": "深圳", "days": 2},
+            {"city": "深圳", "days": 2, "start_date": future_iso,
+             "budget_total": 2000, "party": "solo"},
+        ],
+        select_queue=[{"picks": _picks(NAMES), "summary": "安排市区经典景点。"}],
+    )
+    _setup_env(monkeypatch, fake_llm)
+    db_path = tmp_path / "graph.db"
+    cfg = {"configurable": {"thread_id": "t-sqlite-persist"}}
+
+    conn1 = sqlite3.connect(str(db_path), check_same_thread=False)
+    try:
+        saver1 = SqliteSaver(conn1)
+        saver1.setup()
+        g1 = build_graph(saver1)
+        r1 = g1.invoke(
+            {"messages": [{"role": "user", "content": "周末去深圳，想吃沙井蚝"}]}, cfg
+        )
+        assert "__interrupt__" in r1
+    finally:
+        conn1.close()
+
+    conn2 = sqlite3.connect(str(db_path), check_same_thread=False)
+    try:
+        saver2 = SqliteSaver(conn2)
+        saver2.setup()
+        g2 = build_graph(saver2)
+        snapshot = g2.get_state(cfg)
+        assert snapshot.interrupts
+        r2 = g2.invoke(Command(resume=f"{future_cn}出发，预算两千，一个人"), cfg)
+        assert "__interrupt__" not in r2 and r2.get("reply")
+        assert r2["constraints"]["start_date"] == future_iso
+    finally:
+        conn2.close()
