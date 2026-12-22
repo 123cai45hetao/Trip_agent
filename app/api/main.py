@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from app.api import schemas
 from app.api.service import JobService, job_view
@@ -27,8 +27,16 @@ def _check_id(value: str, name: str) -> None:
                                          "message": f"{name} 只能包含字母、数字、下划线、连字符，长度 1–64。"})
 
 
-def create_app(db_path: str | Path | None = None, service: JobService | None = None) -> FastAPI:
-    """构造应用；测试可注入临时 db_path 或自定义 service。"""
+def _frontend_dist(explicit: str | Path | None = None) -> Path | None:
+    """找到已构建的前端目录（含 index.html）；未构建或不存在时返回 None。"""
+    raw = explicit or os.environ.get("TRIPICK_FRONTEND_DIST") or (ROOT / "frontend" / "dist")
+    dist = Path(raw)
+    return dist if (dist / "index.html").is_file() else None
+
+
+def create_app(db_path: str | Path | None = None, service: JobService | None = None,
+               frontend_dist: str | Path | None = None) -> FastAPI:
+    """构造应用；测试可注入临时 db_path、自定义 service 或伪造前端目录。"""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -58,10 +66,6 @@ def create_app(db_path: str | Path | None = None, service: JobService | None = N
     async def unhandled(request: Request, exc: Exception):
         return JSONResponse(status_code=500, content={
             "detail": {"code": "internal_error", "message": "服务内部错误，请稍后重试。"}})
-
-    @app.get("/", include_in_schema=False)
-    def index():
-        return RedirectResponse("/docs")
 
     @app.get("/healthz", response_model=schemas.HealthOut)
     def healthz(request: Request):
@@ -110,6 +114,31 @@ def create_app(db_path: str | Path | None = None, service: JobService | None = N
             "jobs": thread["jobs"],
             "latest": job_view(thread["latest"]),
         }
+
+    # 前端静态托管放在最后：已存在的 /api、/docs、/openapi.json、/healthz 路由优先匹配。
+    dist = _frontend_dist(frontend_dist)
+    if dist is None:
+        @app.get("/", include_in_schema=False)
+        def index():
+            return RedirectResponse("/docs")
+    else:
+        index_file = dist / "index.html"
+
+        @app.get("/", include_in_schema=False)
+        def index():
+            return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def spa(full_path: str):
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(404, detail={"code": "not_found", "message": "接口不存在。"})
+            candidate = (dist / full_path).resolve()
+            if candidate.is_file() and candidate.is_relative_to(dist.resolve()):
+                if full_path.startswith("assets/"):
+                    return FileResponse(candidate, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+                return FileResponse(candidate)
+            # 前端路由（如 /s/{threadId} 分享页）刷新或直达时回退到 index.html
+            return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
 
     return app
 

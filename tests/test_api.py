@@ -56,7 +56,8 @@ class FakeGraph:
 def api_with(tmp_path, graph, **kw):
     svc = JobService(tmp_path / "tripick.db", graph_builder=lambda: graph, **kw)
     try:
-        with TestClient(create_app(service=svc)) as client:
+        # API 测试不依赖本地是否构建过前端：显式指向不存在的 dist，保持 `/` → `/docs` 的旧行为
+        with TestClient(create_app(service=svc, frontend_dist=tmp_path / "no-dist")) as client:
             yield client, svc
     finally:
         svc.close()

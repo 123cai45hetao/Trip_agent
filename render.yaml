@@ -1,0 +1,23 @@
+# Render Blueprint：连接 GitHub 仓库后自动创建免费的 Docker Web 服务。
+# 使用方法见 docs/部署上线.md；标为 sync: false 的密钥在 Render 控制台填写，不写进仓库。
+services:
+  - type: web
+    name: tripick
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: ZHIPU_API_KEY
+        sync: false
+      - key: ZHIPU_MODEL
+        sync: false
+      - key: ZHIPU_BASE_URL
+        value: https://open.bigmodel.cn/api/paas/v4/
+      - key: TENCENT_MAP_KEY
+        sync: false
+      - key: BOCHA_API_KEY
+        sync: false
+      - key: VITE_TENCENT_MAP_KEY
+        sync: false

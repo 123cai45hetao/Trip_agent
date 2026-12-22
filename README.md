@@ -56,8 +56,11 @@ knowledge/      holidays.json（2026/2027）、city_terms.json（5 城 × 30 词
 scripts/        parse → research → select → route → compose 分步脚本 + kb_demo
 frontend/       Vue 3 + Vite + TypeScript 正式前端（首页 / 追问 / 进度 / 结果 / 真实腾讯地图 / 脱敏分享；含 Vitest 测试）
 streamlit_app.py Streamlit 测试页（HTTP 调 FastAPI；分阶段进度、追问、知识库/诊断、每天一 tab、天气/预算/引用）
-docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调测试用例 xlsx、archive/（历史测试用例归档）
+docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调测试用例 xlsx、部署上线.md、archive/（历史测试用例归档）
 tests/          pytest 离线测试（178 条，全 mock）；前端测试与依赖见 frontend/package.json
+Dockerfile      生产镜像（多阶段：构建前端 → 运行 FastAPI 同源托管前端与接口）
+render.yaml     Render Blueprint（免费 Docker Web 服务，密钥在控制台填写）
+requirements-streamlit.txt  可选 Streamlit 测试页依赖（后端运行不需要）
 ```
 
 ## 快速开始
@@ -86,6 +89,7 @@ npm run dev
 
 # 5)（可选）启动 Streamlit 测试页（终端 C；浏览器打开 http://localhost:8501）
 cd ..
+.\.venv\Scripts\python.exe -m pip install -r requirements-streamlit.txt
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 
 # 6) 离线测试（全 mock，不消耗额度、不需要外网）
@@ -131,6 +135,7 @@ npm test
 - 前端说明：`frontend/README.md`（启动、环境变量、真实地图和降级边界、测试）
 - 需求与验收：`docs/项目需求与验收清单.md`（31 条，REQ-A1–H3）；联调测试用例：`docs/拾程_前后端联调测试用例.xlsx`（44 条 + 边界值矩阵 16 项 + 执行统计 + 缺陷记录）
 - 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
+- 部署上线：`docs/部署上线.md`（Render 免费层手把手、环境变量、域名白名单与免费层限制）；后续路线：`docs/后续路线.md`
 - 离线测试：`tests/`（178 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest，前端状态机与组件测试）
 
 ## 已知限制

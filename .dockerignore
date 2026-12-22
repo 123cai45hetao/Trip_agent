@@ -1,0 +1,40 @@
+# 版本库与本地工具
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+.venv
+venv
+
+# 缓存与测试产物（任意层级）
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.pytest_tmp
+**/.pytest-tmp*
+**/.mypy_cache
+**/.ruff_cache
+
+# 密钥（任意层级，绝不进镜像）
+**/.env
+**/.env.*
+
+# 本地数据与日志
+data
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.log
+
+# 运行不需要的文件（注意：docs/prompts.md 运行期要读，不能整体忽略 docs）
+tests
+scripts
+streamlit_app.py
+requirements-dev.txt
+requirements-streamlit.txt
+
+# 前端依赖与本地文件
+frontend/node_modules
+frontend/dist
+frontend/.qa
