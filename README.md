@@ -3,6 +3,8 @@
 一句话输入旅行需求 → 多节点 Agent 抽条件 / 追问 / 检索 / 核实 / 选点 / 排程 → 带真实腾讯地图、时间轴与预算的行程。
 Python 3 · LangGraph · FastAPI · SQLite · Vue 3 + 腾讯地图 JavaScript API GL · Streamlit 测试页 · 全离线 mock 测试。
 
+**在线体验**：https://aaabc1277-tripick.ms.show （魔搭创空间 Docker 免费实例，空闲可能休眠需等待唤醒；部署说明见 `docs/部署上线.md`）
+
 ## 架构
 
 ```
@@ -57,9 +59,8 @@ scripts/        parse → research → select → route → compose 分步脚本
 frontend/       Vue 3 + Vite + TypeScript 正式前端（首页 / 追问 / 进度 / 结果 / 真实腾讯地图 / 脱敏分享；含 Vitest 测试）
 streamlit_app.py Streamlit 测试页（HTTP 调 FastAPI；分阶段进度、追问、知识库/诊断、每天一 tab、天气/预算/引用）
 docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调测试用例 xlsx、部署上线.md、archive/（历史测试用例归档）
-tests/          pytest 离线测试（178 条，全 mock）；前端测试与依赖见 frontend/package.json
-Dockerfile      生产镜像（多阶段：构建前端 → 运行 FastAPI 同源托管前端与接口）
-render.yaml     Render Blueprint（免费 Docker Web 服务，密钥在控制台填写）
+tests/          pytest 离线测试（181 条，全 mock）；前端测试与依赖见 frontend/package.json
+Dockerfile      生产镜像（多阶段：构建前端 → 运行 FastAPI 同源托管前端与接口，默认端口 7860 适配魔搭创空间）
 requirements-streamlit.txt  可选 Streamlit 测试页依赖（后端运行不需要）
 ```
 
@@ -115,7 +116,7 @@ npm test
 - **防重复点击**：`(thread_id, client_msg_id)` 唯一约束，重复提交返回同一个 `job_id`；同一会话已有运行中任务返回 **409**。
 - **防卡死**：任务级 240 秒看门狗标 `timeout`；服务启动把所有残留 pending/running 标 `interrupted`；未捕获异常统一返回脱敏提示，不暴露堆栈。
 - **持久化**：LangGraph `SqliteSaver` 保存对话与追问中断状态，`jobs` 表保存任务结果快照；服务重启后等待追问的会话仍可继续回答。
-- **边界**：单进程 uvicorn + 线程池（默认 2），不做登录/多副本/公网部署；`thread_id` 由前端 UUID 生成。
+- **边界**：单进程 uvicorn + 线程池（默认 2），不做登录/多副本；已部署到魔搭创空间免费演示实例（`thread_id` 由前端 UUID 生成）。
 
 分步调试（直连图，需要联网与 .env）：`scripts/flow_parse.py` → `flow_research.py` → `flow_select.py` → `flow_route.py` → `flow_compose.py`。
 
@@ -135,8 +136,8 @@ npm test
 - 前端说明：`frontend/README.md`（启动、环境变量、真实地图和降级边界、测试）
 - 需求与验收：`docs/项目需求与验收清单.md`（31 条，REQ-A1–H3）；联调测试用例：`docs/拾程_前后端联调测试用例.xlsx`（44 条 + 边界值矩阵 16 项 + 执行统计 + 缺陷记录）
 - 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
-- 部署上线：`docs/部署上线.md`（Render 免费层手把手、环境变量、域名白名单与免费层限制）；后续路线：`docs/后续路线.md`
-- 离线测试：`tests/`（178 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest，前端状态机与组件测试）
+- 部署上线：`docs/部署上线.md`（魔搭 ModelScope Docker 创空间：创建、推送、环境变量、`/mnt/workspace` 数据库坑、更新与限制）；后续路线：`docs/后续路线.md`
+- 离线测试：`tests/`（181 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest，前端状态机与组件测试）
 
 ## 已知限制
 
@@ -144,4 +145,4 @@ npm test
 - 知识库是 JSON 关键词 / 属性匹配（节假日 + 城市词条 + 城市景点库），不是向量检索；城市景点库已收录 30 城 × 15 个景点（`knowledge/city_spots.json`，字段由《旅游知识库.docx》规则整理为 name / aliases / category / activities / tags / best_for）。
 - `docs/prompts.md` 中的 AGENT_SYSTEM / EXPLAIN_DAY 提示词尚未接入节点；9 个工具与 explain_day 未实现。
 - 地图底图依赖腾讯地图 JavaScript API GL 的合法浏览器 key 与域名白名单；后端 WebService key 的 POI 配额耗尽时，行程仍可能生成但地图降级为示意。没有真实 key 的自动化验证使用 fake SDK，不等于线上底图验收。
-- 后端为单进程本地演示：无登录鉴权、无多副本、无公网部署；会话结果按 `thread_id` 隔离，请勿把 `thread_id` 当作安全凭据用于公网。
+- 已部署为魔搭创空间免费演示实例（空闲可能休眠、容器重建会清空 SQLite 会话；线上地图 key 暂未做运行期注入，地图区域显示路线示意）；无登录鉴权、无多副本；会话结果按 `thread_id` 隔离，请勿把 `thread_id` 当作安全凭据。

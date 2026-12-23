@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # 单容器镜像：先构建前端静态文件，再运行 FastAPI；后端同源托管前端与接口。
-# 默认监听 7860（魔搭创空间要求 0.0.0.0:7860；若平台注入 PORT 则优先用 PORT，如 Render）。
+# 默认监听 7860（魔搭创空间固定端口；若平台注入了 PORT 则优先用 PORT）。
 # 本地构建：docker build -t tripick . && docker run -p 8000:7860 --env-file .env tripick
 
 FROM node:22-alpine AS frontend
