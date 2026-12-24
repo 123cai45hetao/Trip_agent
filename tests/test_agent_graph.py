@@ -115,7 +115,7 @@ def _setup_env(monkeypatch, fake_llm: FakeLLM):
     monkeypatch.setattr(research, "web_search", fake_web_search)
     monkeypatch.setattr(research, "search_poi", fake_search_poi)
     monkeypatch.setattr(nodes, "fetch_daily_forecast", fake_weather)
-    monkeypatch.setattr(nodes, "build_travel_matrix", lambda spots, mode="transit": {})
+    monkeypatch.setattr(nodes, "build_travel_matrix", lambda spots, mode="transit", **kw: {})
 
 
 def _run_full_graph(monkeypatch, thread_id="t-full"):
@@ -360,7 +360,7 @@ def test_solve_multiday_first_last_open_middle_closed(monkeypatch):
         "lodgings": [{"poi_id": "hotel_1", "name": "深圳测试酒店", "address": "福田区",
                       "verified": True, "lng": 114.06, "lat": 22.54}],
     }
-    monkeypatch.setattr(nodes, "build_travel_matrix", lambda pts, mode="transit": {})
+    monkeypatch.setattr(nodes, "build_travel_matrix", lambda pts, mode="transit", **kw: {})
 
     out = nodes.node_solve(state)
 
@@ -373,6 +373,40 @@ def test_solve_multiday_first_last_open_middle_closed(monkeypatch):
     assert days[1]["items"][0]["travel_mode"] is not None
     assert days[2]["start_anchor"]["name"] == "深圳测试酒店"
     assert days[2]["end_anchor"] is None and days[2]["return_leg"] is None
+
+
+def test_solve_builds_route_matrix_per_day(monkeypatch):
+    """#3：矩阵按天分组（当天景点 + 当天用到的住宿），不再全景点两两组合。"""
+    spots = [
+        {"poi_id": f"poi_{i}", "name": f"景点{i}", "verified": True,
+         "lng": 114.05 + i * 0.01, "lat": 22.54, "category": "公园"}
+        for i in range(1, 7)
+    ]
+    state = {
+        "constraints": {"city": "深圳", "days": 3, "start_date": "2026-12-19"},
+        "selected": {"picks": [{"poi_id": f"poi_{i}", "reason": "适合看城市风光",
+                                "evidence_ids": ["ev_0001"]} for i in range(1, 7)]},
+        "candidates": spots,
+        "lodgings": [{"poi_id": "hotel_1", "name": "深圳测试酒店", "address": "福田区",
+                      "verified": True, "lng": 114.06, "lat": 22.54}],
+    }
+    calls = []
+
+    def fake_matrix(points, mode="transit", **kw):
+        calls.append(sorted(p["poi_id"] for p in points))
+        assert "deadline" in kw
+        return {}
+
+    monkeypatch.setattr(nodes, "build_travel_matrix", fake_matrix)
+    monkeypatch.setattr(nodes, "build_itinerary_map",
+                        lambda itinerary, **kw: {"status": "unavailable"})
+
+    out = nodes.node_solve(state)
+    assert out["diagnostics"] is None
+    assert len(calls) == 3
+    assert all(len(c) <= 3 for c in calls)                 # 每天 2 个景点 + 住宿
+    assert any("hotel_1" in c for c in calls)
+    assert all(not ({"poi_1", "poi_6"} <= set(c)) for c in calls)  # 跨天不再同算
 
 
 def test_solve_attaches_real_directed_geometry_to_the_final_itinerary(monkeypatch):
@@ -390,7 +424,7 @@ def test_solve_attaches_real_directed_geometry_to_the_final_itinerary(monkeypatc
                       "verified": True, "lng": 114.06, "lat": 22.54}],
     }
 
-    def fake_matrix(points, mode="transit"):
+    def fake_matrix(points, mode="transit", **kw):
         return {
             (a["poi_id"], b["poi_id"]): {
                 "mode": "walk", "distance_km": 1.0, "duration_min": 12,

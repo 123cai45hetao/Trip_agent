@@ -4,12 +4,13 @@ from __future__ import annotations
 import json
 import math
 import re
+import time
 from datetime import date, timedelta
 from string import Template
 
 from langgraph.types import interrupt
 
-from app.agent import llm, research, selecting
+from app.agent import city_check, llm, research, selecting
 from app.agent.constraints import (
     FIELD_LABELS,
     MAX_CLARIFY_ROUNDS,
@@ -32,7 +33,7 @@ from app.agent.state import TripState
 from app.providers.weather import fetch_daily_forecast
 from app.services.budget import build_budget
 from app.solver.map_data import build_itinerary_map
-from app.solver.matrix import build_travel_matrix
+from app.solver.matrix import SOLVE_ROUTE_BUDGET_SEC, build_travel_matrix
 from app.solver.route import build_day, choose_lodging, split_days
 
 TODAY = date.today().isoformat()
@@ -58,6 +59,8 @@ def _last_user_text(state: dict) -> str:
 def node_parse(state: TripState) -> dict:
     """调 PARSE_PROMPT 抽取/更新约束；缺项由代码重算。"""
     prev = state.get("constraints") or {}
+    prev_guess = state.get("city_guess") or None
+    prev_suspect = state.get("city_suspect") or None
     raw_text = _last_user_text(state)
     text = sanitize_text(raw_text)
     prior_error = bool(state.get("error"))
@@ -91,17 +94,27 @@ def node_parse(state: TripState) -> dict:
         if m.get("role") == "user"
     )
     merged = merge_constraints(prev, data.get("constraints") or {})
+    # 城市错字确认：用户回复“对/是的”时采用上一轮建议的城市（#4）
+    if prev_guess and city_check.is_affirmative(text):
+        cur_city = merged.get("city")
+        if not cur_city or cur_city == prev_suspect or not city_check.is_known_city(cur_city):
+            merged["city"] = prev_guess
     merged, notes = sanitize_constraints(merged, TODAY)
 
     # 用户从没提过日期说法时，不采信模型自己编的出发日期
     if merged.get("start_date") and not (prev or {}).get("start_date") and not has_date_cue(all_user_text):
         merged["start_date"] = None
 
-    # 模型漏抽明确日期时用规则兜底；负预算一律作废
+    # 模型漏抽/抽错明确日期时用规则兜底（优先看本轮这句，再看全部历史）
     if merged.get("start_date") is None:
-        fallback_date = extract_future_date(all_user_text, TODAY) or extract_relative_date(all_user_text, TODAY)
+        fallback_date = (
+            extract_future_date(text, TODAY) or extract_relative_date(text, TODAY)
+            or extract_future_date(all_user_text, TODAY) or extract_relative_date(all_user_text, TODAY)
+        )
         if fallback_date:
             merged["start_date"] = fallback_date
+            # 兜底成功时清掉模型误判日期留下的提示，避免“已经过去”和已填日期互相矛盾
+            notes = [n for n in notes if "出发日期" not in n]
     if re.search(r"(预算|总预算)[^，。；\n]{0,8}?[-－负]\s*\d", raw_text) or \
             re.search(r"预算[^，。；\n]{0,6}负数", raw_text):
         if merged.get("budget_total") is not None:
@@ -109,6 +122,22 @@ def node_parse(state: TripState) -> dict:
             notes.append("预算金额不合法，已作废，请重新确认总预算")
     if merged.get("budget_total") is None and any(cue in all_user_text for cue in NO_BUDGET_CUES):
         notes.append("未设预算上限")
+
+    # 城市名校验：疑似错字不直接拿去检索，改为追问确认；用户坚持原写法则放行（#4）
+    city_guess_out = None
+    city_suspect_out = None
+    if merged.get("city"):
+        cur_city = merged["city"]
+        rejected = prev_suspect if (prev_suspect and cur_city == prev_suspect) else None
+        guess = city_check.suggest_city_typo(cur_city, rejected=rejected)
+        if guess:
+            city_suspect_out = cur_city
+            city_guess_out = guess
+            merged["city"] = None
+            notes.append("城市名可能写错了，先跟你确认")
+    elif prev_guess and prev_suspect:
+        # 还没拿到城市（例如用户回“不是”后没说新城市）：保留确认上下文，下一次“对”仍可用
+        city_guess_out, city_suspect_out = prev_guess, prev_suspect
 
     merged["pace"] = derive_pace(merged.get("party"))
     assumptions = dedupe(list(state.get("assumptions") or []) + list(data.get("assumptions") or []) + notes)
@@ -125,7 +154,8 @@ def node_parse(state: TripState) -> dict:
                 "stage": "aborted",
                 "error": "missing_after_clarify",
                 "reply": "还缺少" + "、".join(FIELD_LABELS[k] for k in hard) +
-                         "这几项，暂时没法排行程，补充后再发起一次吧。",
+                         ("这几项" if len(hard) > 1 else "") +
+                         "，暂时没法排行程，补充后再发起一次吧。",
             }
 
     missing = compute_missing(merged, assumptions)
@@ -134,6 +164,8 @@ def node_parse(state: TripState) -> dict:
         "assumptions": assumptions,
         "missing": missing,
         "clarify_round": rounds,
+        "city_guess": city_guess_out,
+        "city_suspect": city_suspect_out,
         "error": None,
         "notice": None,
         "feedback": None,
@@ -147,6 +179,7 @@ def node_parse(state: TripState) -> dict:
         "budget": None,
         "weather": None,
         "warnings": [],
+        "research_warnings": [],
         "citations": [],
         "lodgings": [],
         "reply": None,
@@ -155,12 +188,19 @@ def node_parse(state: TripState) -> dict:
 
 
 def node_clarify(state: TripState) -> dict:
-    """中断等待用户补条件（固定追问文案）。"""
+    """中断等待用户补条件（固定追问文案；疑似写错城市时换成确认句）。"""
     missing = state.get("missing") or []
+    guess = state.get("city_guess")
+    questions = []
+    for f in missing:
+        text = SLOT_QUESTIONS.get(f, f)
+        if f == "city" and guess:
+            text = f"没找到这个城市名，您想去的是不是「{guess}」？是的话回复「对」，不是就直接说正确的城市名。"
+        questions.append({"field": f, "text": text})
     payload = {
         "round": int(state.get("clarify_round") or 0) + 1,
         "max_rounds": MAX_CLARIFY_ROUNDS,
-        "questions": [{"field": f, "text": SLOT_QUESTIONS.get(f, f)} for f in missing],
+        "questions": questions,
     }
     answer = interrupt(payload)
     answer = str(answer or "").strip()
@@ -203,6 +243,18 @@ def _search_failure(queries: list[str], exc: Exception) -> dict:
     }
 
 
+def _search_report_warnings(report: dict) -> list[str]:
+    """把检索报告的“部分失败 / 预算截断”翻译成用户可见的 warning（不静默降级）。"""
+    out: list[str] = []
+    failed = int(report.get("failed_queries") or 0)
+    skipped = int(report.get("skipped_for_budget") or 0)
+    if failed:
+        out.append(f"网页检索有 {failed} 条没成功，已用拿到的资料继续整理，结果可能不够全。")
+    if skipped:
+        out.append(f"网页检索耗时较长，还有 {skipped} 条没来得及查，结果可能不够全。")
+    return out
+
+
 def node_research(state: TripState) -> dict:
     """检索与抽取：收录城市的知识库景点全部补证据；未收录城市网页检索后由 LLM 抽候选。住宿另走一路。"""
     c = state.get("constraints") or {}
@@ -210,6 +262,7 @@ def node_research(state: TripState) -> dict:
     city = c.get("city") or ""
     kp = knowledge_prompt_payload(kb)
     kb_spots = kb.get("spots") or []
+    research_warnings: list[str] = []
 
     if kb_spots:
         queries = research.build_spot_queries(city, kb_spots)
@@ -228,10 +281,12 @@ def node_research(state: TripState) -> dict:
         items = research.kb_candidate_items(kb_spots, by_spot)
     else:
         queries = research.build_search_queries(c, kb)
+        report: dict = {}
         try:
-            evidence = research.collect_evidence(queries, count=3, start_at=1)
+            evidence = research.collect_evidence(queries, count=3, start_at=1, report=report)
         except Exception as e:
             return _search_failure(queries, e)
+        research_warnings += _search_report_warnings(report)
         if not evidence:
             return {
                 "search_queries": queries,
@@ -257,12 +312,17 @@ def node_research(state: TripState) -> dict:
                 "reply": "搜到的网页里没整理出可去的景点，换个城市或换个说法再试试吧。",
             }
 
+    lodging_report: dict = {}
     try:
         lodging_evidence = research.collect_evidence(
-            research.build_lodging_queries(c), count=3, start_at=len(evidence) + 1, max_items=6
+            research.build_lodging_queries(c), count=3, start_at=len(evidence) + 1, max_items=6,
+            report=lodging_report,
         )
+        if int(lodging_report.get("failed_queries") or 0) or lodging_report.get("skipped_for_budget"):
+            research_warnings.append("住宿线索的网页检索有部分没成功，住宿推荐可能不完整。")
     except Exception:
         lodging_evidence = []
+        research_warnings.append("住宿线索没搜到（网页检索失败），这次先不推荐住宿。")
     try:
         lodging_items = research.extract_lodgings(c, lodging_evidence, kp) if lodging_evidence else []
     except Exception:
@@ -272,22 +332,52 @@ def node_research(state: TripState) -> dict:
         "evidence": evidence + lodging_evidence,
         "raw_candidates": items,
         "raw_lodgings": lodging_items,
+        "research_warnings": research_warnings,
         "stage": "research",
     }
 
 
+POI_QUOTA_REPLY = "腾讯地图地点核实今天的额度用完了，现在没法确认景点位置；等额度恢复（明天）再试一次吧。"
+POI_RATE_LIMIT_REPLY = "腾讯地图核实请求有点频繁，稍等几秒再试一次吧。"
+POI_UNAVAILABLE_REPLY = "腾讯地图暂时用不了，没法确认景点位置，稍后再试一次吧。"
+
+
 def node_poi_verify(state: TripState) -> dict:
-    """用腾讯地点搜索核实景点/住宿是否真实存在。"""
+    """用腾讯地点搜索核实景点/住宿是否真实存在；区分额度用完/连不上/确实匹配不到。"""
     c = state.get("constraints") or {}
     city = c.get("city") or ""
-    candidates = research.verify_with_tencent(city, state.get("raw_candidates") or [])
-    lodgings = research.verify_lodgings(city, state.get("raw_lodgings") or [])
+    spot_report: dict = {}
+    lodge_report: dict = {}
+    candidates = research.verify_with_tencent(city, state.get("raw_candidates") or [], report=spot_report)
+    lodgings = research.verify_lodgings(city, state.get("raw_lodgings") or [], report=lodge_report)
     update = {"candidates": candidates, "lodgings": lodgings, "stage": "poi_verify"}
+    spot_fail_kind = research.verify_failure_kind(spot_report)
     if not any(x.get("verified") for x in candidates):
-        update.update({
-            "error": "no_verified_candidates",
-            "reply": "搜到的地点都没能在腾讯地图核实到真实位置，先排不了，换个说法或稍后再试。",
-        })
+        if spot_fail_kind == "quota":
+            update.update({"error": "poi_verify_quota", "reply": POI_QUOTA_REPLY})
+        elif spot_fail_kind:
+            update.update({
+                "error": "poi_verify_unavailable",
+                "reply": POI_RATE_LIMIT_REPLY if spot_fail_kind == "rate_limit" else POI_UNAVAILABLE_REPLY,
+            })
+        else:
+            update.update({
+                "error": "no_verified_candidates",
+                "reply": "搜到的地点都没能在腾讯地图核实到真实位置，先排不了，换个说法或稍后再试。",
+            })
+        return update
+
+    warnings = list(state.get("research_warnings") or [])
+    if spot_fail_kind:
+        if spot_fail_kind == "quota":
+            warnings.append("腾讯地图地点核实用完了今天的额度，部分景点没核实完，这次先按已核实的结果排。")
+        else:
+            failed = int(spot_report.get("failed_calls") or 0)
+            warnings.append(f"腾讯地图地点核实有 {failed} 个没查成，部分景点没核实完，这次先按已核实的结果排。")
+    if int(lodge_report.get("failed_calls") or 0):
+        warnings.append("住宿的腾讯地图核实没全部查成，住宿推荐可能不完整。")
+    if len(warnings) != len(state.get("research_warnings") or []):
+        update["research_warnings"] = warnings
     return update
 
 
@@ -435,11 +525,9 @@ def node_solve(state: TripState) -> dict:
     anchor = None
     if len(groups) > 1:
         anchor = choose_lodging(state.get("lodgings") or [], spots)
-    route_points = list(spots) + ([anchor] if anchor else [])
-    try:
-        matrix = build_travel_matrix(route_points, mode="transit")
-    except Exception:
-        matrix = {}
+    deadline = time.monotonic() + SOLVE_ROUTE_BUDGET_SEC
+    all_points: dict[str, dict] = {}
+    all_matrix: dict[tuple[str, str], dict] = {}
 
     days, issues = [], []
     if day_shortage:
@@ -455,7 +543,22 @@ def node_solve(state: TripState) -> dict:
             s_anchor, e_anchor = anchor, None          # 最后 1 天：从住宿出发，到最后一个景点结束
         else:
             s_anchor, e_anchor = anchor, anchor        # 中间天：住宿出发并回住宿
-        plan = build_day(group, start_time="09:30", matrix=matrix,
+        # 只算当天需要的点（当天景点 + 当天用到的住宿锚点），不再全景点两两组合
+        points = list(group)
+        for extra in (s_anchor, e_anchor):
+            if extra is not None and all(extra.get("poi_id") != p.get("poi_id") for p in points):
+                points.append(extra)
+        day_matrix = {}
+        if len(points) > 1:
+            try:
+                day_matrix = build_travel_matrix(points, mode="transit", deadline=deadline)
+            except Exception:
+                day_matrix = {}
+        for p in points:
+            if p.get("poi_id"):
+                all_points[str(p["poi_id"])] = p
+        all_matrix.update(day_matrix)
+        plan = build_day(group, start_time="09:30", matrix=day_matrix,
                          start_anchor=s_anchor, end_anchor=e_anchor, no_evening=no_evening)
         day = {"day": i + 1, "date": dates[i], **plan}
         days.append(day)
@@ -496,8 +599,8 @@ def node_solve(state: TripState) -> dict:
     # unavailable，前端据此保留路线示意。地图补全不能影响排程结果本身。
     itinerary["map"] = build_itinerary_map(
         itinerary,
-        points_by_id={str(p["poi_id"]): p for p in route_points if p.get("poi_id")},
-        matrix=matrix,
+        points_by_id=all_points,
+        matrix=all_matrix,
     )
     if issues:
         return {
@@ -614,7 +717,7 @@ def node_compose(state: TripState) -> dict:
         days_ww.append(dd)
 
     budget = build_budget({"days": days}, c)
-    warnings = _build_warnings(kb, budget, days_ww)
+    warnings = list(state.get("research_warnings") or []) + _build_warnings(kb, budget, days_ww)
     verified_names = [x.get("name") or "" for x in (state.get("candidates") or []) if x.get("verified")]
     for mg in c.get("must_go") or []:
         if mg and not any(mg in nm or nm in mg for nm in verified_names):

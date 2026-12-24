@@ -15,6 +15,8 @@ class TripState(TypedDict, total=False):
     missing: list[str]
     assumptions: list[str]
     clarify_round: int
+    city_guess: str | None          # 疑似写错城市时给用户的确认建议（#4）
+    city_suspect: str | None        # 被怀疑写错的原词（用户坚持原词时用于放行）
 
     # 知识库匹配
     kb: dict
@@ -40,6 +42,7 @@ class TripState(TypedDict, total=False):
     reselect_count: int
 
     # 输出
+    research_warnings: list[str]
     weather: dict | None
     budget: dict | None
     warnings: list[str]

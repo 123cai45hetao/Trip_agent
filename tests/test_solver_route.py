@@ -306,3 +306,77 @@ def test_build_day_with_lodging_anchor_round_trip():
     ]
     chosen = choose_lodging(lodgings, spots)
     assert chosen["poi_id"] == "near"
+
+
+def test_matrix_skips_far_pairs_and_walk_fallback_only_near():
+    from app.solver import matrix as matrix_mod
+
+    # 1) 超过 25km：不调接口，直接估算
+    far = [{"poi_id": "a", "lat": 29.65, "lng": 91.13},
+           {"poi_id": "b", "lat": 29.95, "lng": 91.13}]
+    calls = []
+
+    def ok_fetcher(mode, a, b):
+        calls.append((mode, a["poi_id"], b["poi_id"]))
+        return {"mode": mode, "duration_min": 20, "distance_km": 5.0, "source": "tencent"}
+
+    m_far = matrix_mod.build_travel_matrix(
+        far, mode="transit", cache_path=None, min_interval=0,
+        fetcher=ok_fetcher, sleeper=lambda s: None,
+    )
+    assert calls == []
+    assert m_far[("a", "b")]["estimated"] is True and m_far[("a", "b")]["source"] == "estimate"
+
+    # 2) 10km 左右：公交失败不再步行兜底（步行只给 <=3km）
+    mid = [{"poi_id": "a", "lat": 29.65, "lng": 91.13},
+           {"poi_id": "b", "lat": 29.74, "lng": 91.13}]
+
+    def broken(mode, a, b):
+        calls.append((mode, a["poi_id"], b["poi_id"]))
+        raise RuntimeError("route timeout")
+
+    calls.clear()
+    m_mid = matrix_mod.build_travel_matrix(
+        mid, mode="transit", cache_path=None, min_interval=0,
+        fetcher=broken, retries=0, sleeper=lambda s: None,
+    )
+    assert [c[0] for c in calls] == ["transit"]
+    assert m_mid[("a", "b")]["estimated"] is True
+
+    # 3) 1km 左右：公交失败才试步行
+    near = [{"poi_id": "a", "lat": 22.540, "lng": 114.050},
+            {"poi_id": "b", "lat": 22.548, "lng": 114.050}]
+    calls.clear()
+    m_near = matrix_mod.build_travel_matrix(
+        near, mode="transit", cache_path=None, min_interval=0,
+        fetcher=broken, retries=0, sleeper=lambda s: None,
+    )
+    assert [c[0] for c in calls] == ["transit", "walk"]
+    assert m_near[("a", "b")]["estimated"] is True
+
+
+def test_matrix_deadline_and_estimate_cache(tmp_path):
+    from app.solver import matrix as matrix_mod
+
+    spots = [{"poi_id": "a", "lat": 22.540, "lng": 114.050},
+             {"poi_id": "b", "lat": 22.545, "lng": 114.055}]
+    calls = []
+
+    def fetcher(mode, a, b):
+        calls.append((mode, a["poi_id"], b["poi_id"]))
+        raise RuntimeError("slow")
+
+    cache = tmp_path / "rc.sqlite"
+    # deadline 已过：任何接口都不调，直接估算
+    m = matrix_mod.build_travel_matrix(
+        spots, mode="transit", cache_path=cache, min_interval=0,
+        fetcher=fetcher, retries=0, sleeper=lambda s: None,
+        clock=lambda: 100.0, deadline=99.0,
+    )
+    assert calls == [] and m[("a", "b")]["estimated"] is True
+    # 估算已缓存（短 TTL）：再跑同一对不会调接口
+    m2 = matrix_mod.build_travel_matrix(
+        spots, mode="transit", cache_path=cache, min_interval=0,
+        fetcher=fetcher, retries=0, sleeper=lambda s: None,
+    )
+    assert calls == [] and m2[("a", "b")]["estimated"] is True

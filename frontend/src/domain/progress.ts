@@ -42,7 +42,8 @@ export function appendStage(log: string[], stage?: string | null): string[] {
   return [...log, label]
 }
 
-export const MAX_WAIT_MS = 240_000
+// 前端比后端看门狗（240s）多等 10 秒，让后端有时间把任务标成 timeout 并返回明确失败
+export const MAX_WAIT_MS = 250_000
 export const SLOW_HINT_SECONDS = 10
 
 export function elapsedSeconds(nowMs: number, startedAtMs: number | null, floor = 0): number {

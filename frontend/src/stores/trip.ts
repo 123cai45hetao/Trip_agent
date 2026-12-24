@@ -24,6 +24,21 @@ import type {
 import { createId } from '@/utils/id'
 
 const BUSY_STATUSES = new Set(['pending', 'running', 'queued'])
+// 这些失败是流程内明确返回的“可继续”状态：后端同 thread 再发会从 parse 接着用旧约束；
+// 前端必须保留 threadId / 本地会话，否则用户再补一句就会丢前文（#5）。
+const RECOVERABLE_FAILURE_CODES = new Set([
+  'missing_after_clarify',
+  'parse_failed',
+  'search_failed',
+  'no_evidence',
+  'extract_failed',
+  'no_candidates',
+  'no_verified_candidates',
+  'poi_verify_quota',
+  'poi_verify_unavailable',
+  'no_pool',
+  'select_failed',
+])
 const MAX_POLL_FAILURES = 3
 const POLL_INTERVAL_MS = 1000
 
@@ -209,7 +224,7 @@ export function createTripStore() {
     beginNewSession()
   }
 
-  function failJob(message?: string | null): void {
+  function failJob(message?: string | null, options: { keepThread?: boolean } = {}): void {
     generation += 1
     stopPolling()
     stopTicker()
@@ -217,9 +232,15 @@ export function createTripStore() {
     const text = message?.trim() || '这次没有排成功，请再试一次。'
     const lastUserMessage = [...messages.value].reverse().find((item) => item.role === 'user')?.text
     if (!draft.value.trim() && lastUserMessage) draft.value = lastUserMessage
-    clearStoredSession()
+    const keepThread = Boolean(options.keepThread && threadId.value)
     jobId.value = null
-    threadId.value = null
+    if (keepThread) {
+      // 后端 thread 状态还在：保留 threadId 与已存消息，下一条继续发到同一个 thread 沿用旧约束
+      persistSession()
+    } else {
+      clearStoredSession()
+      threadId.value = null
+    }
     pendingSubmission.value = null
     result.value = null
     clarify.value = null
@@ -308,7 +329,9 @@ export function createTripStore() {
       return 'terminal'
     }
     if (view.status === 'failed') {
-      failJob(view.error?.message)
+      failJob(view.error?.message, {
+        keepThread: RECOVERABLE_FAILURE_CODES.has(view.error?.code ?? ''),
+      })
       return 'terminal'
     }
     failJob('行程结果状态不太对，请再试一次。')
@@ -331,7 +354,7 @@ export function createTripStore() {
     startedAtMs.value = null
     busyNotice.value = null
     pollNotice.value = null
-    error.value = { kind: 'failed', message: '等了 4 分钟还没出结果，先停下来了。可以再发一次试试。' }
+    error.value = { kind: 'failed', message: '等了 4 分多钟还没出结果，先停下来了。可以再发一次试试。' }
     phase.value = 'error'
   }
 

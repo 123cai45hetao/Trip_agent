@@ -72,7 +72,6 @@ function openRecent(threadId: string): void {
     <section class="ideas" aria-labelledby="ideas-title">
       <div class="ideas__head">
         <h2 id="ideas-title" class="ideas__title">没想好？先抄个作业</h2>
-        <span class="ideas__hint">点一下填进输入框，还能接着改</span>
       </div>
       <div class="ideas__row">
         <button
@@ -143,7 +142,6 @@ function openRecent(threadId: string): void {
   color: var(--ink-2);
 }
 
-.ideas__hint,
 .recents__hint {
   font-size: 11.5px;
   color: var(--muted);
@@ -312,31 +310,18 @@ function openRecent(threadId: string): void {
 }
 
 @media (max-width: 900px) {
+  /* 移动/窄屏：抄作业卡片改成纵向单列，三张完整展开，不做横向滚动 */
   .ideas__row {
-    display: flex;
-    margin-inline: calc(clamp(18px, 4vw, 34px) * -1);
-    padding: 2px clamp(18px, 4vw, 34px) 8px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .ideas__row::-webkit-scrollbar {
-    display: none;
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .idea {
-    flex: 0 0 min(268px, 76vw);
-    scroll-snap-align: start;
     background: #fff;
   }
 }
 
 @media (max-width: 560px) {
-  .ideas__hint {
-    display: none;
-  }
-
   .recent__text small {
     display: none;
   }

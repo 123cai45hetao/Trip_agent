@@ -256,6 +256,95 @@ describe('trip store', () => {
     expect(store.phase.value).toBe('done')
   })
 
+  it('keeps the same thread after a recoverable failure so the next reply continues with context', async () => {
+    let seq = 0
+    api.submitMessage.mockImplementation(async (threadId) => {
+      seq += 1
+      return { job_id: `job-${seq}`, thread_id: threadId, status: 'pending' }
+    })
+    api.getJob
+      .mockResolvedValueOnce(
+        makeJob({
+          status: 'failed',
+          stage: 'error',
+          error: {
+            code: 'missing_after_clarify',
+            message: '还缺少出发日期，暂时没法排行程，补充后再发起一次吧。',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeJob({ job_id: 'job-2', status: 'done', stage: 'compose', result: makeResult() }),
+      )
+
+    store.draft.value = '深圳'
+    await store.send()
+    await flush()
+
+    const firstThread = store.threadId.value
+    expect(firstThread).toMatch(/^trip-/)
+    expect(store.phase.value).toBe('error')
+    expect(store.error.value?.kind).toBe('failed')
+    // 可继续的失败（missing_after_clarify 等）：不清 threadId、不清本地会话、不换会话
+    expect(store.threadId.value).toBe(firstThread)
+    expect(store.jobId.value).toBeNull()
+    expect(store.messages.value).toHaveLength(1)
+    expect(readStoredSession()).toMatchObject({ threadId: firstThread, jobId: null })
+    expect(store.draft.value).toBe('深圳')
+    expect(store.canSend.value).toBe(true)
+
+    store.draft.value = '12月12日'
+    await store.send()
+    await flush()
+
+    expect(api.submitMessage).toHaveBeenCalledTimes(2)
+    expect(api.submitMessage.mock.calls[1]?.[0]).toBe(firstThread)
+    expect(store.phase.value).toBe('done')
+    expect(store.threadId.value).toBe(firstThread)
+    expect(
+      store.messages.value.filter((item) => item.role === 'user').map((item) => item.text),
+    ).toEqual(['深圳', '12月12日'])
+  })
+
+  it('keeps the thread after a Tencent quota failure so a retry continues with context', async () => {
+    let seq = 0
+    api.submitMessage.mockImplementation(async (threadId) => {
+      seq += 1
+      return { job_id: `job-${seq}`, thread_id: threadId, status: 'pending' }
+    })
+    api.getJob
+      .mockResolvedValueOnce(
+        makeJob({
+          status: 'failed',
+          stage: 'poi_verify',
+          error: {
+            code: 'poi_verify_quota',
+            message: '腾讯地图地点核实今天的额度用完了，现在没法确认景点位置；等额度恢复（明天）再试一次吧。',
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeJob({ job_id: 'job-2', status: 'done', stage: 'compose', result: makeResult() }),
+      )
+
+    store.draft.value = '12月26日去深圳玩两天，预算3000，一个人'
+    await store.send()
+    await flush()
+
+    const firstThread = store.threadId.value
+    expect(store.phase.value).toBe('error')
+    expect(store.threadId.value).toBe(firstThread)
+    expect(store.canSend.value).toBe(true)
+
+    store.draft.value = '再试一次'
+    await store.send()
+    await flush()
+
+    expect(api.submitMessage).toHaveBeenCalledTimes(2)
+    expect(api.submitMessage.mock.calls[1]?.[0]).toBe(firstThread)
+    expect(store.phase.value).toBe('done')
+  })
+
   it('pauses after repeated poll failures and resumes the original job without resubmitting', async () => {
     const offline = new ApiError('连不上后端服务，请确认服务已启动后再试。', { kind: 'network' })
     api.submitMessage.mockResolvedValueOnce(accepted)

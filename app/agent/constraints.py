@@ -66,19 +66,56 @@ def _to_int(v) -> int | None:
     return None
 
 
-_DATE_FULL = re.compile(r"(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*[日号]?")
-_DATE_MD = re.compile(r"(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]")
+_CN_NUM = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
+           "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_MONTH_TOKEN = r"(?:\d{1,2}|[一二三四五六七八九十]{1,3}|元)"
+_DAY_TOKEN = r"(?:\d{1,2}|[一二三四五六七八九十]{1,3})"
+_DATE_FULL = re.compile(r"(?<!\d)(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*[日号]?")
+# “1月15 / 1月15号 / 一月15 / 一月十五 / 元月十五号”都算明确日期；“1月中旬”不算
+_DATE_MD = re.compile(
+    rf"(?<![\d一二三四五六七八九十])({_MONTH_TOKEN})\s*月\s*({_DAY_TOKEN})(?:\s*[日号])?(?!\d)"
+)
+_REL_MONTH_MD = re.compile(rf"(下个?月|本月|这个?月)\s*({_DAY_TOKEN})(?:\s*[日号])?(?!\d)")
+# 裸日：“15号 / 25日”（避开“1日游 / 三日游”这类说法）
+_BARE_DAY = re.compile(r"(?<![\d一二三四五六七八九十])(\d{1,2})\s*[日号](?![游程])")
 _DATE_CUE = re.compile(
     r"(今天|明天|后天|大后天|周末|本周|这周|下周|周[一二三四五六日天]|星期|礼拜|"
-    r"\d{4}\s*[年\-/.年]|\d{1,2}\s*月|\d{1,2}\s*[日号]|元旦|春节|清明|劳动节|端午|中秋|国庆|"
-    r"寒暑假?|月底|月初|下个?月|本月底)"
+    r"\d{4}\s*[年\-/.]|\d{1,2}\s*月|[一二三四五六七八九十]{1,3}\s*月|元月|"
+    r"\d{1,2}\s*[日号](?!游|程)|[一二三四五六七八九十]{1,3}\s*[日号](?!游|程)|"
+    r"元旦|春节|清明|劳动节|端午|中秋|国庆|上旬|中旬|下旬|"
+    r"寒暑假?|月底|月初|下个?月|本月|这个?月|本月底)"
 )
 NO_BUDGET_CUES = ("不设预算", "不限预算", "预算不限", "不用管预算", "不用预算", "没有预算上限",
                   "预算没上限", "不差钱", "随便花", "预算不设限")
 
 
+def _cn_to_int(token: str) -> int | None:
+    """把 “一 / 十五 / 二十 / 三十一” 或阿拉伯数字转成整数；失败返回 None。"""
+    s = str(token or "").strip()
+    if not s:
+        return None
+    if s.isdigit():
+        return int(s)
+    if s == "元":
+        return 1
+    if s == "十":
+        return 10
+    if "十" in s:
+        left, _, right = s.partition("十")
+        if len(left) > 1 or len(right) > 1:
+            return None
+        tens = _CN_NUM.get(left) if left else 1
+        ones = _CN_NUM.get(right) if right else 0
+        if tens is None or ones is None:
+            return None
+        return tens * 10 + ones
+    if len(s) == 1 and s in _CN_NUM:
+        return _CN_NUM[s]
+    return None
+
+
 def has_date_cue(text: str) -> bool:
-    """文本里是否出现过任何可用来推断日期的说法。"""
+    """文本里是否出现过任何可用来推断日期的说法（含中文数字日期、模糊月旬）。"""
     return bool(_DATE_CUE.search(text or ""))
 
 
@@ -105,10 +142,48 @@ def extract_relative_date(text: str, today: str | None) -> str | None:
     return None
 
 
+def _resolve_md_no_year(month: int, day: int, base: date) -> date | None:
+    """没写年份的月日：取今天之后（含今天）最近的那一次，处理跨年。"""
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return None
+    for y in (base.year, base.year + 1):
+        try:
+            dt = date(y, month, day)
+        except ValueError:
+            continue
+        if dt >= base:
+            return dt
+    return None
+
+
+def _next_day_of_month(base: date, day: int) -> date | None:
+    """裸日（只说了几号）：本月还没过就是本月，否则顺延到下个月。"""
+    if not (1 <= day <= 31):
+        return None
+    y, m = base.year, base.month
+    for _ in range(12):
+        try:
+            dt = date(y, m, day)
+        except ValueError:
+            dt = None
+        if dt and dt >= base:
+            return dt
+        m += 1
+        if m > 12:
+            m, y = 1, y + 1
+    return None
+
+
 def extract_future_date(text: str, today: str | None) -> str | None:
-    """从文本里找明确的未来日期（模型漏抽时兜底）。"""
+    """从文本里找明确的未来日期（模型漏抽/抽错时兜底）。
+
+    支持：2027年1月9日 / 2027-01-09 / 1月15 / 1月15号 / 一月15 / 一月十五 / 元月15号 /
+    下个月15号 / 本月25号 / 15号。模糊说法（1月中旬、月底）不猜具体日期，返回 None。
+    """
     t = str(text or "")
     base = date.fromisoformat(today) if today else date.today()
+
+    # 1) 带年份的完整日期；先把这些片段遮掉，避免 "2026年2月30日" 再被无年份规则自动改年份
     for m in _DATE_FULL.finditer(t):
         try:
             dt = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
@@ -116,16 +191,41 @@ def extract_future_date(text: str, today: str | None) -> str | None:
             continue
         if dt >= base:
             return dt.isoformat()
-    t_rest = _DATE_FULL.sub(" ", t)
-    for m in _DATE_MD.finditer(t_rest):
-        mo, dd = int(m.group(1)), int(m.group(2))
-        for y in (base.year, base.year + 1):
-            try:
-                dt = date(y, mo, dd)
-            except ValueError:
-                continue
-            if dt >= base:
-                return dt.isoformat()
+    rest = _DATE_FULL.sub(" ", t)
+
+    # 2) 月 + 日（无年份，月/日可为中文数字；"日/号"可省）
+    for m in _DATE_MD.finditer(rest):
+        month, day = _cn_to_int(m.group(1)), _cn_to_int(m.group(2))
+        if month is None or day is None:
+            continue
+        dt = _resolve_md_no_year(month, day, base)
+        if dt:
+            return dt.isoformat()
+    rest = _DATE_MD.sub(" ", rest)
+
+    # 3) 本月 / 这个月 / 下个月 + 日
+    for m in _REL_MONTH_MD.finditer(rest):
+        day = _cn_to_int(m.group(2))
+        if day is None:
+            continue
+        y, mo = base.year, base.month
+        if m.group(1).startswith("下"):
+            mo += 1
+            if mo > 12:
+                mo, y = 1, y + 1
+        try:
+            dt = date(y, mo, day)
+        except ValueError:
+            continue
+        if dt >= base:
+            return dt.isoformat()
+    rest = _REL_MONTH_MD.sub(" ", rest)
+
+    # 4) 只说“15号/25日”：顺延到最近一个未来日期
+    for m in _BARE_DAY.finditer(rest):
+        dt = _next_day_of_month(base, int(m.group(1)))
+        if dt:
+            return dt.isoformat()
     return None
 
 
@@ -156,15 +256,28 @@ def sanitize_constraints(c: dict, today: str | None = None) -> tuple[dict, list[
     if sd is not None:
         ok = False
         if isinstance(sd, str):
-            try:
-                dt = date.fromisoformat(sd.strip())
-                if today and dt.isoformat() < today:
+            raw = sd.strip()
+            dt = None
+            m = re.fullmatch(
+                r"(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*[日号]?", raw
+            )
+            if m:
+                try:
+                    dt = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                except ValueError:
+                    dt = None
+            else:
+                # 容忍模型输出无年份写法（"1月15日" / "一月15"）或日期时间尾巴
+                norm = extract_future_date(raw, today)
+                if norm:
+                    dt = date.fromisoformat(norm)
+            if dt is not None:
+                base = date.fromisoformat(today) if today else date.today()
+                if dt < base:
                     notes.append("提到的出发日期已经过去，请重新确认出发日期")
                 else:
                     out["start_date"] = dt.isoformat()
                     ok = True
-            except ValueError:
-                pass
         if not ok:
             out["start_date"] = None
             if not any("出发日期" in x for x in notes):

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from datetime import date, timedelta
 from string import Template
 
@@ -16,6 +17,7 @@ PARTY_HINT = {
     "family_kids": "带娃", "family_elders": "带爸妈", "unknown": "",
 }
 MAX_SEARCH_QUERIES = 7
+SEARCH_TOTAL_BUDGET_SEC = 60.0      # 未收录城市最多 7 条查询的总时间预算（单次请求超时在 bocha_search 里降到 12s）
 MAX_EVIDENCE = 21
 MAX_VERIFY_CANDIDATES = 15
 STALE_BEFORE = (date.today() - timedelta(days=365)).isoformat()
@@ -98,17 +100,35 @@ def build_lodging_queries(c: dict) -> list[str]:
 
 
 def collect_evidence(queries: list[str], count: int = 3, start_at: int = 1,
-                     max_items: int = MAX_EVIDENCE) -> list[dict]:
-    """逐条调智谱网页搜索，按链接去重后整理成证据表（ev_0001 起）。"""
+                     max_items: int = MAX_EVIDENCE, *, budget_sec: float = SEARCH_TOTAL_BUDGET_SEC,
+                     clock=time.monotonic, report: dict | None = None) -> list[dict]:
+    """逐条调用网页搜索，按链接去重后整理成证据表（ev_0001 起）。
+
+    - 单条查询失败跳过；只要有任意一条成功就继续用已拿到的证据；
+    - 总耗时到达 budget_sec 时停止后续查询（避免最坏 7×30s 撞上 240s 前端超时）；
+    - 传入 report 时回填 ok_calls / failed_queries / skipped_for_budget / budget_exceeded，
+      供上层在结果里写 warning（不再静默降级）；
+    - 全部请求失败且一条都没成功时抛 RuntimeError（沿用原行为）。
+    """
     queries = [q for q in queries if q]
+    if report is not None:
+        report.clear()
     if not queries:
+        if report is not None:
+            report.update({"ok_calls": 0, "failed_queries": 0, "skipped_for_budget": 0,
+                           "budget_exceeded": False, "error_samples": []})
         return []
     evidence, seen = [], set()
     today = date.today().isoformat()
     errors: list[str] = []
     ok_calls = 0
-    for q in queries:
+    skipped_for_budget = 0
+    started = clock()
+    for idx, q in enumerate(queries):
         if len(evidence) >= max_items:
+            break
+        if clock() - started >= budget_sec:
+            skipped_for_budget = len(queries) - idx
             break
         try:
             results = web_search(q, count=count)
@@ -135,6 +155,14 @@ def collect_evidence(queries: list[str], count: int = 3, start_at: int = 1,
                 "source_type": "web",
                 "is_stale": (not pub) or (pub < STALE_BEFORE),
             })
+    if report is not None:
+        report.update({
+            "ok_calls": ok_calls,
+            "failed_queries": len(errors),
+            "skipped_for_budget": skipped_for_budget,
+            "budget_exceeded": skipped_for_budget > 0,
+            "error_samples": errors[:2],
+        })
     if ok_calls == 0 and errors:
         raise RuntimeError(errors[-1])
     return evidence
@@ -423,8 +451,65 @@ def _lodging_score(poi: dict, key: str) -> int:
     return score
 
 
-def verify_with_tencent(city: str, items: list[dict], max_names: int = MAX_VERIFY_CANDIDATES) -> list[dict]:
-    """按名称调腾讯地点搜索核实是否存在，取坐标/地址/分类。"""
+_VERIFY_ERROR_KINDS = ("quota", "rate_limit", "config", "network", "http", "api")
+
+
+def _verify_report_init(report: dict | None) -> None:
+    """核实报告：ok_calls / failed_calls / kinds / error_samples（用于区分额度与连不上）。"""
+    if report is not None:
+        report.clear()
+        report.update({"ok_calls": 0, "failed_calls": 0, "kinds": [], "error_samples": []})
+
+
+def _verify_ok(report: dict | None) -> None:
+    if report is not None:
+        report["ok_calls"] += 1
+
+
+def _verify_note(report: dict | None, exc: Exception) -> None:
+    if report is None:
+        return
+    kind = getattr(exc, "kind", "")
+    if kind not in _VERIFY_ERROR_KINDS:
+        msg = str(exc)
+        low = msg.lower()
+        if "status=121" in msg or "每日调用量" in msg or "额度" in msg or "quota" in low:
+            kind = "quota"
+        elif "status=120" in msg or "频繁" in msg or "频率" in msg or "rate limit" in low or "429" in msg:
+            kind = "rate_limit"
+        elif ("TENCENT_MAP_KEY" in msg or "status=311" in msg or "未授权" in msg
+              or "格式错误" in msg):
+            kind = "config"
+        elif "请求失败" in msg or "HTTP" in msg or "timeout" in low or "timed out" in low:
+            kind = "network"
+        else:
+            kind = "api"
+    report["failed_calls"] += 1
+    report["kinds"].append(kind)
+    if len(report["error_samples"]) < 2:
+        report["error_samples"].append(str(exc)[:160])
+
+
+def verify_failure_kind(report: dict | None) -> str | None:
+    """核实失败的类型（按用户可理解程度排优先级）：quota > rate_limit > unavailable。"""
+    if not report:
+        return None
+    kinds = report.get("kinds") or []
+    if "quota" in kinds:
+        return "quota"
+    if "rate_limit" in kinds:
+        return "rate_limit"
+    return "unavailable" if kinds else None
+
+
+def verify_with_tencent(city: str, items: list[dict], max_names: int = MAX_VERIFY_CANDIDATES,
+                        *, report: dict | None = None) -> list[dict]:
+    """按名称调腾讯地点搜索核实是否存在，取坐标/地址/分类。
+
+    传 report 时回填 ok_calls / failed_calls / kinds / error_samples，
+    供节点区分“腾讯额度用完 / 连不上”与“确实匹配不到”，不再把接口异常静默当成没核实到。
+    """
+    _verify_report_init(report)
     grouped: dict[str, dict] = {}
     for it in items:
         name = (it.get("name") or "").strip()
@@ -449,7 +534,9 @@ def verify_with_tencent(city: str, items: list[dict], max_names: int = MAX_VERIF
                 **g.get("extra", {})}
         try:
             hits = search_poi(city, name, limit=5)
-        except Exception:
+            _verify_ok(report)
+        except Exception as e:
+            _verify_note(report, e)
             hits = []
         keys = [_norm(k) for k in spot_keys(name, g.get("extra", {}).get("aliases"), city)]
         scored = [(max(_match_score(h, k) for k in keys), h) for h in hits]
@@ -473,8 +560,10 @@ def verify_with_tencent(city: str, items: list[dict], max_names: int = MAX_VERIF
     return candidates
 
 
-def verify_lodgings(city: str, items: list[dict], max_names: int = 5) -> list[dict]:
-    """核实住宿名称是否真实存在。"""
+def verify_lodgings(city: str, items: list[dict], max_names: int = 5,
+                    *, report: dict | None = None) -> list[dict]:
+    """核实住宿名称是否真实存在；report 口径同 verify_with_tencent。"""
+    _verify_report_init(report)
     generic_words = ("附近", "周边", "连锁酒店", "商务连锁", "房源", "区酒店", "酒店推荐")
     grouped: dict[str, dict] = {}
     for it in items:
@@ -501,7 +590,9 @@ def verify_lodgings(city: str, items: list[dict], max_names: int = 5) -> list[di
                 "claims": g["claims"], "evidence_ids": g["evidence_ids"]}
         try:
             hits = search_poi(city, name, limit=5)
-        except Exception:
+            _verify_ok(report)
+        except Exception as e:
+            _verify_note(report, e)
             hits = []
         key = _norm(name)
         scored = [(_lodging_score(h, key), h) for h in hits]

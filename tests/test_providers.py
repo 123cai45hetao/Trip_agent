@@ -127,7 +127,7 @@ def test_bocha_web_search_maps_fields_and_request(monkeypatch):
     assert isinstance(req, urllib.request.Request)
     assert req.full_url == bocha_search.BOCHA_ENDPOINT
     assert "bocha" in req.full_url and req.full_url.endswith("/v1/web-search")
-    assert timeout == 30
+    assert timeout == 12
     assert json.loads(req.data.decode("utf-8")) == {
         "query": "深圳周末去哪", "freshness": "noLimit", "summary": True, "count": 3,
     }
@@ -378,3 +378,23 @@ def test_tencent_fetch_route_geometry_joins_real_numeric_array_segments(monkeypa
         [22.541, 114.0515],
     ]
     assert leg["distance_km"] == 3.2 and leg["duration_min"] == 18
+
+
+def test_tencent_search_poi_quota_error_exposes_kind(monkeypatch):
+    _patch_urlopen(monkeypatch, payload={"status": 121, "message": "此key每日调用量已达到上限"})
+    with pytest.raises(tencent_map.TencentMapError) as ei:
+        tencent_map.search_poi("深圳", "世界之窗")
+    assert ei.value.kind == "quota" and ei.value.status == 121
+    assert "status=121" in str(ei.value)
+
+
+def test_tencent_search_poi_rate_limit_and_network_kinds(monkeypatch):
+    _patch_urlopen(monkeypatch, payload={"status": 120, "message": "此key每秒请求量已达到上限"})
+    with pytest.raises(tencent_map.TencentMapError) as ei:
+        tencent_map.search_poi("深圳", "景点")
+    assert ei.value.kind == "rate_limit"
+
+    _patch_urlopen(monkeypatch, error=TimeoutError("timed out"))
+    with pytest.raises(tencent_map.TencentMapError) as ei2:
+        tencent_map.search_poi("深圳", "景点")
+    assert ei2.value.kind == "network"

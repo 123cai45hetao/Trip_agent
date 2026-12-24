@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -116,12 +117,23 @@ class JobService:
             "latest": latest,
         }
 
+    def _timeout_job(self, job_id: str) -> None:
+        """独立看门狗：不再依赖前端轮询触发，到点直接把仍在 running 的任务标失败。"""
+        try:
+            self.store.timeout_job(job_id, TIMEOUT_MESSAGE,
+                                   cutoff=time.time() - self.run_timeout)
+        except Exception:
+            pass
+
     def _run_job(self, job_id: str) -> None:
         job = self.store.get_job(job_id)
         if not job or job["status"] != "pending":
             return
         if not self.store.claim(job_id):
             return
+        timer = threading.Timer(self.run_timeout, self._timeout_job, args=(job_id,))
+        timer.daemon = True
+        timer.start()
         try:
             cfg = {"configurable": {"thread_id": job["thread_id"]}}
             snapshot = self.graph.get_state(cfg)
@@ -147,6 +159,8 @@ class JobService:
         except Exception:
             self.store.finish(job_id, "failed", stage="error", error_code="internal_error",
                               error_message=INTERNAL_MESSAGE)
+        finally:
+            timer.cancel()
 
     def _finish_from_state(self, job_id: str, state: dict) -> None:
         if state.get("error"):

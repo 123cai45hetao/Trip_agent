@@ -5,6 +5,15 @@ Python 3 · LangGraph · FastAPI · SQLite · Vue 3 + 腾讯地图 JavaScript AP
 
 **在线体验**：https://aaabc1277-tripick.ms.show （魔搭创空间 Docker 免费实例，空闲可能休眠需等待唤醒；部署说明见 `docs/部署上线.md`）
 
+## 项目简介
+
+拾程 Tripick 是一个“说一句话就能出可执行行程”的旅行规划助手：用户只描述想去哪、玩几天、和谁一起、预算，它先追问缺失条件，再检索并核实景点/住宿，按兴趣与同行人挑选组合，排出每天的时间轴与真实路线，并给出预算估算和脱敏分享链接。后端 Python 3 + LangGraph + FastAPI + SQLite，前端 Vue 3 + Vite + TypeScript + 腾讯地图，另有 Streamlit 对照测试页；离线测试全 mock（pytest 246 条 + Vitest 99 条）。
+
+| 首页（桌面 1440px） | 首页（手机 390px） |
+|---|---|
+| ![首页（桌面）](docs/screenshots/home-desktop.png) | ![首页（手机）](docs/screenshots/home-mobile.png) |
+
+
 ## 架构
 
 ```
@@ -58,8 +67,8 @@ knowledge/      holidays.json（2026/2027）、city_terms.json（5 城 × 30 词
 scripts/        parse → research → select → route → compose 分步脚本 + kb_demo
 frontend/       Vue 3 + Vite + TypeScript 正式前端（首页 / 追问 / 进度 / 结果 / 真实腾讯地图 / 脱敏分享；含 Vitest 测试）
 streamlit_app.py Streamlit 测试页（HTTP 调 FastAPI；分阶段进度、追问、知识库/诊断、每天一 tab、天气/预算/引用）
-docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调测试用例 xlsx、部署上线.md、archive/（历史测试用例归档）
-tests/          pytest 离线测试（181 条，全 mock）；前端测试与依赖见 frontend/package.json
+docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调/修复验收测试用例 xlsx、部署上线.md、待修问题清单.md、archive/（历史测试用例归档）
+tests/          pytest 离线测试（246 条，全 mock）；前端测试与依赖见 frontend/package.json
 Dockerfile      生产镜像（多阶段：构建前端 → 运行 FastAPI 同源托管前端与接口，默认端口 7860 适配魔搭创空间）
 requirements-streamlit.txt  可选 Streamlit 测试页依赖（后端运行不需要）
 ```
@@ -130,14 +139,16 @@ npm test
 
 ## 文档与测试
 
+- 文档导航：`docs/README.md`（按设计 / 测试 / 部署 / 截图分类的索引）
 - 提示词与字段约定：`docs/prompts.md`（代码按标题正则加载，唯一维护源）
 - 详细设计：`docs/详细设计.html`（v0.19，含第 15 节后端与持久化）
 - 前端交接资料：`docs/前端交接说明.md`（第 9 节为真实腾讯地图增补）、`docs/openapi.json`（接口契约、状态机、字段、视觉与验收清单）
 - 前端说明：`frontend/README.md`（启动、环境变量、真实地图和降级边界、测试）
 - 需求与验收：`docs/项目需求与验收清单.md`（31 条，REQ-A1–H3）；联调测试用例：`docs/拾程_前后端联调测试用例.xlsx`（44 条 + 边界值矩阵 16 项 + 执行统计 + 缺陷记录）
+- 本轮修复验收：`docs/拾程_修复验收测试用例.xlsx`（42 条，对应待修 #1–#7、#9 + 边界值矩阵 18 项 + 执行统计 + 缺陷记录）；问题与处理记录：`docs/待修问题清单.md`（#1–#7、#9 已修；#8 留第二版）
 - 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
 - 部署上线：`docs/部署上线.md`（魔搭 ModelScope Docker 创空间：创建、推送、环境变量、`/mnt/workspace` 数据库坑、更新与限制）；后续路线：`docs/后续路线.md`
-- 离线测试：`tests/`（181 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest，前端状态机与组件测试）
+- 离线测试：`tests/`（246 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest 99 条，前端状态机与组件测试）
 
 ## 已知限制
 

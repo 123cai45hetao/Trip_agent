@@ -41,9 +41,6 @@ async function openRecent(threadId: string): Promise<void> {
         <h1 class="hero__title">
           想去哪玩？<br class="hero__title-break" /><span>说一句，我来排。</span>
         </h1>
-        <p class="hero__sub">
-          去哪儿、玩几天、预算多少，直接说。路线、顺序和花销，我来排清楚。
-        </p>
       </div>
 
       <div class="hero__composer">
@@ -126,14 +123,6 @@ async function openRecent(threadId: string): Promise<void> {
 
 .hero__title span {
   color: var(--orange-deep);
-}
-
-.hero__sub {
-  max-width: 720px;
-  margin: 10px auto 0;
-  font-size: clamp(13px, 1.15vw, 14.5px);
-  line-height: 1.75;
-  color: var(--muted);
 }
 
 .hero__carousel {
@@ -234,14 +223,9 @@ async function openRecent(threadId: string): Promise<void> {
     display: initial;
   }
 
-  .hero__sub {
-    margin-top: 8px;
-    font-size: 13px;
-    line-height: 1.75;
-  }
-
+  /* 移动端不展示灵感轮播：把首屏留给标题、输入框和抄作业卡片；电脑端保留 */
   .hero__carousel {
-    margin-top: 14px;
+    display: none;
   }
 
   .hero__composer {

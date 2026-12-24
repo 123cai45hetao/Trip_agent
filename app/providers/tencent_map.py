@@ -16,16 +16,38 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
+# 腾讯地图返回的常见错误码分组：121=当天调用量上限，120=每秒请求上限，其余为 key/权限/配置问题
+_CONFIG_STATUSES = frozenset({110, 111, 112, 113, 122, 123, 199, 311})
+
+
+class TencentMapError(RuntimeError):
+    """腾讯地图接口错误：message 保持原格式，kind 供上层区分额度 / 限频 / 配置 / 网络等问题。"""
+
+    def __init__(self, message: str, *, kind: str = "api", status: int | None = None):
+        super().__init__(message)
+        self.kind = kind
+        self.status = status
+
+
+def _status_kind(status: int) -> str:
+    if status == 121:
+        return "quota"          # 此key每日调用量已达到上限
+    if status == 120:
+        return "rate_limit"     # 此key每秒请求量已达到上限
+    if status in _CONFIG_STATUSES:
+        return "config"
+    return "api"
+
 
 def search_poi(city: str, keyword: str, limit: int = 5, timeout: int = 15) -> list[dict]:
     """按城市 + 关键词搜地点，返回统一字段的列表。
 
     每项字段：poi_id / name / address / category / district / lat / lng。
-    无结果或失败抛 RuntimeError，不返回半截数据。
+    无结果或失败抛 TencentMapError（RuntimeError 子类），不返回半截数据。
     """
     key = os.environ.get("TENCENT_MAP_KEY", "").strip()
     if not key:
-        raise RuntimeError("缺少 TENCENT_MAP_KEY，请在 .env 中配置")
+        raise TencentMapError("缺少 TENCENT_MAP_KEY，请在 .env 中配置", kind="config")
 
     params = {
         "keyword": keyword,
@@ -39,12 +61,18 @@ def search_poi(city: str, keyword: str, limit: int = 5, timeout: int = 15) -> li
         with urllib.request.urlopen(url, timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"腾讯地点搜索 HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:200]}")
+        kind = "rate_limit" if e.code == 429 else "http"
+        raise TencentMapError(f"腾讯地点搜索 HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:200]}",
+                              kind=kind, status=e.code)
     except Exception as e:
-        raise RuntimeError(f"腾讯地点搜索请求失败: {e!r}")
+        raise TencentMapError(f"腾讯地点搜索请求失败: {e!r}", kind="network")
 
-    if data.get("status") != 0:
-        raise RuntimeError(f"腾讯地点搜索失败: status={data.get('status')} {data.get('message')}")
+    status = data.get("status")
+    if status != 0:
+        raise TencentMapError(
+            f"腾讯地点搜索失败: status={status} {data.get('message')}",
+            kind=_status_kind(status if isinstance(status, int) else -1), status=status,
+        )
 
     pois = []
     for it in data.get("data") or []:
@@ -138,11 +166,12 @@ def _route_summary(mode: str, route: dict) -> dict:
     }
 
 
-def fetch_route(mode: str, from_point: dict, to_point: dict, timeout: int = 15) -> dict:
+def fetch_route(mode: str, from_point: dict, to_point: dict, timeout: int = 6) -> dict:
     """调腾讯路线规划接口（direction/v1）拿两点间真实距离与耗时。
 
     mode 支持 transit（公交地铁）/ walk（步行）/ drive（驾车）/ bicycling（骑行）。
     返回 {mode, distance_km, duration_min, source}；失败抛 RuntimeError。
+    默认 6s 超时（矩阵最多重试 1 次，避免单点慢查询拖垮整次排程）。
     """
     return _route_summary(mode, _fetch_route_plan(mode, from_point, to_point, timeout))
 

@@ -232,6 +232,27 @@ def test_timeout_watchdog_marks_failed_and_late_result_cannot_overwrite(tmp_path
         assert again["result"] is None
 
 
+def test_job_times_out_by_background_watchdog_without_any_poll(tmp_path):
+    """#3：即使前端不再轮询，后端自己的看门狗也会到点把任务标成 timeout（不留僵死 running）。"""
+    graph = FakeGraph([{"delay": 0.35, "chunks": [{"compose": {}}],
+                        "state": {"reply": "迟到的结果", "stage": "done"}}])
+    svc = JobService(tmp_path / "tripick.db", graph_builder=lambda: graph, run_timeout=0.12)
+    try:
+        job, _ = svc.submit("thread-bg-timeout-1", "测试", "m1")
+        deadline = time.time() + 1.5
+        row = svc.store.get_job(job["job_id"])
+        while time.time() < deadline and row["status"] != "failed":
+            time.sleep(0.02)
+            row = svc.store.get_job(job["job_id"])
+        assert row["status"] == "failed" and row["error_code"] == "timeout"
+        time.sleep(0.32)  # 等迟到的执行线程结束，确认不能覆盖已失败状态
+        again = svc.store.get_job(job["job_id"])
+        assert again["status"] == "failed" and again["error_code"] == "timeout"
+        assert again["result_json"] is None
+    finally:
+        svc.close()
+
+
 def test_startup_recovery_marks_stale_jobs_interrupted(tmp_path):
     db_path = tmp_path / "tripick.db"
     svc1 = JobService(db_path, graph_builder=lambda: FakeGraph([]))

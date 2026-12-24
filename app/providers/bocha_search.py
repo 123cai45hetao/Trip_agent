@@ -36,11 +36,14 @@ def _parse_results(data: dict) -> list[dict]:
     return results
 
 
-def web_search(query: str, count: int = 5, timeout: int = 30) -> list[dict]:
+SEARCH_TIMEOUT_SEC = 12
+
+
+def web_search(query: str, count: int = 5, timeout: int = SEARCH_TIMEOUT_SEC) -> list[dict]:
     """调博查 Web Search API 搜网页。
 
     每项字段：title / url / snippet / media / publish_date / refer。
-    无结果返回 []；请求失败抛 RuntimeError。
+    无结果返回 []；请求失败抛 RuntimeError；单次超时默认 12s（配合总检索预算）。
     """
     key = os.environ.get("BOCHA_API_KEY", "").strip()
     if not key:
