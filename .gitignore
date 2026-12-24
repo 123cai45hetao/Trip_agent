@@ -27,3 +27,7 @@ data/
 *.sqlite3
 *.db
 *.log
+
+# 本地工作笔记（只留本地，不随仓库公开）
+docs/待修问题清单.md
+docs/后续路线.md
