@@ -153,7 +153,7 @@ npm test
 ## 已知限制
 
 - 网页搜索走博查（`BOCHA_API_KEY`）；额度用完或请求失败时报 `search_failed` 并区分额度 / 网络。
-- 知识库是 JSON 关键词 / 属性匹配（节假日 + 城市词条 + 城市景点库），不是向量检索；城市景点库已收录 30 城 × 15 个景点（`knowledge/city_spots.json`，字段由《旅游知识库.docx》规则整理为 name / aliases / category / activities / tags / best_for）。
+- 知识库是 JSON 关键词 / 属性匹配（节假日 + 城市词条 + 城市景点库），不是向量检索；城市景点库已收录 30 城（`knowledge/city_spots.json`，字段为 name / aliases / category / activities / tags / best_for）；正在扩充至每城 25–40 个，目前杭州、成都已扩至 25 个，其余暂为 15 个。
 - `docs/prompts.md` 中的 AGENT_SYSTEM / EXPLAIN_DAY 提示词尚未接入节点；9 个工具与 explain_day 未实现。
 - 地图底图依赖腾讯地图 JavaScript API GL 的合法浏览器 key 与域名白名单；后端 WebService key 的 POI 配额耗尽时，行程仍可能生成但地图降级为示意。没有真实 key 的自动化验证使用 fake SDK，不等于线上底图验收。
 - 已部署为魔搭创空间免费演示实例（空闲可能休眠、容器重建会清空 SQLite 会话；线上地图 key 暂未做运行期注入，地图区域显示路线示意）；无登录鉴权、无多副本；会话结果按 `thread_id` 隔离，请勿把 `thread_id` 当作安全凭据。
