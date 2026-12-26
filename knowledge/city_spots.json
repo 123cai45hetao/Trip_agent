@@ -275,6 +275,199 @@
    "best_for": [
     "couple"
    ]
+  },
+  {
+   "name": "上海博物馆",
+   "aliases": [
+    "上博",
+    "上海博物馆人民广场馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看大克鼎和青铜器馆",
+    "逛历代书画陶瓷馆"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "上海科技馆",
+   "aliases": [],
+   "category": "科技馆",
+   "activities": [
+    "玩地壳探秘和生物万象展区",
+    "看球幕电影和机器人表演"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "上海自然博物馆",
+   "aliases": [
+    "自然博物馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看马门溪龙和黄河古象化石",
+    "逛生命长河展区"
+   ],
+   "tags": [
+    "亲子",
+    "自然",
+    "历史"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "中华艺术宫",
+   "aliases": [
+    "上海美术馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看《清明上河图》动态长卷",
+    "登红色斗拱建筑拍照"
+   ],
+   "tags": [
+    "文艺",
+    "出片",
+    "历史"
+   ],
+   "best_for": [
+    "couple",
+    "friends",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "田子坊",
+   "aliases": [],
+   "category": "历史街区",
+   "activities": [
+    "逛石库门弄堂小店",
+    "淘手作文创喝咖啡"
+   ],
+   "tags": [
+    "街区",
+    "文艺",
+    "出片",
+    "美食"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "新天地",
+   "aliases": [
+    "上海新天地"
+   ],
+   "category": "商业街",
+   "activities": [
+    "逛石库门建筑群",
+    "吃各国餐厅喝咖啡"
+   ],
+   "tags": [
+    "街区",
+    "美食",
+    "夜景"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "静安寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "进寺祈福看金顶建筑",
+    "顺路逛南京西路商圈"
+   ],
+   "tags": [
+    "历史",
+    "地标",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "龙华寺",
+   "aliases": [
+    "上海龙华寺"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "进寺祈福吃素面",
+    "看龙华塔和古寺庙"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "朱家角古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "走放生桥逛北大街",
+    "坐摇橹船游水巷吃扎肉"
+   ],
+   "tags": [
+    "古镇",
+    "美食",
+    "出片",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "七宝古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "逛七宝老街吃汤圆方糕",
+    "走塘桥看水乡夜景"
+   ],
+   "tags": [
+    "古镇",
+    "美食",
+    "夜景"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
   }
  ],
  "北京": [
@@ -541,6 +734,210 @@
    "best_for": [
     "family_kids",
     "family_elders"
+   ]
+  },
+  {
+   "name": "明十三陵",
+   "aliases": [
+    "十三陵"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛长陵大殿和定陵地宫",
+    "走神道看石像生"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "国家体育场",
+   "aliases": [
+    "鸟巢",
+    "鸟巢国家体育场"
+   ],
+   "category": "建筑地标",
+   "activities": [
+    "进体育场看奥运场馆",
+    "傍晚拍鸟巢夜景"
+   ],
+   "tags": [
+    "地标",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "国家游泳中心",
+   "aliases": [
+    "水立方",
+    "水立方国家游泳中心"
+   ],
+   "category": "建筑地标",
+   "activities": [
+    "看蓝色气泡外墙拍夜景",
+    "逛水立方嬉水乐园"
+   ],
+   "tags": [
+    "地标",
+    "夜景",
+    "亲子",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "香山公园",
+   "aliases": [
+    "香山"
+   ],
+   "category": "公园",
+   "activities": [
+    "秋天登香炉峰看红叶",
+    "逛碧云寺坐缆车看西山"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景",
+    "出片"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "北京动物园",
+   "aliases": [
+    "动物园"
+   ],
+   "category": "公园",
+   "activities": [
+    "看大熊猫和鸟类馆",
+    "带娃逛海洋馆认识动物"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "国家大剧院",
+   "aliases": [],
+   "category": "建筑地标",
+   "activities": [
+    "看贝壳造型建筑和夜景",
+    "进音乐厅看一场演出"
+   ],
+   "tags": [
+    "建筑",
+    "演出",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "首都博物馆",
+   "aliases": [
+    "首博"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看北京孔庙和京味文化展",
+    "逛古代青铜瓷器和老北京展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "798艺术区",
+   "aliases": [],
+   "category": "文创园",
+   "activities": [
+    "逛UCCA和画廊看当代展",
+    "拍红砖厂房和涂鸦墙"
+   ],
+   "tags": [
+    "文艺",
+    "出片",
+    "街区"
+   ],
+   "best_for": [
+    "couple",
+    "friends",
+    "solo"
+   ]
+  },
+  {
+   "name": "前门大街",
+   "aliases": [
+    "前门"
+   ],
+   "category": "历史街区",
+   "activities": [
+    "坐铛铛车逛老字号",
+    "吃烤鸭烧麦逛大栅栏"
+   ],
+   "tags": [
+    "街区",
+    "美食",
+    "历史",
+    "夜景"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "王府井步行街",
+   "aliases": [
+    "王府井"
+   ],
+   "category": "商业街",
+   "activities": [
+    "逛百货和王府中环",
+    "吃东来顺涮肉看教堂夜景"
+   ],
+   "tags": [
+    "购物",
+    "美食",
+    "街区",
+    "夜景"
+   ],
+   "best_for": [
+    "friends",
+    "couple"
    ]
   }
  ],
@@ -1284,6 +1681,196 @@
     "夜景"
    ],
    "best_for": []
+  },
+  {
+   "name": "大兴善寺",
+   "aliases": [
+    "西安大兴善寺"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "进寺祈福看密宗祖庭",
+    "顺路逛小寨商圈"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "汉阳陵博物馆",
+   "aliases": [
+    "汉景帝阳陵博物院",
+    "汉阳陵"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "参观地下遗址博物馆看陶俑",
+    "走陵园看银杏林"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "茂陵博物馆",
+   "aliases": [
+    "茂陵"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看霍去病墓石刻和马踏匈奴",
+    "逛武帝陵"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "陕西自然博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看秦岭四宝和恐龙化石",
+    "逛地质矿产展厅"
+   ],
+   "tags": [
+    "亲子",
+    "自然",
+    "科技"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "西安植物园",
+   "aliases": [],
+   "category": "植物园",
+   "activities": [
+    "春看郁金香和玉兰",
+    "逛温室和植物专类园"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "秦岭野生动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "坐观光车看羚牛金丝猴",
+    "看大熊猫和猛兽区"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "翠华山",
+   "aliases": [
+    "翠华山国家地质公园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看山崩地质奇观和天池",
+    "徒步登顶赏红叶避暑"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景",
+    "避暑"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "骊山国家森林公园",
+   "aliases": [
+    "骊山"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "登烽火台看临潼全景",
+    "逛兵谏亭坐索道看晚照"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "山景",
+    "徒步"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "高家大院",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看明清民居院落和砖雕",
+    "看皮影戏和华阴老腔"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "白鹿原影视城",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛白鹿原古村看关中民俗",
+    "看实景演出吃油泼面"
+   ],
+   "tags": [
+    "历史",
+    "演出",
+    "美食",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
   }
  ],
  "重庆": [
@@ -1546,6 +2133,194 @@
    ],
    "best_for": [
     "family_kids"
+   ]
+  },
+  {
+   "name": "白公馆",
+   "aliases": [
+    "白公馆监狱旧址"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "参观红岩革命历史旧址",
+    "走歌乐山红色步道"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "渣滓洞",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "参观革命旧址和历史展陈",
+    "走歌乐山红色教育线"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "红岩革命纪念馆",
+   "aliases": [
+    "红岩纪念馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看红岩革命历史展",
+    "参观八路军驻重庆办事处旧址"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "湖广会馆",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看明清移民会馆建筑",
+    "在古戏楼喝茶看川剧"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "弹子石老街",
+   "aliases": [
+    "长嘉汇弹子石老街"
+   ],
+   "category": "历史街区",
+   "activities": [
+    "逛开埠文化老街",
+    "观景平台拍两江交汇夜景"
+   ],
+   "tags": [
+    "街区",
+    "夜景",
+    "美食",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "南山植物园",
+   "aliases": [],
+   "category": "植物园",
+   "activities": [
+    "逛温室看热带植物",
+    "春天赏樱花登南山看夜景"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子",
+    "夜景"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "重庆动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "看大熊猫双胞胎和华南虎",
+    "逛鸟语林带娃坐小火车"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "重庆科技馆",
+   "aliases": [],
+   "category": "科技馆",
+   "activities": [
+    "玩防灾科技和航天互动展",
+    "看球幕电影逛儿童乐园"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "白帝城·瞿塘峡",
+   "aliases": [
+    "白帝城",
+    "瞿塘峡"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "登白帝城看夔门长江",
+    "坐船游瞿塘峡打卡10元背景"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "出片",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "芙蓉洞",
+   "aliases": [
+    "武隆芙蓉洞"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看钟乳石和珊瑚瑶池",
+    "听讲解了解溶洞地质"
+   ],
+   "tags": [
+    "自然",
+    "避暑",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
    ]
   }
  ],
@@ -2320,6 +3095,192 @@
     "悠闲"
    ],
    "best_for": []
+  },
+  {
+   "name": "余荫山房",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛岭南四大名园看亭台楼阁",
+    "看砖雕灰塑和满园花木"
+   ],
+   "tags": [
+    "历史",
+    "出片",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
+  },
+  {
+   "name": "宝墨园",
+   "aliases": [
+    "宝墨园·南粤苑"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛岭南园林看锦鲤",
+    "看砖雕和清明上河图瓷画"
+   ],
+   "tags": [
+    "历史",
+    "亲子",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "岭南印象园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛岭南水乡老街",
+    "看镬耳屋和民俗表演"
+   ],
+   "tags": [
+    "历史",
+    "街区",
+    "亲子",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "华南国家植物园",
+   "aliases": [
+    "华南植物园"
+   ],
+   "category": "植物园",
+   "activities": [
+    "逛温室看珍稀植物",
+    "春天看禾雀花和木兰"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "广州动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "看大熊猫和金丝猴",
+    "带娃看长颈鹿和大象"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "长隆飞鸟乐园",
+   "aliases": [
+    "广州长隆飞鸟乐园"
+   ],
+   "category": "公园",
+   "activities": [
+    "看百鸟飞歌表演",
+    "带娃喂火烈鸟和鹦鹉"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "正佳极地海洋世界",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看白鲸企鹅和海底隧道",
+    "看美人鱼表演"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "太古仓码头",
+   "aliases": [],
+   "category": "历史街区",
+   "activities": [
+    "逛百年码头仓库创意园",
+    "傍晚江边看日落喝咖啡"
+   ],
+   "tags": [
+    "街区",
+    "文艺",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "中山纪念堂",
+   "aliases": [
+    "广州中山纪念堂"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看八角形纪念堂建筑",
+    "逛木棉花广场和纪念碑"
+   ],
+   "tags": [
+    "历史",
+    "地标",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "六榕寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看花塔和六祖铜像",
+    "进寺祈福逛老城"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
   }
  ],
  "南京": [
@@ -2581,6 +3542,195 @@
    ],
    "best_for": [
     "couple"
+   ]
+  },
+  {
+   "name": "雨花台",
+   "aliases": [
+    "雨花台风景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "瞻仰烈士纪念碑和纪念馆",
+    "走雨花台公园看春花"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "自然"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "六朝博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看六朝文物和城墙遗址",
+    "拍竹影白墙的博物馆建筑"
+   ],
+   "tags": [
+    "历史",
+    "出片",
+    "文艺"
+   ],
+   "best_for": [
+    "couple",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "江宁织造博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看红楼梦和云锦展",
+    "逛江南园林式庭院"
+   ],
+   "tags": [
+    "历史",
+    "文艺",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "中国科举博物馆",
+   "aliases": [
+    "南京中国科举博物馆",
+    "江南贡院"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "下地宫看科举考场和号舍",
+    "看状元卷和匾额"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "大报恩寺遗址公园",
+   "aliases": [
+    "大报恩寺遗址景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看琉璃塔遗址和地宫",
+    "登玻璃塔看秦淮夜景"
+   ],
+   "tags": [
+    "历史",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "南京眼步行桥",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "傍晚走南京眼看江景",
+    "看双子塔和青奥公园"
+   ],
+   "tags": [
+    "地标",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "鱼嘴湿地公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "江边看日落和灯塔",
+    "骑行逛湿地栈道"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "紫金山天文台",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "参观天文台看陨石望远镜",
+    "登紫金山俯瞰南京城"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "山景"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "美龄宫",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看民国公馆和内部陈设",
+    "看梧桐项链航拍视角"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "灵谷寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看无梁殿和灵谷塔",
+    "秋天赏桂花和红枫"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
    ]
   }
  ],
@@ -2847,6 +3997,189 @@
     "徒步"
    ],
    "best_for": []
+  },
+  {
+   "name": "耦园",
+   "aliases": [
+    "世界文化遗产耦园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛世界遗产园林看黄石假山",
+    "听评弹看耦园住家情调"
+   ],
+   "tags": [
+    "历史",
+    "出片",
+    "悠闲"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "艺圃",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看明代小园林和浴鸥池",
+    "在中式茶室喝茶看锦鲤"
+   ],
+   "tags": [
+    "历史",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "solo"
+   ]
+  },
+  {
+   "name": "环秀山庄",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看戈裕良叠的湖石假山",
+    "逛园林看园林艺术"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "出片"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "甪直古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "走水巷古桥和保圣寺",
+    "吃甪直萝卜和古镇小食"
+   ],
+   "tags": [
+    "古镇",
+    "美食",
+    "历史"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "木渎古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "逛严家花园和虹饮山房",
+    "坐摇橹船游香溪"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "千灯古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "看顾炎武故居和秦峰塔",
+    "逛石板街听昆曲"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "震泽古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "看慈云寺塔和师俭堂",
+    "吃黑豆腐干走禹迹桥"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "美食"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "黎里古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "走千米廊棚和柳亚子故居",
+    "人少安静逛水乡老街"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "悠闲"
+   ],
+   "best_for": [
+    "couple",
+    "solo"
+   ]
+  },
+  {
+   "name": "苏州博物馆西馆",
+   "aliases": [
+    "苏博西馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看苏作工艺和苏州历史展",
+    "带娃逛儿童探索馆"
+   ],
+   "tags": [
+    "历史",
+    "文艺",
+    "亲子",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "西园寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "进寺祈福数罗汉",
+    "吃素面喂池中锦鲤"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
   }
  ],
  "长沙": [
@@ -3113,6 +4446,190 @@
    "best_for": [
     "family_kids"
    ]
+  },
+  {
+   "name": "湖南省植物园",
+   "aliases": [],
+   "category": "植物园",
+   "activities": [
+    "看樱花园和杜鹃花海",
+    "逛温室和珍稀植物园"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "长沙生态动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "看大熊猫和长颈鹿",
+    "坐小火车逛动物园区"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "长沙博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看长沙历史陈列和青铜器",
+    "逛湘江边滨江文化园"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "湖南省科学技术馆",
+   "aliases": [
+    "湖南省科技馆"
+   ],
+   "category": "科技馆",
+   "activities": [
+    "玩太空和机器人互动展",
+    "看球幕电影带娃做实验"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "洋湖湿地公园",
+   "aliases": [
+    "长沙洋湖湿地公园"
+   ],
+   "category": "公园",
+   "activities": [
+    "沿湿地栈道骑行散步",
+    "春天看花海和候鸟"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "长沙简牍博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看走马楼吴简和古代简牍",
+    "体验写简牍研学"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "开福寺",
+   "aliases": [
+    "古开福寺"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "进古寺祈福看五百罗汉",
+    "逛寺前老街吃小吃"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "美食"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "靖港古镇",
+   "aliases": [],
+   "category": "古镇",
+   "activities": [
+    "逛湘江边千年古镇老街",
+    "吃米豆腐和手工香干"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "美食"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "大围山国家森林公园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "春天看高山杜鹃",
+    "夏天避暑漂流看瀑布"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "避暑",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "石燕湖",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "走玻璃桥和天空廊道",
+    "玩水上项目和森林徒步"
+   ],
+   "tags": [
+    "自然",
+    "刺激",
+    "徒步"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
   }
  ],
  "武汉": [
@@ -3370,6 +4887,192 @@
     "文艺"
    ],
    "best_for": []
+  },
+  {
+   "name": "武汉博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看武汉历史陈列和青铜器",
+    "逛馆藏书画和近代文物"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "辛亥革命武昌起义纪念馆",
+   "aliases": [
+    "红楼",
+    "武昌起义纪念馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "参观红楼旧址和起义历史展",
+    "逛首义广场看纪念碑"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "木兰天池",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看高山湖泊和瀑布",
+    "走峡谷栈道坐索道"
+   ],
+   "tags": [
+    "自然",
+    "山景",
+    "徒步"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "木兰草原",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "草原骑马射箭放风筝",
+    "看蒙古包和篝火晚会"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "刺激"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "武汉植物园",
+   "aliases": [
+    "中国科学院武汉植物园"
+   ],
+   "category": "植物园",
+   "activities": [
+    "逛温室看热带植物",
+    "春看郁金香秋看菊花"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "武汉园博园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛各地园林展园",
+    "看武汉自然博物馆和长江文明馆"
+   ],
+   "tags": [
+    "自然",
+    "建筑",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "楚河汉街",
+   "aliases": [],
+   "category": "商业街",
+   "activities": [
+    "逛民国风商业街购物",
+    "晚上看汉街灯光和楚河夜景"
+   ],
+   "tags": [
+    "购物",
+    "街区",
+    "夜景",
+    "美食"
+   ],
+   "best_for": [
+    "friends",
+    "couple"
+   ]
+  },
+  {
+   "name": "武汉海昌极地海洋公园",
+   "aliases": [
+    "海合安武汉极地海洋公园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看白鲸海豚和海底隧道",
+    "看极地动物表演"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "盘龙城遗址博物院",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看商代城址和青铜玉器",
+    "逛遗址公园了解长江文明"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "中山舰博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "登中山舰看舰体复原",
+    "看舰史陈列和打捞文物"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
   }
  ],
  "厦门": [
@@ -3648,6 +5351,192 @@
     "family_kids",
     "family_elders"
    ]
+  },
+  {
+   "name": "厦门科技馆",
+   "aliases": [],
+   "category": "科技馆",
+   "activities": [
+    "玩海洋馆和探索发现展",
+    "看4D电影和机器人表演"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "厦门灵玲国际马戏城",
+   "aliases": [
+    "厦门灵玲动物王国"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看国际大马戏表演",
+    "逛灵玲动物王国喂长颈鹿"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "厦门老院子景区",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看闽南传奇实景演出",
+    "逛渔村古厝了解闽南文化"
+   ],
+   "tags": [
+    "演出",
+    "历史",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "天竺山森林公园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "走森林步道看瀑布",
+    "春看樱花秋看枫叶"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "厦门园博苑",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛各城市展园和园博岛",
+    "坐电瓶车看花海和月光环"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "集美鳌园",
+   "aliases": [
+    "集美鳌园景区",
+    "陈嘉庚纪念胜地"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看陈嘉庚墓和石雕长廊",
+    "逛集美学村嘉庚建筑"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "同安影视城",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "穿古装逛仿古宫殿",
+    "看明清建筑和影视场景"
+   ],
+   "tags": [
+    "出片",
+    "历史",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "北辰山",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看十二龙潭瀑布",
+    "登北辰山看闽王文化"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "金光湖",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "走原始森林栈道看瀑布",
+    "体验森林漂流"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "避暑"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "海沧湾公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "沿湾骑行看海沧大桥",
+    "傍晚看海和厦门岛夜景"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends",
+    "family_kids"
+   ]
   }
  ],
  "青岛": [
@@ -3917,6 +5806,194 @@
    ],
    "best_for": [
     "family_kids"
+   ]
+  },
+  {
+   "name": "青岛极地海洋公园",
+   "aliases": [
+    "海合安青岛极地海洋公园",
+    "青岛海昌极地海洋公园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看白鲸海豚和企鹅",
+    "走海底隧道看人鱼表演"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "海尔世界家电博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看老家电和智慧生活展",
+    "带娃体验互动科技"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "青岛电视塔",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "登塔看青岛城市和海景",
+    "在旋转餐厅看日落"
+   ],
+   "tags": [
+    "地标",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "青岛山一战遗址公园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "参观一战遗址博物馆",
+    "登青岛山炮台看老城"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "鲁迅公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "沿海边礁石步道散步",
+    "看红礁碧浪和小青岛"
+   ],
+   "tags": [
+    "自然",
+    "海景",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
+  },
+  {
+   "name": "中山公园",
+   "aliases": [
+    "青岛中山公园"
+   ],
+   "category": "公园",
+   "activities": [
+    "春看樱花和郁金香",
+    "逛动物园和太平山绿道"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "青岛森林野生动物世界",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "坐车看散养猛兽",
+    "喂长颈鹿看动物表演"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "珠山国家森林公园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "爬山看奇石和森林",
+    "逛小珠山古寺"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "琅琊台风景区",
+   "aliases": [
+    "青岛琅琊台"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "登琅琊台看海天一色",
+    "看秦始皇遣徐福东渡遗迹"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "海景",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "即墨古城",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛古城墙和县衙文庙",
+    "吃即墨麻片看夜市灯光"
+   ],
+   "tags": [
+    "历史",
+    "街区",
+    "美食",
+    "夜景"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders",
+    "friends"
    ]
   }
  ],
@@ -4191,6 +6268,203 @@
    "best_for": [
     "family_kids"
    ]
+  },
+  {
+   "name": "凤凰岭海誓山盟景区",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "坐缆车登顶看三亚全景",
+    "走爱情文化长廊看日落"
+   ],
+   "tags": [
+    "自然",
+    "夜景",
+    "山景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "水稻国家公园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看稻田花海和水稻科普",
+    "带娃坐小火车玩恐龙园"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "红色娘子军演艺公园",
+   "aliases": [
+    "三亚红色娘子军演艺公园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看红色娘子军实景演出",
+    "逛演艺小镇体验民俗"
+   ],
+   "tags": [
+    "演出",
+    "历史",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "海昌梦幻海洋不夜城",
+   "aliases": [
+    "三亚海昌梦幻海洋不夜城"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "坐摩天轮看三亚夜景",
+    "逛海洋主题街区和表演"
+   ],
+   "tags": [
+    "亲子",
+    "夜景",
+    "演出",
+    "街区"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends",
+    "couple"
+   ]
+  },
+  {
+   "name": "亚龙湾海底世界",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "坐半潜观光船看珊瑚鱼群",
+    "体验浮潜和海钓"
+   ],
+   "tags": [
+    "海景",
+    "自然",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "呀诺达雨林文化旅游区",
+   "aliases": [
+    "呀诺达热带雨林"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "走雨林栈道看瀑布奇花",
+    "体验踏瀑戏水"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "避暑"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "槟榔谷黎苗文化旅游区",
+   "aliases": [
+    "槟榔谷"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看黎锦苗绣非遗和船型屋",
+    "看黎苗歌舞表演品尝小吃"
+   ],
+   "tags": [
+    "历史",
+    "演出",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "南湾猴岛生态旅游区",
+   "aliases": [
+    "南湾猴岛"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "坐跨海索道看渔排",
+    "近距离看猕猴表演"
+   ],
+   "tags": [
+    "自然",
+    "动物",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "凤凰岛",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看凤凰岛标志性建筑",
+    "喝下午茶看三亚湾海景"
+   ],
+   "tags": [
+    "地标",
+    "海景",
+    "夜景",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "三亚湾",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "傍晚看椰梦长廊日落",
+    "海边散步拾贝看夜景"
+   ],
+   "tags": [
+    "海景",
+    "自然",
+    "夜景",
+    "悠闲"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders",
+    "friends"
+   ]
   }
  ],
  "哈尔滨": [
@@ -4461,6 +6735,190 @@
     "地标"
    ],
    "best_for": []
+  },
+  {
+   "name": "黑龙江省博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看恐龙化石和猛犸象标本",
+    "逛黑龙江历史文物展"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "东北烈士纪念馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看东北抗联和烈士事迹展",
+    "逛一曼街老建筑"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "侵华日军第七三一部队罪证陈列馆",
+   "aliases": [
+    "七三一部队罪证陈列馆",
+    "731部队遗址"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "参观遗址和罪证陈列",
+    "看史料展了解历史"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "兆麟公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "冬天看冰灯游园会",
+    "夏天湖边散步看老建筑"
+   ],
+   "tags": [
+    "夜景",
+    "亲子",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "哈尔滨融创乐园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "玩过山车和室外游乐项目",
+    "看花车巡游和夜场灯光"
+   ],
+   "tags": [
+    "刺激",
+    "亲子",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "波塞冬沙滩水世界",
+   "aliases": [
+    "波塞冬沙滩水乐园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "室内沙滩玩水冲浪",
+    "泡温泉看海洋主题造景"
+   ],
+   "tags": [
+    "亲子",
+    "刺激",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "北方森林动物园",
+   "aliases": [
+    "哈尔滨北方森林动物园"
+   ],
+   "category": "公园",
+   "activities": [
+    "坐观光车看东北虎和棕熊",
+    "看动物表演逛森林园区"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "萧红故居",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "参观萧红故居和纪念馆",
+    "逛呼兰河畔文学小城"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "文艺"
+   ],
+   "best_for": [
+    "solo",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "哈尔滨规划展览馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看城市规划和冰雪建筑模型",
+    "了解中东铁路和老城历史"
+   ],
+   "tags": [
+    "历史",
+    "科技",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "哈尔滨博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看哈尔滨城市历史陈列",
+    "逛馆藏文物和艺术展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
   }
  ],
  "昆明": [
@@ -4719,6 +7177,192 @@
     "地标"
    ],
    "best_for": []
+  },
+  {
+   "name": "云南大学",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛东陆园会泽院看老建筑",
+    "秋天看银杏大道"
+   ],
+   "tags": [
+    "历史",
+    "文艺",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "solo",
+    "friends"
+   ]
+  },
+  {
+   "name": "昆明动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "看大熊猫和金丝猴",
+    "逛圆通山看樱花"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "圆通禅寺",
+   "aliases": [
+    "昆明圆通寺"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "进寺祈福看佛殿和潮音洞",
+    "逛圆通山看樱花"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "自然"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "金殿名胜区",
+   "aliases": [
+    "昆明金殿风景名胜区",
+    "金殿"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看明代铜殿和鸣凤山",
+    "看山茶花和古松"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "黑龙潭公园",
+   "aliases": [
+    "昆明市黑龙潭公园"
+   ],
+   "category": "公园",
+   "activities": [
+    "看唐宋梅花和古柏",
+    "逛龙泉观了解道文化"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
+  },
+  {
+   "name": "昆明植物园",
+   "aliases": [],
+   "category": "植物园",
+   "activities": [
+    "看温室和茶花园",
+    "逛百草园和枫香大道"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "云南省博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看古滇国青铜器和牛虎铜案",
+    "逛云南民族文物和艺术展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "捞鱼河湿地公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "沿滇池湿地栈道看水杉",
+    "看候鸟和日落花海"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "昆明瀑布公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "看亚洲最大人工瀑布",
+    "沿湖散步看日落"
+   ],
+   "tags": [
+    "自然",
+    "夜景",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "云南美术馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看云南当代美术和民族题材画展",
+    "逛老建筑看艺术展"
+   ],
+   "tags": [
+    "文艺",
+    "出片",
+    "人文"
+   ],
+   "best_for": [
+    "couple",
+    "solo"
+   ]
   }
  ],
  "大理": [
@@ -4976,6 +7620,197 @@
     "悠闲"
    ],
    "best_for": []
+  },
+  {
+   "name": "天龙八部影视城",
+   "aliases": [
+    "天龙八部武侠城"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛武侠古城和皇宫场景",
+    "看实景演出穿古装拍照"
+   ],
+   "tags": [
+    "出片",
+    "演出",
+    "历史"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "海舌生态公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "走洱海边的海舌栈道",
+    "看湿地和苍山倒影"
+   ],
+   "tags": [
+    "自然",
+    "出片",
+    "悠闲"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "张家花园",
+   "aliases": [
+    "大理张家花园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看白族民居建筑和照壁",
+    "看白族歌舞三道茶表演"
+   ],
+   "tags": [
+    "历史",
+    "演出",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "严家大院",
+   "aliases": [
+    "大理喜洲严家大院博物馆"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛喜洲白族大院看商帮文化",
+    "体验白族三道茶"
+   ],
+   "tags": [
+    "历史",
+    "建筑",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
+  },
+  {
+   "name": "周城村",
+   "aliases": [
+    "周城"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看白族扎染作坊",
+    "亲手体验扎染做方巾"
+   ],
+   "tags": [
+    "人文",
+    "亲子",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "石宝山",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看唐代石窟和丹霞地貌",
+    "逛宝相寺和石钟山"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "诺邓古村",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛千年白族古村看盐井",
+    "吃诺邓火腿看土掌房"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "美食"
+   ],
+   "best_for": [
+    "solo",
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "无量山樱花谷",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "冬天看冬樱花和茶园",
+    "拍云雾中的粉色花海"
+   ],
+   "tags": [
+    "自然",
+    "出片",
+    "山景"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "洱源西湖",
+   "aliases": [
+    "大理西湖国家湿地公园"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "坐游船看高原湖泊和水乡",
+    "泡温泉吃白族菜"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "大理地热国",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "泡露天温泉和特色汤池",
+    "看白族风情和湖景"
+   ],
+   "tags": [
+    "悠闲",
+    "亲子",
+    "温泉"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
   }
  ],
  "洛阳": [
@@ -5223,6 +8058,192 @@
     "亲子"
    ],
    "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "洛阳古墓博物馆",
+   "aliases": [
+    "洛阳古代艺术博物馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "下地下看历代墓葬壁画和砖雕",
+    "了解古代墓葬制度"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "隋唐大运河文化博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看运河文物和沉船复原",
+    "逛大运河数字展和互动体验"
+   ],
+   "tags": [
+    "历史",
+    "科技",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "龙潭大峡谷",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看红岩嶂谷和瀑布",
+    "走峡谷栈道看地质奇观"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "黛眉山",
+   "aliases": [
+    "黛眉山景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看高山草甸和黄河大观",
+    "走悬崖栈道看云海"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "couple"
+   ]
+  },
+  {
+   "name": "青要山",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看峡谷瀑布和奇峰",
+    "走登山步道看原始森林"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "木札岭",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看原始森林和瀑布群",
+    "夏天避暑看红叶"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "避暑"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "重渡沟",
+   "aliases": [
+    "重渡沟风景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛竹林农家和瀑布",
+    "住民宿吃农家菜"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "美食"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "养子沟",
+   "aliases": [
+    "养子沟景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "走峡谷看瀑布和红叶",
+    "听梨花教子传说"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "栾川竹海野生动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "坐观光车看东北虎和白虎",
+    "看熊猫馆和动物表演"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "西苑公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "逛牡丹园和植物园",
+    "看牡丹花展和湖景"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_elders",
     "family_kids"
    ]
   }
@@ -5475,6 +8496,192 @@
     "市井"
    ],
    "best_for": []
+  },
+  {
+   "name": "开封城墙",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "登城墙骑行看古城",
+    "逛大梁门和城墙遗址"
+   ],
+   "tags": [
+    "历史",
+    "地标",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "河南大学明伦校区",
+   "aliases": [
+    "河南大学"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛近代中西合璧建筑群",
+    "看大礼堂和贡院碑"
+   ],
+   "tags": [
+    "历史",
+    "文艺",
+    "出片"
+   ],
+   "best_for": [
+    "solo",
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "禹王台公园",
+   "aliases": [
+    "禹王台",
+    "古吹台"
+   ],
+   "category": "公园",
+   "activities": [
+    "登古吹台看禹王庙",
+    "春天看樱花和牡丹"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "繁塔",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看北宋繁塔砖雕和佛像",
+    "登塔看开封老城"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "地标"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "汴京公园",
+   "aliases": [
+    "开封汴京公园动物园"
+   ],
+   "category": "公园",
+   "activities": [
+    "坐摩天轮看古城",
+    "带娃看动物园和菊花展"
+   ],
+   "tags": [
+    "亲子",
+    "悠闲",
+    "动物"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "朱仙镇启封故园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛朱仙镇水乡古镇",
+    "看木版年画和传统作坊"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "朱仙镇岳飞庙",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看岳飞庙祭殿和碑刻",
+    "了解朱仙镇大捷历史"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "开封西湖",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "沿湖骑行散步看日落",
+    "逛开封西湖新区夜景"
+   ],
+   "tags": [
+    "自然",
+    "夜景",
+    "悠闲"
+   ],
+   "best_for": [
+    "couple",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "刘青霞故居",
+   "aliases": [
+    "刘青霞故居纪念馆"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看清末民国庄园建筑",
+    "了解辛亥革命女杰故事"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "刘少奇在开封陈列馆",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "参观刘少奇在开封历史陈列",
+    "看旧址建筑和纪念展"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
   }
  ],
  "泉州": [
@@ -5717,6 +8924,196 @@
     "地标"
    ],
    "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "中国闽台缘博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看闽台历史文物和民俗展",
+    "看漆线雕和郑成功相关展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "泉州南少林寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看南少林寺殿宇和武术表演",
+    "逛清源山麓少林古迹"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "安平桥",
+   "aliases": [
+    "五里桥"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "走五里古桥看石桥墩",
+    "看水头古镇和落日"
+   ],
+   "tags": [
+    "历史",
+    "地标",
+    "出片"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
+  },
+  {
+   "name": "安溪清水岩",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "登蓬莱山看清水岩寺",
+    "看千年古樟和名泉"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "永春牛姆林",
+   "aliases": [
+    "牛姆林生态旅游区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "走原始森林步道看瀑布",
+    "避暑看珍稀植物"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "避暑"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "德化石牛山",
+   "aliases": [
+    "福建石牛山生态旅游区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "登石牛山看云海日出",
+    "走悬崖栈道看瀑布"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "couple"
+   ]
+  },
+  {
+   "name": "德化九仙山",
+   "aliases": [
+    "九仙山风景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看云海雾凇和奇石",
+    "逛弥勒殿看日出"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "couple"
+   ]
+  },
+  {
+   "name": "晋江梧林传统村落",
+   "aliases": [
+    "晋江梧林传统村落景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛南洋华侨红砖厝",
+    "看番仔楼和娘惹文化"
+   ],
+   "tags": [
+    "历史",
+    "建筑",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "石狮黄金海岸",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "海边踏浪看洛伽寺",
+    "逛黄金海岸海洋世界"
+   ],
+   "tags": [
+    "海景",
+    "自然",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "泉州东湖公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "逛泉州东湖看荷花",
+    "晚上看湖景和灯光"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "夜景"
+   ],
+   "best_for": [
+    "family_elders",
     "family_kids"
    ]
   }
@@ -5990,6 +9387,196 @@
     "街区"
    ],
    "best_for": []
+  },
+  {
+   "name": "大连自然博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看海洋生物和鲸鱼标本",
+    "逛恐龙化石和地球展厅"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "科技"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "旅顺博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看丝绸之路文物和近代史展",
+    "逛近代建筑和新疆文物"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "日俄监狱旧址博物馆",
+   "aliases": [
+    "旅顺日俄监狱旧址博物馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "参观近代监狱旧址",
+    "看红砖牢房和史料展"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "大连博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看大连近现代城市史展",
+    "逛贝壳和海洋文化陈列"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "大连贝壳博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看上万种贝壳标本",
+    "看海洋贝类科普展"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "科技"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "旅顺白玉山景区",
+   "aliases": [
+    "白玉山景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "登白玉山看旅顺军港",
+    "看白玉山塔和炮台"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "东鸡冠山景区",
+   "aliases": [
+    "东鸡冠山"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看日俄战争堡垒和炮台",
+    "走进近代历史遗址"
+   ],
+   "tags": [
+    "历史",
+    "山景",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "闯关东影视城",
+   "aliases": [
+    "大连闯关东影视城"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛东北民俗影视城",
+    "穿民国装拍照看实景演出"
+   ],
+   "tags": [
+    "历史",
+    "演出",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "付家庄公园",
+   "aliases": [
+    "傅家庄公园"
+   ],
+   "category": "公园",
+   "activities": [
+    "海边踏浪看礁石",
+    "夏天游泳赶海"
+   ],
+   "tags": [
+    "海景",
+    "自然",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "冰峪沟",
+   "aliases": [
+    "大连冰峪旅游度假区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "坐船游英纳河看冰峪",
+    "走峡谷看奇峰瀑布"
+   ],
+   "tags": [
+    "自然",
+    "山景",
+    "避暑"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
   }
  ],
  "沈阳": [
@@ -6246,6 +9833,191 @@
    "best_for": [
     "family_kids"
    ]
+  },
+  {
+   "name": "沈阳博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看沈阳历史陈列和满族民俗",
+    "逛馆藏青花瓷和书画"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "沈阳金融博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看近代银行老建筑和钱币展",
+    "体验金融互动展"
+   ],
+   "tags": [
+    "历史",
+    "科技",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "中国工业博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看新中国工业机床和铸造馆",
+    "逛工人村记忆和工业展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "辽宁省科学技术馆",
+   "aliases": [
+    "辽宁省科技馆"
+   ],
+   "category": "科技馆",
+   "activities": [
+    "玩探索发现和机器人展",
+    "看球幕电影带娃做实验"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "沈阳科学宫",
+   "aliases": [],
+   "category": "科技馆",
+   "activities": [
+    "玩生命科学和航天互动展",
+    "看球幕影院"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "小南天主教堂",
+   "aliases": [
+    "沈阳天主堂",
+    "天主教堂"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看哥特式双塔教堂",
+    "在教堂前广场拍婚纱照"
+   ],
+   "tags": [
+    "建筑",
+    "出片",
+    "历史"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "慈恩寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "进古寺祈福看殿宇",
+    "逛周边古玩市场"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "般若寺",
+   "aliases": [
+    "沈阳般若寺"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "进寺祈福看藏传佛教建筑",
+    "逛老城街巷"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "实胜寺",
+   "aliases": [
+    "皇寺"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看清代皇家藏传佛寺",
+    "赶皇寺庙会吃小吃"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "美食"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "沈飞航空博览园",
+   "aliases": [
+    "沈飞航空博览园·罗阳纪念馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看歼击机真机和航空展",
+    "了解中国航空工业史"
+   ],
+   "tags": [
+    "科技",
+    "历史",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
   }
  ],
  "济南": [
@@ -6492,6 +10264,191 @@
     "悠闲"
    ],
    "best_for": []
+  },
+  {
+   "name": "济南野生动物世界",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "坐车看散养猛兽",
+    "带娃看长颈鹿和大熊猫"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "济南植物园",
+   "aliases": [],
+   "category": "植物园",
+   "activities": [
+    "春看樱花和郁金香",
+    "逛温室和专类植物园"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "济南动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "看大熊猫和金丝猴",
+    "带娃看大象和长颈鹿"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "英雄山风景区",
+   "aliases": [
+    "济南英雄山风景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "登英雄山看泉城全景",
+    "逛英雄山文化市场和纪念馆"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "山东省美术馆",
+   "aliases": [
+    "山东美术馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看山东当代美术和国画展",
+    "带娃看公共艺术展"
+   ],
+   "tags": [
+    "文艺",
+    "出片",
+    "亲子"
+   ],
+   "best_for": [
+    "couple",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "济南市博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看济南历史文物和书画",
+    "逛馆藏青铜陶瓷展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "山东省科学技术馆",
+   "aliases": [
+    "山东省科技馆(新馆)"
+   ],
+   "category": "科技馆",
+   "activities": [
+    "玩航天和机器人互动展",
+    "看球幕电影体验科学实验"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "华山历史文化湿地公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "登华山看湿地和古城",
+    "春天看油菜花海"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "济西湿地公园",
+   "aliases": [
+    "济西国家湿地公园"
+   ],
+   "category": "公园",
+   "activities": [
+    "沿湿地栈道看芦苇",
+    "骑行看候鸟和日落"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "济南方特东方神画",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "玩东方神画主题项目和过山车",
+    "看华夏文化主题演出"
+   ],
+   "tags": [
+    "刺激",
+    "亲子",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
   }
  ],
  "烟台": [
@@ -6759,6 +10716,196 @@
    "best_for": [
     "family_kids"
    ]
+  },
+  {
+   "name": "烟台市博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看烟台历史陈列和海洋文化",
+    "逛烟台开埠和英雄人物展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "三仙山风景区",
+   "aliases": [
+    "三仙山景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛仙山琼阁和蓬莱三仙山",
+    "看珍宝馆和园林建筑"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "建筑",
+    "出片"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "塔山风景区",
+   "aliases": [
+    "烟台塔山风景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "坐索道看烟台山海全景",
+    "逛塔山游乐场和竹林寺"
+   ],
+   "tags": [
+    "自然",
+    "山景",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "烟台植物园",
+   "aliases": [],
+   "category": "植物园",
+   "activities": [
+    "春看樱花和郁金香",
+    "逛温室和园艺展"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "牟氏庄园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛北方最大地主庄园",
+    "看清代建筑和民俗展"
+   ],
+   "tags": [
+    "历史",
+    "建筑",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "太虚宫",
+   "aliases": [
+    "栖霞太虚宫"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛栖霞太虚宫和滨都湖",
+    "了解丘处机道教文化"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "淘金小镇",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "体验淘金和古代矿业",
+    "逛古镇看镖局演出"
+   ],
+   "tags": [
+    "亲子",
+    "历史",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "罗山黄金文化旅游区",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看罗山森林和黄金矿洞",
+    "体验黄金博物馆和淘金"
+   ],
+   "tags": [
+    "自然",
+    "历史",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "海阳万米海滩",
+   "aliases": [
+    "海阳万米海滩浴场"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "海边踏浪看万米金滩",
+    "夏天游泳赶海看日落"
+   ],
+   "tags": [
+    "海景",
+    "自然",
+    "悠闲"
+   ],
+   "best_for": [
+    "couple",
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "地雷战纪念馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看地雷战历史展和海阳抗战故事",
+    "体验红色研学"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
   }
  ],
  "南昌": [
@@ -7023,6 +11170,188 @@
     "地标"
    ],
    "best_for": []
+  },
+  {
+   "name": "江西省美术馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看江西主题美术展和红色题材画作",
+    "逛当代艺术展"
+   ],
+   "tags": [
+    "文艺",
+    "出片",
+    "人文"
+   ],
+   "best_for": [
+    "couple",
+    "solo"
+   ]
+  },
+  {
+   "name": "江西省科学技术馆",
+   "aliases": [
+    "江西省科技馆"
+   ],
+   "category": "科技馆",
+   "activities": [
+    "玩航天和机器人互动展",
+    "看球幕电影做科学实验"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "南昌市博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看南昌历史文物和豫章文化",
+    "逛馆藏陶瓷书画展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "南昌海洋公园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看白鲸海豚和海底隧道",
+    "看美人鱼表演"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "演出"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "南昌动物园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "看大熊猫和华南虎",
+    "带娃逛鸟语林和两栖馆"
+   ],
+   "tags": [
+    "亲子",
+    "动物",
+    "自然"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "江西省图书馆",
+   "aliases": [],
+   "category": "图书馆",
+   "activities": [
+    "逛新馆阅读空间和展览",
+    "带娃看绘本馆和亲子活动"
+   ],
+   "tags": [
+    "文艺",
+    "亲子",
+    "悠闲"
+   ],
+   "best_for": [
+    "family_kids",
+    "solo"
+   ]
+  },
+  {
+   "name": "象湖湿地公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "沿象湖栈道散步看荷花",
+    "登湖心岛看万寿宫"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "艾溪湖森林湿地公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "环湖骑行看湿地森林",
+    "春看樱花秋看芦苇"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "瑶湖郊野森林公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "沿瑶湖沙滩骑行散步",
+    "春天看油菜花和候鸟"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "安义古村群",
+   "aliases": [
+    "安义古村"
+   ],
+   "category": "古镇",
+   "activities": [
+    "逛罗田水南古村看赣派民居",
+    "看古樟和千年古道"
+   ],
+   "tags": [
+    "古镇",
+    "历史",
+    "出片"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
   }
  ],
  "太原": [
@@ -7273,6 +11602,187 @@
     "自然"
    ],
    "best_for": []
+  },
+  {
+   "name": "山西青铜博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看晋国青铜器和侯马盟书",
+    "逛山西青铜文化专题展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "山西地质博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看恐龙化石和矿物晶体",
+    "逛山西地质构造展厅"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "科技"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "山西省科学技术馆",
+   "aliases": [
+    "山西省科技馆"
+   ],
+   "category": "科技馆",
+   "activities": [
+    "玩太空和机器人互动展",
+    "看球幕电影体验实验"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "太原植物园",
+   "aliases": [],
+   "category": "植物园",
+   "activities": [
+    "逛温室看热带和沙生植物",
+    "春看樱花秋看红叶"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "多福寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看崛围山多福寺古建",
+    "赏明代壁画和红叶"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "山景"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "崛围山",
+   "aliases": [
+    "崛围山景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "秋天看崛围山红叶",
+    "登山看太原城全景"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "窦大夫祠",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看元代古建和古泉",
+    "了解窦犨治水历史"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "崇善寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看元代木构和千手观音",
+    "进寺祈福看藏经"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "太原文庙",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛太原文庙和山西考古博物馆",
+    "看古建和碑刻展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "晋阳湖公园",
+   "aliases": [],
+   "category": "公园",
+   "activities": [
+    "沿晋阳湖骑行看日落",
+    "看《如梦晋阳》水秀演出"
+   ],
+   "tags": [
+    "自然",
+    "夜景",
+    "演出"
+   ],
+   "best_for": [
+    "couple",
+    "family_kids",
+    "friends"
+   ]
   }
  ],
  "郑州": [
@@ -7541,6 +12051,188 @@
    "best_for": [
     "family_kids"
    ]
+  },
+  {
+   "name": "郑州商都遗址博物院",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看3600年前商代都城遗址",
+    "逛商都青铜器和甲骨展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "河南自然博物馆",
+   "aliases": [
+    "河南省地质博物馆"
+   ],
+   "category": "博物馆",
+   "activities": [
+    "看恐龙化石和矿物晶体",
+    "逛地球成因和生命演化展"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "科技"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "郑州科技馆",
+   "aliases": [],
+   "category": "科技馆",
+   "activities": [
+    "玩航天和机器人互动展",
+    "看4D电影带娃做实验"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "河南省美术馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看河南当代美术和书画展",
+    "逛公共艺术展厅"
+   ],
+   "tags": [
+    "文艺",
+    "出片",
+    "人文"
+   ],
+   "best_for": [
+    "couple",
+    "solo"
+   ]
+  },
+  {
+   "name": "新郑黄帝故里",
+   "aliases": [
+    "黄帝故里"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "拜祖广场看黄帝故里祠",
+    "逛轩辕庙和姓氏文化展"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "嵩阳书院",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛宋代四大书院看古柏",
+    "看大唐碑和嵩山古建"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "中岳庙",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看中岳庙道教古建群",
+    "逛嵩山太室山南麓"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "建筑"
+   ],
+   "best_for": [
+    "family_elders"
+   ]
+  },
+  {
+   "name": "观星台",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看元代天文观星台",
+    "了解郭守敬测影定历"
+   ],
+   "tags": [
+    "历史",
+    "科技",
+    "人文"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "嵩山三皇寨",
+   "aliases": [
+    "三皇寨"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "走嵩山悬空栈道看峰林",
+    "看少林寺塔林和红叶"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "郑州园博园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛各地展园和郑州园博园",
+    "带娃玩亲子园看花海"
+   ],
+   "tags": [
+    "自然",
+    "亲子",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
   }
  ],
  "拉萨": [
@@ -7785,6 +12477,193 @@
     "放松"
    ],
    "best_for": []
+  },
+  {
+   "name": "楚布寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "参观噶玛噶举主寺楚布寺",
+    "看山谷寺庙和僧侣辩经"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "自然"
+   ],
+   "best_for": [
+    "solo",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "热振寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看千年古柏环绕的寺庙",
+    "参观热振寺和唐卡壁画"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "自然"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "直贡梯寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "参观直贡噶举祖寺",
+    "看山谷寺庙和壁画"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "solo",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "扎叶巴寺",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看悬崖洞穴寺庙群",
+    "登山俯瞰山谷全景"
+   ],
+   "tags": [
+    "历史",
+    "自然",
+    "山景",
+    "徒步"
+   ],
+   "best_for": [
+    "friends",
+    "solo"
+   ]
+  },
+  {
+   "name": "羊卓雍措",
+   "aliases": [
+    "羊湖",
+    "羊卓雍措（羊湖）"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "沿羊湖观景台看蓝湖",
+    "环湖自驾拍雪山倒影"
+   ],
+   "tags": [
+    "自然",
+    "海景",
+    "出片",
+    "山景"
+   ],
+   "best_for": [
+    "couple",
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "卡若拉冰川",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "近距离看卡若拉冰川",
+    "拍雪山冰川和经幡"
+   ],
+   "tags": [
+    "自然",
+    "山景",
+    "出片"
+   ],
+   "best_for": [
+    "friends",
+    "couple"
+   ]
+  },
+  {
+   "name": "普莫雍措",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看普莫雍措蓝冰和雪山",
+    "湖边看日出星空"
+   ],
+   "tags": [
+    "自然",
+    "出片",
+    "山景"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "思金拉措",
+   "aliases": [
+    "财神湖"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看思金拉措高原湖泊",
+    "挂经幡祈福看雪山"
+   ],
+   "tags": [
+    "自然",
+    "人文",
+    "出片"
+   ],
+   "best_for": [
+    "friends",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "德仲温泉",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "泡山谷露天温泉",
+    "看雪山溪流和经幡"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "温泉"
+   ],
+   "best_for": [
+    "family_elders",
+    "friends"
+   ]
+  },
+  {
+   "name": "达东村",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛拉萨近郊藏式村落",
+    "泡达东温泉看田园"
+   ],
+   "tags": [
+    "自然",
+    "悠闲",
+    "人文"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
   }
  ],
  "澳门": [
@@ -8039,6 +12918,203 @@
    ],
    "best_for": [
     "family_kids"
+   ]
+  },
+  {
+   "name": "澳门科学馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看天文馆和儿童科学展",
+    "在贝聿铭设计馆看海景"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "出片"
+   ],
+   "best_for": [
+    "family_kids",
+    "couple"
+   ]
+  },
+  {
+   "name": "澳门艺术博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看澳门艺术和书画展",
+    "逛回归贺礼陈列馆"
+   ],
+   "tags": [
+    "文艺",
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "couple",
+    "solo"
+   ]
+  },
+  {
+   "name": "圣老楞佐教堂",
+   "aliases": [
+    "风顺堂"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看巴洛克教堂和钟楼",
+    "漫步风顺堂街巷"
+   ],
+   "tags": [
+    "历史",
+    "建筑",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "圣若瑟修院及圣堂",
+   "aliases": [
+    "圣若瑟修院"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看巴洛克圣堂穹顶和修院",
+    "逛岗顶历史街区"
+   ],
+   "tags": [
+    "历史",
+    "建筑",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "岗顶剧院",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "看绿色新古典主义剧院",
+    "逛岗顶前地拍街景"
+   ],
+   "tags": [
+    "历史",
+    "建筑",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "solo"
+   ]
+  },
+  {
+   "name": "何东图书馆",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛花园式历史图书馆",
+    "看老建筑和庭院绿植"
+   ],
+   "tags": [
+    "历史",
+    "文艺",
+    "悠闲"
+   ],
+   "best_for": [
+    "solo",
+    "couple"
+   ]
+  },
+  {
+   "name": "澳门银河",
+   "aliases": [
+    "澳门银河度假村"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "逛银河度假城和天浪淘园",
+    "吃美食看钻石大堂"
+   ],
+   "tags": [
+    "购物",
+    "美食",
+    "亲子",
+    "夜景"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends"
+   ]
+  },
+  {
+   "name": "新濠影汇",
+   "aliases": [
+    "澳门新濠影汇度假区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "坐8字形摩天轮看澳门夜景",
+    "逛影汇之星和水上乐园"
+   ],
+   "tags": [
+    "亲子",
+    "夜景",
+    "刺激",
+    "地标"
+   ],
+   "best_for": [
+    "family_kids",
+    "friends",
+    "couple"
+   ]
+  },
+  {
+   "name": "澳门伦敦人",
+   "aliases": [
+    "澳门伦敦人度假区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看英伦风建筑和大本钟",
+    "逛伦敦人购物中心和美食"
+   ],
+   "tags": [
+    "购物",
+    "出片",
+    "夜景",
+    "美食"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "永利皇宫",
+   "aliases": [
+    "永利皇宫度假区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "坐免费观光缆车看喷泉",
+    "逛永利皇宫酒店和名店"
+   ],
+   "tags": [
+    "地标",
+    "夜景",
+    "购物",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "family_elders"
    ]
   }
  ],
@@ -8302,6 +13378,196 @@
     "海景"
    ],
    "best_for": []
+  },
+  {
+   "name": "汕头大学",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛汕大校园看水库和图书馆",
+    "看人体雕塑和涂鸦墙"
+   ],
+   "tags": [
+    "文艺",
+    "出片",
+    "悠闲"
+   ],
+   "best_for": [
+    "couple",
+    "friends",
+    "solo"
+   ]
+  },
+  {
+   "name": "汕头市博物馆",
+   "aliases": [],
+   "category": "博物馆",
+   "activities": [
+    "看潮汕历史文物和侨乡文化",
+    "逛潮汕民俗和非遗展"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "亲子"
+   ],
+   "best_for": [
+    "family_kids",
+    "family_elders"
+   ]
+  },
+  {
+   "name": "汕头科技馆",
+   "aliases": [],
+   "category": "科技馆",
+   "activities": [
+    "玩海洋科技和机器人展",
+    "带娃做科学实验"
+   ],
+   "tags": [
+    "亲子",
+    "科技",
+    "互动"
+   ],
+   "best_for": [
+    "family_kids"
+   ]
+  },
+  {
+   "name": "南澳宋井",
+   "aliases": [
+    "南澳岛宋井"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看海滩边的宋代古井",
+    "走南澳岛海边栈道"
+   ],
+   "tags": [
+    "历史",
+    "海景",
+    "自然"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "南澳金银岛",
+   "aliases": [
+    "金银岛"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看海岛礁石和藏宝传说",
+    "沿海边栈道拍照看海"
+   ],
+   "tags": [
+    "海景",
+    "自然",
+    "出片"
+   ],
+   "best_for": [
+    "couple",
+    "friends"
+   ]
+  },
+  {
+   "name": "黄花山国家森林公园",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "登海岛最高峰看海景",
+    "逛森林步道和相思树"
+   ],
+   "tags": [
+    "自然",
+    "徒步",
+    "山景",
+    "海景"
+   ],
+   "best_for": [
+    "friends",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "樟林古港",
+   "aliases": [],
+   "category": "风景名胜",
+   "activities": [
+    "逛清代红头船古港",
+    "看侨批文化和古港遗迹"
+   ],
+   "tags": [
+    "历史",
+    "人文",
+    "古镇"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
+  },
+  {
+   "name": "塔山风景区",
+   "aliases": [
+    "礐石塔山景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "登礐石塔山看汕头港湾",
+    "逛礐石风景区奇石"
+   ],
+   "tags": [
+    "自然",
+    "山景",
+    "海景"
+   ],
+   "best_for": [
+    "family_elders",
+    "family_kids"
+   ]
+  },
+  {
+   "name": "莲花峰风景区",
+   "aliases": [
+    "汕头市潮阳莲花峰风景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看莲花峰奇石和文天祥遗迹",
+    "海边踏浪看南海"
+   ],
+   "tags": [
+    "自然",
+    "海景",
+    "历史"
+   ],
+   "best_for": [
+    "family_elders",
+    "couple"
+   ]
+  },
+  {
+   "name": "大峰风景区",
+   "aliases": [
+    "和平大峰风景区"
+   ],
+   "category": "风景名胜",
+   "activities": [
+    "看大峰祖师和平古寺",
+    "逛练江边寺庙和古桥"
+   ],
+   "tags": [
+    "历史",
+    "人文"
+   ],
+   "best_for": [
+    "family_elders",
+    "solo"
+   ]
   }
  ]
 }
