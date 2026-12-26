@@ -18,6 +18,7 @@ RUNNER_WORKERS = 2
 INTERNAL_MESSAGE = "处理时出了点问题，请稍后重试。"
 TIMEOUT_MESSAGE = "这次处理超过 4 分钟还没完成，先停下来了，请稍后重试。"
 INTERRUPTED_MESSAGE = "服务重启中断了上次处理，请重新发送。"
+CANCEL_MESSAGE = "已取消这次生成，重新开始吧。"
 
 # 只把前端渲染需要的字段写入 jobs.result_json（不存大段证据候选）
 SNAPSHOT_FIELDS = (
@@ -60,6 +61,8 @@ class JobService:
         self.store = JobStore(db_path)
         self.run_timeout = float(run_timeout)
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="tripick-job")
+        self._cancel_lock = threading.Lock()
+        self._cancel_requested: set[str] = set()
         self._conn: sqlite3.Connection | None = None
         if graph_builder is None:
             self._conn = sqlite3.connect(str(db_path), check_same_thread=False, timeout=5.0)
@@ -85,6 +88,36 @@ class JobService:
         if not existed:
             self._executor.submit(self._run_job, job["job_id"])
         return job, existed
+
+    def cancel_thread(self, thread_id: str) -> dict | None:
+        """取消该会话的活跃任务；会话不存在返回 None。
+
+        - pending：立刻置 cancelled 并释放并发/唯一活跃约束；
+        - running：记取消标记，由 _run_job 在下一节点边界收尾为 cancelled
+          （Python 线程不能硬杀，当前节点跑完才停）。
+        """
+        if self.store.get_thread(thread_id) is None:
+            return None
+        cancelled = cancelling = 0
+        for job in self.store.list_active(thread_id):
+            job_id = job["job_id"]
+            if self.store.cancel_pending(job_id, CANCEL_MESSAGE):
+                cancelled += 1
+                continue
+            fresh = self.store.get_job(job_id)
+            if fresh and fresh["status"] == "running":
+                with self._cancel_lock:
+                    self._cancel_requested.add(job_id)
+                cancelling += 1
+        return {"ok": True, "cancelled": cancelled, "cancelling": cancelling}
+
+    def _is_cancel_requested(self, job_id: str) -> bool:
+        with self._cancel_lock:
+            return job_id in self._cancel_requested
+
+    def _finish_cancelled(self, job_id: str) -> None:
+        self.store.finish(job_id, "cancelled", stage="cancelled",
+                          error_code="cancelled", error_message=CANCEL_MESSAGE)
 
     def get_job(self, job_id: str) -> dict | None:
         row = self.store.get_job(job_id)
@@ -141,7 +174,11 @@ class JobService:
             graph_input = (Command(resume=job["message"]) if pending_interrupt
                            else {"messages": [{"role": "user", "content": job["message"]}]})
             interrupt_payload = None
+            stopped_by_cancel = False
             for chunk in self.graph.stream(graph_input, config=cfg, stream_mode="updates"):
+                if self._is_cancel_requested(job_id):
+                    stopped_by_cancel = True
+                    break
                 if "__interrupt__" in chunk:
                     first = chunk["__interrupt__"][0]
                     interrupt_payload = getattr(first, "value", first)
@@ -149,6 +186,9 @@ class JobService:
                 for node in chunk:
                     if isinstance(node, str):
                         self.store.update_stage(job_id, node)
+            if stopped_by_cancel or self._is_cancel_requested(job_id):
+                self._finish_cancelled(job_id)
+                return
             if interrupt_payload is not None:
                 self.store.finish(job_id, "waiting_clarify", stage="clarify",
                                   clarify=interrupt_payload)
@@ -157,10 +197,15 @@ class JobService:
             state = dict(state_obj.values) if state_obj and state_obj.values else {}
             self._finish_from_state(job_id, state)
         except Exception:
-            self.store.finish(job_id, "failed", stage="error", error_code="internal_error",
-                              error_message=INTERNAL_MESSAGE)
+            if self._is_cancel_requested(job_id):
+                self._finish_cancelled(job_id)
+            else:
+                self.store.finish(job_id, "failed", stage="error", error_code="internal_error",
+                                  error_message=INTERNAL_MESSAGE)
         finally:
             timer.cancel()
+            with self._cancel_lock:
+                self._cancel_requested.discard(job_id)
 
     def _finish_from_state(self, job_id: str, state: dict) -> None:
         if state.get("error"):

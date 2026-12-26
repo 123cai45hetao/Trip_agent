@@ -1,3 +1,5 @@
+import { getRuntimeMapKey } from './config'
+
 export interface TencentLatLng {
   getLat(): number
   getLng(): number
@@ -97,7 +99,8 @@ let sdkKey = ''
 let callbackSequence = 0
 
 export function getTencentMapKey(): string {
-  return (import.meta.env.VITE_TENCENT_MAP_KEY ?? '').trim()
+  // 运行期下发（GET /api/config）优先，其次构建期注入（本地开发常用）
+  return getRuntimeMapKey() || (import.meta.env.VITE_TENCENT_MAP_KEY ?? '').trim()
 }
 
 /**

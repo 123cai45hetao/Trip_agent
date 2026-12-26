@@ -11,6 +11,7 @@ vi.mock('@/services/tripApi', () => ({
     getJob: vi.fn(),
     getThread: vi.fn(),
     checkHealth: vi.fn(),
+    cancelThread: vi.fn(),
   },
 }))
 
@@ -58,6 +59,7 @@ beforeEach(() => {
   clearStoredSession()
   localStorage.clear()
   api.checkHealth.mockResolvedValue({ status: 'ok' })
+  api.cancelThread.mockResolvedValue({ ok: true, cancelled: 0, cancelling: 0 })
   store = createTripStore()
 })
 
@@ -481,5 +483,58 @@ describe('trip store', () => {
     expect(store.result.value).toBeNull()
     expect(readStoredSession()).toBeNull()
     store.stopBackground()
+  })
+})
+
+describe('取消接口（P4）', () => {
+  it('restarting while a job is active asks the backend to cancel the old thread first', async () => {
+    api.submitMessage.mockResolvedValueOnce(accepted)
+    store.draft.value = '去杭州两天'
+    await store.send()
+    const oldThread = store.threadId.value
+    expect(oldThread).toMatch(/^trip-/)
+    expect(api.cancelThread).not.toHaveBeenCalled()
+
+    store.restart()
+
+    expect(api.cancelThread).toHaveBeenCalledTimes(1)
+    expect(api.cancelThread).toHaveBeenCalledWith(oldThread)
+    expect(store.threadId.value).not.toBe(oldThread)
+    expect(store.jobId.value).toBeNull()
+    expect(store.phase.value).toBe('idle')
+  })
+
+  it('a failed cancel request does not block the local reset', async () => {
+    api.submitMessage.mockResolvedValueOnce(accepted)
+    api.cancelThread.mockRejectedValueOnce(new ApiError('服务暂时开小差了', { kind: 'http', status: 500 }))
+    store.draft.value = '去杭州两天'
+    await store.send()
+    const oldThread = store.threadId.value
+
+    expect(() => store.restart()).not.toThrow()
+    await flush()
+    expect(store.threadId.value).not.toBe(oldThread)
+    expect(store.phase.value).toBe('idle')
+  })
+
+  it('idle restart does not call cancel', () => {
+    store.restart()
+    expect(api.cancelThread).not.toHaveBeenCalled()
+  })
+
+  it('treats a cancelled job as a quiet stop instead of an error and lets the user send again', async () => {
+    api.submitMessage.mockResolvedValueOnce(accepted)
+    api.getJob.mockResolvedValueOnce(makeJob({ status: 'cancelled', stage: 'cancelled', error: { code: 'cancelled', message: '已取消这次生成，重新开始吧。' } }))
+
+    store.draft.value = '去杭州两天'
+    await store.send()
+    await flush()
+
+    expect(store.phase.value).toBe('idle')
+    expect(store.error.value).toBeNull()
+    expect(store.jobId.value).toBeNull()
+    expect(store.result.value).toBeNull()
+    expect(store.canSend.value).toBe(true)
+    expect(api.getJob).toHaveBeenCalledTimes(1)
   })
 })

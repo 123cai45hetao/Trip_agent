@@ -1,4 +1,5 @@
 import type {
+  CancelOut,
   HealthOut,
   JobAccepted,
   JobView,
@@ -12,10 +13,11 @@ const REQUEST_TIMEOUTS = {
   poll: 12_000,
   thread: 12_000,
   health: 5_000,
+  cancel: 8_000,
 } as const
 
 /**
- * 后端全部公开接口（仅此 4 个）。页面不直接拼 URL，也不接触任何模型/检索密钥。
+ * 后端全部公开接口（提交 / 轮询 / 会话 / 取消 / 健康检查 + 公开配置）。页面不直接拼 URL，也不接触任何模型/检索密钥。
  */
 export const tripApi = {
   submitMessage(threadId: string, payload: MessagePayload, signal?: AbortSignal): Promise<JobAccepted> {
@@ -38,6 +40,14 @@ export const tripApi = {
     return requestJson<ThreadView>(`/threads/${encodeURIComponent(threadId)}`, {
       signal,
       timeoutMs: REQUEST_TIMEOUTS.thread,
+    })
+  },
+
+  cancelThread(threadId: string, signal?: AbortSignal): Promise<CancelOut> {
+    return requestJson<CancelOut>(`/threads/${encodeURIComponent(threadId)}/cancel`, {
+      method: 'POST',
+      signal,
+      timeoutMs: REQUEST_TIMEOUTS.cancel,
     })
   },
 

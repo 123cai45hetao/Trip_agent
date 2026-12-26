@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
           这条行程还在处理，要现在放弃吗？
         </h2>
         <p id="restart-dialog-desc" class="restart-dialog__desc">
-          {{ waitingReason }}继续等待不会丢进度；如果放弃，会回到首页并清掉这次等待和当前对话。
+          {{ waitingReason }}继续等待不会丢进度；如果放弃，会取消后台正在跑的任务、不再占着名额，并回到首页清掉当前对话。
         </p>
         <div class="restart-dialog__actions">
           <button

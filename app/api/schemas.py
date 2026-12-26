@@ -43,3 +43,13 @@ class ThreadView(BaseModel):
 
 class HealthOut(BaseModel):
     status: str
+
+
+class CancelOut(BaseModel):
+    ok: bool
+    cancelled: int
+    cancelling: int
+
+
+class PublicConfigOut(BaseModel):
+    map_key: str

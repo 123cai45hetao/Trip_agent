@@ -220,6 +220,12 @@ export function createTripStore() {
 
   /** 清掉失效的当前会话，但不碰最近行程和已经保存的分享快照。 */
   function restart(): void {
+    const activeThread = threadId.value
+    const hasWork = Boolean(jobId.value || pendingSubmission.value) || busy.value
+    if (activeThread && hasWork) {
+      // 让后端取消还在排队/运行的任务，释放并发名额；失败不阻塞本地重置
+      void tripApi.cancelThread(activeThread).catch(() => {})
+    }
     clearStoredSession()
     beginNewSession()
   }
@@ -334,8 +340,30 @@ export function createTripStore() {
       })
       return 'terminal'
     }
+    if (view.status === 'cancelled') {
+      // 任务被取消（例如别处点了新行程/重新开始）：不是错误，回到可继续输入的状态
+      settleCancelledJob()
+      return 'terminal'
+    }
     failJob('行程结果状态不太对，请再试一次。')
     return 'terminal'
+  }
+
+  function settleCancelledJob(): void {
+    stopPolling()
+    stopTicker()
+    jobId.value = null
+    stage.value = null
+    progressLog.value = []
+    clarify.value = null
+    result.value = null
+    startedAtMs.value = null
+    busyNotice.value = null
+    pollNotice.value = null
+    pendingSubmission.value = null
+    error.value = null
+    phase.value = 'idle'
+    persistSession()
   }
 
   function stopForDeadline(): void {

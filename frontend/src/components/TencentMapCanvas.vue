@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, watch } from 'vue'
 import type { ItineraryDay, ItineraryMap, MapPlace, MapTravelMode, ShareItineraryDay } from '@/types/api'
 import { dayAccent, spotNumberAt } from '@/domain/itinerary'
 import { legsForDay, placesForDay } from '@/domain/mapData'
+import { loadPublicConfig } from '@/services/config'
 import {
   loadTencentMapSdk,
   TencentMapSdkError,
@@ -208,6 +209,8 @@ async function initialize(): Promise<void> {
     return
   }
   try {
+    // 等运行期配置就绪（失败也无妨：会用构建期变量或降级路线示意）
+    await loadPublicConfig()
     sdk = await loadTencentMapSdk()
     if (disposed || !containerRef.value) return
     if (typeof sdk.Map !== 'function' || typeof sdk.MultiMarker !== 'function' || typeof sdk.MultiPolyline !== 'function') {

@@ -305,3 +305,13 @@ export interface ShareSnapshot {
   title: string
   data: ShareResult
 }
+
+export interface CancelOut {
+  ok: boolean
+  cancelled: number
+  cancelling: number
+}
+
+export interface PublicConfig {
+  map_key: string
+}

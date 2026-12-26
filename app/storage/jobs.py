@@ -152,6 +152,26 @@ class JobStore:
             )
             return cur.rowcount == 1
 
+    def list_active(self, thread_id: str) -> list[dict]:
+        """该会话还在排队或运行中的任务（最多一个，按规范唯一索引只允许一个）。"""
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM jobs WHERE thread_id = ? AND status IN ('pending', 'running') "
+                "ORDER BY created_at ASC",
+                (thread_id,),
+            ).fetchall()
+        return [self._job(r) for r in rows]
+
+    def cancel_pending(self, job_id: str, message: str) -> bool:
+        """把还在排队的任务直接置为 cancelled，释放并发约束；只对 pending 生效。"""
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE jobs SET status = 'cancelled', stage = 'cancelled', error_code = 'cancelled', "
+                "error_message = ?, finished_at = ? WHERE job_id = ? AND status = 'pending'",
+                (message, time.time(), job_id),
+            )
+            return cur.rowcount == 1
+
     def timeout_job(self, job_id: str, message: str, *, cutoff: float) -> bool:
         with self._connect() as conn:
             cur = conn.execute(

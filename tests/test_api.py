@@ -329,3 +329,113 @@ def test_api_with_real_sqlite_graph_full_flow_and_feedback(tmp_path, monkeypatch
             assert len(hist["jobs"]) == 2 and hist["latest"]["job_id"] == r2.json()["job_id"]
     finally:
         svc.close()
+
+
+def test_cancel_pending_job_frees_slot_and_marks_cancelled(tmp_path):
+    import threading
+    gate = threading.Event()
+    graph = FakeGraph([
+        {"gate": gate, "chunks": [{"parse": {"stage": "parse"}}],
+         "state": {"reply": "A", "stage": "done"}},
+        {"chunks": [{"compose": {"stage": "compose"}}],
+         "state": {"reply": "B", "stage": "done"}},
+    ])
+    with api_with(tmp_path, graph, max_workers=1) as (client, _):
+        a = _post(client, "thread-a", message="A", client_msg_id="a1").json()["job_id"]
+        _wait_status(client, a, ("running",))
+        b = _post(client, "thread-b", message="B", client_msg_id="b1").json()["job_id"]
+        assert _job(client, b)["status"] == "pending"
+
+        r = client.post("/api/threads/thread-b/cancel")
+        assert r.status_code == 200 and r.json() == {"ok": True, "cancelled": 1, "cancelling": 0}
+        vb = _job(client, b)
+        assert vb["status"] == "cancelled" and vb["finished_at"]
+        assert vb["error"]["code"] == "cancelled" and vb["result"] is None
+
+        # 排队任务取消后：同会话立即可再发（唯一活跃约束已释放），不会再 409
+        r2 = _post(client, "thread-b", message="B2", client_msg_id="b2")
+        assert r2.status_code == 202
+
+        gate.set()
+        assert _wait_status(client, a, ("done",))["result"]["reply"] == "A"
+        v2 = _wait_status(client, r2.json()["job_id"], ("done",))
+        assert v2["result"]["reply"] == "B"
+
+        # 已结束/无活跃任务的会话再取消：幂等成功、计数为 0
+        assert client.post("/api/threads/thread-b/cancel").json() == {
+            "ok": True, "cancelled": 0, "cancelling": 0}
+
+
+class _GateMidGraph:
+    """第一次 stream：产出 parse 后卡在 gate，放行后再产出 compose（模拟节点之间可检查取消）。"""
+
+    def __init__(self, gate):
+        self.gate = gate
+        self.values = {}
+        self.interrupts = []
+
+    def get_state(self, config):
+        return _FakeState(self.values, self.interrupts)
+
+    def stream(self, graph_input, config=None, stream_mode="updates"):
+        yield {"parse": {"stage": "parse"}}
+        self.gate.wait(timeout=3)
+        yield {"compose": {"stage": "compose"}}
+        self.values = {"reply": "不应写入的结果", "stage": "done"}
+
+
+def test_cancel_running_job_finishes_as_cancelled_at_next_boundary(tmp_path):
+    import threading
+    gate = threading.Event()
+    graph = _GateMidGraph(gate)
+    with api_with(tmp_path, graph, max_workers=1) as (client, _):
+        job = _post(client, "thread-run", message="A", client_msg_id="a1").json()["job_id"]
+        _wait(lambda: _job(client, job)["stage"] == "parse")
+
+        r = client.post("/api/threads/thread-run/cancel")
+        assert r.status_code == 200 and r.json() == {"ok": True, "cancelled": 0, "cancelling": 1}
+        # 协作式取消：当前节点没跑完时仍是 running，不是“点一下瞬间没”
+        assert _job(client, job)["status"] == "running"
+
+        gate.set()
+        v = _wait_status(client, job, ("cancelled", "done", "failed"))
+        assert v["status"] == "cancelled" and v["error"]["code"] == "cancelled"
+        assert v["stage"] == "cancelled" and v["result"] is None
+
+        # 取消后同一会话可继续再发；不会再返回 409
+        r2 = _post(client, "thread-run", message="B", client_msg_id="b2")
+        assert r2.status_code == 202
+        v2 = _wait_status(client, r2.json()["job_id"], ("done",))
+        assert v2["result"]["reply"] == "不应写入的结果"
+
+
+def test_cancel_validation_and_public_config_never_leaks_server_keys(tmp_path, monkeypatch):
+    monkeypatch.setenv("TENCENT_MAP_JS_KEY", "  js-public-key  ")
+    monkeypatch.setenv("TENCENT_MAP_KEY", "server-secret-key")
+    monkeypatch.setenv("ZHIPU_API_KEY", "zhipu-secret")
+    monkeypatch.setenv("BOCHA_API_KEY", "bocha-secret")
+    graph = FakeGraph([])
+    with api_with(tmp_path, graph) as (client, _):
+        r = client.get("/api/config")
+        assert r.status_code == 200 and r.json() == {"map_key": "js-public-key"}
+        assert "secret" not in r.text
+
+        missing = client.post("/api/threads/no-such-thread/cancel")
+        assert missing.status_code == 404
+        assert missing.json()["detail"]["code"] == "thread_not_found"
+        assert client.post("/api/threads/bad thread!/cancel").status_code == 422
+
+        monkeypatch.delenv("TENCENT_MAP_JS_KEY", raising=False)
+        assert client.get("/api/config").json() == {"map_key": ""}
+
+
+def test_cancelled_job_survives_startup_recovery(tmp_path):
+    from app.storage.jobs import JobStore
+
+    store = JobStore(tmp_path / "t.db")
+    job, _ = store.create_job("thread-x", "m1", "hi")
+    assert store.cancel_pending(job["job_id"], "已取消") is True
+    assert store.cancel_pending(job["job_id"], "已取消") is False  # 只对 pending 生效
+    assert store.fail_stale("中断") == 0
+    got = store.get_job(job["job_id"])
+    assert got["status"] == "cancelled" and got["error_code"] == "cancelled"

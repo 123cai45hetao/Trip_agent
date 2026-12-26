@@ -101,6 +101,19 @@ def create_app(db_path: str | Path | None = None, service: JobService | None = N
             raise HTTPException(404, detail={"code": "job_not_found", "message": "找不到这个任务。"})
         return job_view(job)
 
+    @app.post("/api/threads/{thread_id}/cancel", response_model=schemas.CancelOut)
+    def cancel_thread(thread_id: str, request: Request):
+        _check_id(thread_id, "thread_id")
+        result = svc_of(request).cancel_thread(thread_id)
+        if result is None:
+            raise HTTPException(404, detail={"code": "thread_not_found", "message": "找不到这个会话。"})
+        return result
+
+    @app.get("/api/config", response_model=schemas.PublicConfigOut)
+    def public_config():
+        """前端运行期配置：只下发可公开的浏览器端地图 JS key，绝不返回后端密钥。"""
+        return {"map_key": os.environ.get("TENCENT_MAP_JS_KEY", "").strip()}
+
     @app.get("/api/threads/{thread_id}", response_model=schemas.ThreadView)
     def get_thread(thread_id: str, request: Request):
         _check_id(thread_id, "thread_id")
