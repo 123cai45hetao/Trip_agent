@@ -10,7 +10,7 @@ from string import Template
 
 from langgraph.types import interrupt
 
-from app.agent import city_check, llm, research, selecting
+from app.agent import city_check, llm, research, selecting, spot_rank
 from app.agent.constraints import (
     FIELD_LABELS,
     MAX_CLARIFY_ROUNDS,
@@ -265,9 +265,12 @@ def node_research(state: TripState) -> dict:
     research_warnings: list[str] = []
 
     if kb_spots:
-        queries = research.build_spot_queries(city, kb_spots)
+        # 扩库后每城 25 个，但证据上限 30 条 / 腾讯核实 15 个只够 15 个景点：
+        # 先按 必去 > 人群 > 兴趣 规则排序取前 15 个再去补证据（见 spot_rank）。
+        research_spots = spot_rank.spots_for_research(kb_spots, c)
+        queries = research.build_spot_queries(city, research_spots)
         try:
-            evidence, by_spot = research.collect_spot_evidence(city, kb_spots)
+            evidence, by_spot = research.collect_spot_evidence(city, research_spots)
         except Exception as e:
             return _search_failure(queries, e)
         if not evidence:
@@ -278,7 +281,7 @@ def node_research(state: TripState) -> dict:
                 "error": "no_evidence",
                 "reply": "没搜到这些景点的可用网页资料，先没法定候选，稍后再试一次吧。",
             }
-        items = research.kb_candidate_items(kb_spots, by_spot)
+        items = research.kb_candidate_items(research_spots, by_spot)
     else:
         queries = research.build_search_queries(c, kb)
         report: dict = {}
