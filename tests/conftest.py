@@ -13,3 +13,5 @@ os.environ.setdefault("ZHIPU_MODEL", "test-model")
 os.environ.setdefault("ZHIPU_BASE_URL", "https://open.bigmodel.cn/api/paas/v4/")
 os.environ.setdefault("TENCENT_MAP_KEY", "test-tencent-key")
 os.environ.setdefault("BOCHA_API_KEY", "test-key")
+# 单测默认关闭检索缓存：保持外部调用次数可断言；缓存专项测试自行开启并指向 tmp_path
+os.environ.setdefault("TRIPICK_SEARCH_CACHE", "off")

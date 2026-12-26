@@ -28,6 +28,7 @@ class JobView(BaseModel):
     error: JobError | None = None
     clarify: dict | None = None
     result: dict | None = None
+    timings: dict | None = None
     created_at: float
     started_at: float | None = None
     finished_at: float | None = None

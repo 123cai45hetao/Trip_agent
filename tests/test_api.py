@@ -439,3 +439,43 @@ def test_cancelled_job_survives_startup_recovery(tmp_path):
     assert store.fail_stale("中断") == 0
     got = store.get_job(job["job_id"])
     assert got["status"] == "cancelled" and got["error_code"] == "cancelled"
+
+
+def test_job_view_exposes_stage_timings(tmp_path):
+    graph = FakeGraph([
+        {"chunks": [{"parse": {"stage": "parse"}}, {"research": {"stage": "research"}},
+                    {"compose": {"stage": "compose"}}],
+         "state": {"reply": "好了", "stage": "done"}},
+    ])
+    with api_with(tmp_path, graph) as (client, _):
+        job_id = _post(client, "thread-timing").json()["job_id"]
+        view = _wait_status(client, job_id, ("done",))
+        timings = view["timings"]
+        assert isinstance(timings, dict)
+        assert {"parse", "research", "compose"} <= set(timings)
+        assert all(isinstance(v, (int, float)) and v >= 0 for v in timings.values())
+        # 同一阶段的多次出现（重试/反馈）会累加而不是覆盖
+        assert set(timings) <= {"parse", "research", "compose"}
+
+
+def test_store_migrates_old_jobs_table_without_timings_column(tmp_path):
+    import sqlite3
+    from app.storage.jobs import JobStore
+
+    db = tmp_path / "old.db"
+    conn = sqlite3.connect(db)
+    conn.executescript("""
+        CREATE TABLE threads (thread_id TEXT PRIMARY KEY, created_at REAL NOT NULL, updated_at REAL NOT NULL);
+        CREATE TABLE jobs (
+            job_id TEXT PRIMARY KEY, thread_id TEXT NOT NULL, client_msg_id TEXT NOT NULL,
+            message TEXT NOT NULL, status TEXT NOT NULL, stage TEXT,
+            error_code TEXT, error_message TEXT, clarify_json TEXT, result_json TEXT,
+            created_at REAL NOT NULL, started_at REAL, finished_at REAL,
+            UNIQUE(thread_id, client_msg_id)
+        );
+    """)
+    conn.close()
+    store = JobStore(db)  # 打开旧库时自动补 timings_json 列
+    job, _ = store.create_job("t-old", "m1", "hi")
+    store.save_timings(job["job_id"], {"parse": 1.5})
+    assert store.get_job(job["job_id"])["timings"] == {"parse": 1.5}

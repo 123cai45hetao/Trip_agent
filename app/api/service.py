@@ -28,6 +28,14 @@ SNAPSHOT_FIELDS = (
 )
 
 
+def _stage_timings(marks: list[tuple[str, float]]) -> dict:
+    """把按完成顺序记录的 (节点, 距上一个节点完成秒数) 合并成 {节点: 累计秒数}。"""
+    out: dict[str, float] = {}
+    for node, delta in marks:
+        out[node] = round(out.get(node, 0.0) + max(0.0, float(delta)), 2)
+    return out
+
+
 def _snapshot(state: dict) -> dict:
     return {k: state.get(k) for k in SNAPSHOT_FIELDS if state.get(k) is not None}
 
@@ -47,6 +55,7 @@ def job_view(job: dict | None) -> dict | None:
         "error": err,
         "clarify": job.get("clarify"),
         "result": job.get("result"),
+        "timings": job.get("timings"),
         "created_at": job["created_at"],
         "started_at": job.get("started_at"),
         "finished_at": job.get("finished_at"),
@@ -167,6 +176,8 @@ class JobService:
         timer = threading.Timer(self.run_timeout, self._timeout_job, args=(job_id,))
         timer.daemon = True
         timer.start()
+        marks: list[tuple[str, float]] = []
+        t_mark = time.time()
         try:
             cfg = {"configurable": {"thread_id": job["thread_id"]}}
             snapshot = self.graph.get_state(cfg)
@@ -186,6 +197,9 @@ class JobService:
                 for node in chunk:
                     if isinstance(node, str):
                         self.store.update_stage(job_id, node)
+                        now = time.time()
+                        marks.append((node, now - t_mark))
+                        t_mark = now
             if stopped_by_cancel or self._is_cancel_requested(job_id):
                 self._finish_cancelled(job_id)
                 return
@@ -206,6 +220,11 @@ class JobService:
             timer.cancel()
             with self._cancel_lock:
                 self._cancel_requested.discard(job_id)
+            if marks:
+                try:
+                    self.store.save_timings(job_id, _stage_timings(marks))
+                except Exception:
+                    pass
 
     def _finish_from_state(self, job_id: str, state: dict) -> None:
         if state.get("error"):

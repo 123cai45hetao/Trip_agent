@@ -111,7 +111,7 @@ npm test
 
 > 说明：真实行程流程需要联网并配置 `.env`（智谱模型、博查搜索、腾讯地图 WebService）；离线测试全部 mock。浏览器底图用腾讯地图 JavaScript API GL 的 **浏览器端 key**：线上由后端环境变量 `TENCENT_MAP_JS_KEY` 经 `GET /api/config` 运行期下发（必须配域名白名单；绝不要用或泄露后端 `TENCENT_MAP_KEY`），本地开发也可用前端 `VITE_TENCENT_MAP_KEY`。两者都没有、旧行程没有地图数据或 SDK 加载失败时，前端自动回退到明确标注的路线示意。
 > `data/`（含 `tripick.db` 与路线缓存）、`.env`、`.env.local`、`.venv/`、`.idea/`、`frontend/node_modules/` 与构建产物均为本地文件，不进入版本库。
-> 可选后端环境变量：`TRIPICK_DB_PATH`（数据库路径，默认 `data/tripick.db`）；Streamlit 测试页可用 `TRIPICK_API_URL`（默认 `http://127.0.0.1:8000`）。前端环境变量与代理见 `frontend/README.md`。
+> 可选后端环境变量：`TRIPICK_DB_PATH`（数据库路径，默认 `data/tripick.db`）；`TENCENT_MAP_JS_KEY`（浏览器端地图 key，经 `/api/config` 下发）；`TRIPICK_SEARCH_CACHE=off` 关闭检索缓存（博查/腾讯地点 7 天缓存，默认开启）；`TRIPICK_SEARCH_WORKERS`（景点证据并发数，默认 3）；Streamlit 测试页可用 `TRIPICK_API_URL`（默认 `http://127.0.0.1:8000`）。前端环境变量与代理见 `frontend/README.md`。
 
 ## 后端接口与防脆
 

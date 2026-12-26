@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from string import Template
 
 from app.agent import llm
 from app.agent.prompts import get_prompt
+from app.providers import search_cache
 from app.providers.bocha_search import web_search
 from app.providers.tencent_map import search_poi
 
@@ -25,6 +28,49 @@ FACILITY_WORDS = ("入口", "出口", "停车场", "出入口", "售票", "地�
 MAX_EXTRACT_ITEMS = 12
 KB_PER_SPOT_RESULTS = 2
 MAX_KB_EVIDENCE = 30
+# P5：网页结果/地点核实短期缓存（同城重复请求不再打外部接口）
+BOCHA_CACHE_TTL_SEC = 7 * 86400
+BOCHA_EMPTY_TTL_SEC = 3600
+POI_CACHE_TTL_SEC = 7 * 86400
+POI_EMPTY_TTL_SEC = 86400
+DEFAULT_SPOT_SEARCH_WORKERS = 3
+
+
+def _spot_search_workers() -> int:
+    raw = os.environ.get("TRIPICK_SEARCH_WORKERS", "").strip()
+    try:
+        n = int(raw) if raw else DEFAULT_SPOT_SEARCH_WORKERS
+    except ValueError:
+        n = DEFAULT_SPOT_SEARCH_WORKERS
+    return max(1, min(8, n))
+
+
+def _web_search_cached(query: str, count: int) -> list[dict]:
+    """带短期缓存的网页搜索；异常不缓存（保持原有失败语义）。"""
+    key = f"bocha|{count}|{query}"
+    if search_cache.enabled():
+        hit = search_cache.get(key)
+        if hit is not None:
+            return list(hit)
+    results = web_search(query, count=count)
+    if search_cache.enabled():
+        ttl = BOCHA_CACHE_TTL_SEC if results else BOCHA_EMPTY_TTL_SEC
+        search_cache.set(key, results, ttl)
+    return results
+
+
+def _search_poi_cached(city: str, name: str, limit: int = 5) -> list[dict]:
+    """带短期缓存的腾讯地点搜索；异常不缓存（额度/网络错误仍按原样上报）。"""
+    key = f"poi|{limit}|{city}|{name}"
+    if search_cache.enabled():
+        hit = search_cache.get(key)
+        if hit is not None:
+            return list(hit)
+    hits = search_poi(city, name, limit=limit)
+    if search_cache.enabled():
+        ttl = POI_CACHE_TTL_SEC if hits else POI_EMPTY_TTL_SEC
+        search_cache.set(key, hits, ttl)
+    return hits
 SPOT_NAME_SUFFIXES = (
     "国家湿地公园", "湿地公园", "遗址公园", "风景名胜区", "旅游度假区",
     "景区", "风景区", "公园", "古城",
@@ -131,7 +177,7 @@ def collect_evidence(queries: list[str], count: int = 3, start_at: int = 1,
             skipped_for_budget = len(queries) - idx
             break
         try:
-            results = web_search(q, count=count)
+            results = _web_search_cached(q, count=count)
         except Exception as e:
             errors.append(str(e))
             continue
@@ -209,30 +255,56 @@ def build_spot_queries(city: str, spots: list[dict]) -> list[str]:
 
 
 def collect_spot_evidence(city: str, spots: list[dict], *, count: int = KB_PER_SPOT_RESULTS,
-                          max_items: int = MAX_KB_EVIDENCE, start_at: int = 1
+                          max_items: int = MAX_KB_EVIDENCE, start_at: int = 1,
+                          workers: int | None = None
                           ) -> tuple[list[dict], dict[str, list[str]]]:
-    """已收录城市：按景点名逐个搜证据，只留标题/摘要含景点名（或别名）的结果。
+    """已收录城市：按景点名搜证据，只留标题/摘要含景点名（或别名）的结果。
 
-    返回 (evidence, {景点名: [ev_id, ...]})；所有搜索请求都失败时抛 RuntimeError。
+    P5：网页搜索小并发（默认 3，受 TRIPICK_SEARCH_WORKERS 控制）并带短期缓存；
+    结果仍按景点原顺序整理、按原顺序编号 ev_xxxx，搜索失败语义不变（全失败抛 RuntimeError）。
+    返回 (evidence, {景点名: [ev_id, ...]})。
     """
+    items = list(spots or [])
     evidence: list[dict] = []
     by_name: dict[str, list[str]] = {}
     seen_urls: set[str] = set()
-    ok_calls, errors = 0, []
+    errors: list[str] = []
+    ok_calls = 0
     today = date.today().isoformat()
 
-    for spot in spots or []:
+    targets = [(i, (s.get("name") or "").strip()) for i, s in enumerate(items)]
+    targets = [(i, name) for i, name in targets if name]
+    fetched: dict[int, list[dict] | Exception] = {}
+
+    def fetch(index: int, name: str):
+        try:
+            return index, _web_search_cached(f"{city} {name}", count)
+        except Exception as e:  # 单条失败不拖垮整批，按原语义在整理阶段记 errors
+            return index, e
+
+    n_workers = _spot_search_workers() if workers is None else max(1, int(workers))
+    if n_workers <= 1 or len(targets) <= 1:
+        for index, name in targets:
+            idx, res = fetch(index, name)
+            fetched[idx] = res
+    else:
+        with ThreadPoolExecutor(max_workers=min(n_workers, len(targets))) as pool:
+            futures = [pool.submit(fetch, i, name) for i, name in targets]
+            for fut in futures:
+                idx, res = fut.result()
+                fetched[idx] = res
+
+    for index, spot in enumerate(items):
         name = (spot.get("name") or "").strip()
         if not name:
             continue
-        keys = spot_keys(name, spot.get("aliases"), city)
-        try:
-            results = web_search(f"{city} {name}", count=count)
-        except Exception as e:
-            errors.append(str(e))
+        result = fetched.get(index)
+        if isinstance(result, Exception):
+            errors.append(str(result))
             continue
         ok_calls += 1
-        for r in results:
+        keys = spot_keys(name, spot.get("aliases"), city)
+        for r in result or []:
             if len(evidence) >= max_items:
                 break
             url = str(r.get("url") or "").strip()
@@ -533,7 +605,7 @@ def verify_with_tencent(city: str, items: list[dict], max_names: int = MAX_VERIF
         base = {"name": name, "claims": g["claims"], "evidence_ids": g["evidence_ids"],
                 **g.get("extra", {})}
         try:
-            hits = search_poi(city, name, limit=5)
+            hits = _search_poi_cached(city, name, limit=5)
             _verify_ok(report)
         except Exception as e:
             _verify_note(report, e)
@@ -589,7 +661,7 @@ def verify_lodgings(city: str, items: list[dict], max_names: int = 5,
         base = {"name": name, "area": g["area"], "price_range": g["price_range"],
                 "claims": g["claims"], "evidence_ids": g["evidence_ids"]}
         try:
-            hits = search_poi(city, name, limit=5)
+            hits = _search_poi_cached(city, name, limit=5)
             _verify_ok(report)
         except Exception as e:
             _verify_note(report, e)

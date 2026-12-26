@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE UNIQUE INDEX IF NOT EXISTS uq_jobs_active
     ON jobs(thread_id) WHERE status IN ('pending', 'running');
 """
+# 旧库平滑加列：每个节点耗时（秒），由服务在任务结束时写入
+_TIMINGS_COLUMN = "timings_json TEXT"
 
 
 class ThreadBusy(RuntimeError):
@@ -47,6 +49,9 @@ class JobStore:
         with self._connect() as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.executescript(SCHEMA)
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "timings_json" not in cols:
+                conn.execute(f"ALTER TABLE jobs ADD COLUMN {_TIMINGS_COLUMN}")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=5.0)
@@ -62,6 +67,7 @@ class JobStore:
         out = dict(row)
         out["clarify"] = json.loads(out.pop("clarify_json")) if out.get("clarify_json") else None
         out["result"] = json.loads(out.pop("result_json")) if out.get("result_json") else None
+        out["timings"] = json.loads(out.pop("timings_json")) if out.get("timings_json") else None
         return out
 
     def ping(self) -> bool:
@@ -190,6 +196,14 @@ class JobStore:
                 (error_code, message, time.time()),
             )
             return cur.rowcount
+
+    def save_timings(self, job_id: str, timings: dict) -> None:
+        """保存各节点耗时（秒）；只做观测，不影响任务状态。"""
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE jobs SET timings_json = ? WHERE job_id = ?",
+                (json.dumps(timings, ensure_ascii=False), job_id),
+            )
 
     def get_job(self, job_id: str) -> dict | None:
         with self._connect() as conn:
