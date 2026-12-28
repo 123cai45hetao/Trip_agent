@@ -170,6 +170,8 @@ def node_parse(state: TripState) -> dict:
         "notice": None,
         "feedback": None,
         "excluded_pois": [],
+        "locks": [],
+        "manual_costs": {},
         "pick_target_override": None,
         "reselect_count": 0,
         "solve_retry_count": 0,
@@ -387,18 +389,27 @@ def node_poi_verify(state: TripState) -> dict:
 # ==================== 5. 选点 ====================
 
 def node_select(state: TripState) -> dict:
-    """调 SELECT_PROMPT 选点；反馈重选时带上反馈并排除不要的点。"""
+    """调 SELECT_PROMPT 选点；反馈重选时带上反馈并排除不要的点；锁定的点必须保留。"""
     c = state.get("constraints") or {}
     evidence = state.get("evidence") or []
     diagnostics = state.get("diagnostics")
     feedback = state.get("feedback")
-    pool = selecting.build_pool(state.get("candidates") or [], state.get("excluded_pois") or [])
+    locks = [x for x in (state.get("locks") or [])
+             if isinstance(x, dict) and x.get("poi_id")]
+    lock_ids = {x["poi_id"] for x in locks}
+    # 锁定点不参与排除（换一批/点名都不要也不能把锁点踢出候选池）
+    excluded = [pid for pid in (state.get("excluded_pois") or []) if pid not in lock_ids]
+    pool = selecting.build_pool(state.get("candidates") or [], excluded)
     if not pool:
         return {
             "stage": "error",
             "error": "no_pool",
             "reply": "按你当前的要求，候选里没有能选的地点了；可以重新开始换个条件试试。",
         }
+
+    pool_ids = {p["poi_id"] for p in pool}
+    active_locks = [x for x in locks if x["poi_id"] in pool_ids]
+    required_ids = [x["poi_id"] for x in active_locks]
 
     days = int(c.get("days") or 1)
     override = state.get("pick_target_override")
@@ -410,7 +421,7 @@ def node_select(state: TripState) -> dict:
     must_count = sum(
         1 for p in pool if any(m and (m in p["name"] or p["name"] in m) for m in must_go)
     )
-    target = max(requested, must_count)
+    target = max(requested, must_count, len(required_ids))
     target = max(1, min(target, len(pool)))
     shortfall = max(0, requested - target)
 
@@ -423,12 +434,15 @@ def node_select(state: TripState) -> dict:
         diagnostics=diagnostics,
         target=target,
         feedback=feedback,
+        locks=active_locks,
     )
     used_fallback = False
+    extra = {"required_ids": required_ids} if required_ids else {}
     try:
-        data = selecting.request_selection(prompt, pool, ev, c, target)
+        data = selecting.request_selection(prompt, pool, ev, c, target, **extra)
     except Exception:
-        data = selecting.fallback_selection(pool, state.get("candidates") or [], c, target)
+        data = selecting.fallback_selection(pool, state.get("candidates") or [], c, target,
+                                            required_ids=required_ids)
         used_fallback = data is not None
     if not data:
         return {
@@ -516,6 +530,24 @@ def node_solve(state: TripState) -> dict:
 
     n_days = int(c.get("days") or 1)
     groups = split_days(spots, n_days)
+    # 锁定点放回锁定那天（位置由当天排序算法再定；只保证“在哪天”）
+    locks = [x for x in (state.get("locks") or []) if isinstance(x, dict) and x.get("poi_id")]
+    if locks:
+        if len(groups) < n_days:
+            groups = groups + [[] for _ in range(n_days - len(groups))]
+        spot_by_id = {s["poi_id"]: s for s in spots}
+        for lk in locks:
+            try:
+                day_no = int(lk.get("day") or 0)
+            except (TypeError, ValueError):
+                continue
+            locked_spot = spot_by_id.get(lk["poi_id"])
+            if locked_spot is None or not (1 <= day_no <= len(groups)):
+                continue
+            for g in groups:
+                if locked_spot in g:
+                    g.remove(locked_spot)
+            groups[day_no - 1].append(locked_spot)
     day_shortage = None
     if len(groups) < n_days:
         day_shortage = f"候选景点只够排 {len(groups)} 天，排不满 {n_days} 天"
@@ -719,7 +751,7 @@ def node_compose(state: TripState) -> dict:
                          if w else None)
         days_ww.append(dd)
 
-    budget = build_budget({"days": days}, c)
+    budget = build_budget({"days": days}, c, state.get("manual_costs"))
     warnings = list(state.get("research_warnings") or []) + _build_warnings(kb, budget, days_ww)
     verified_names = [x.get("name") or "" for x in (state.get("candidates") or []) if x.get("verified")]
     for mg in c.get("must_go") or []:
@@ -801,7 +833,11 @@ def node_compose(state: TripState) -> dict:
         {"name": x["name"], "area": x.get("area"),
          "price_range": x.get("price_range") or "未核实",
          "address": x.get("address"), "poi_id": x.get("poi_id"),
-         "evidence_ids": x.get("evidence_ids") or []}
+         "evidence_ids": x.get("evidence_ids") or [],
+         # 保留坐标，结果页编辑（换酒店/重算路线）要靠它当住宿锚点；地图也拿它算首尾
+         "lat": x.get("lat"), "lng": x.get("lng"),
+         "district": x.get("district"), "category": x.get("category"),
+         "verified": True, **({"source": x["source"]} if x.get("source") else {})}
         for x in (state.get("lodgings") or []) if x.get("verified")
     ]
     return {
@@ -854,6 +890,8 @@ def node_feedback(state: TripState) -> dict:
             "missing": [],
             "feedback": None,
             "excluded_pois": [],
+            "locks": [],
+            "manual_costs": {},
             "pick_target_override": None,
             "reselect_count": 0,
             "selected": None,
@@ -878,19 +916,32 @@ def node_feedback(state: TripState) -> dict:
     name_by_id = {x["poi_id"]: x.get("name") or "" for x in candidates}
     cand_by_id = {x["poi_id"]: x for x in candidates if x.get("poi_id")}
     excluded = set(state.get("excluded_pois") or [])     # 保留此前点名排除的点
+    locks = [x for x in (state.get("locks") or []) if isinstance(x, dict) and x.get("poi_id")]
+    lock_ids = {x["poi_id"] for x in locks}
+    # 锁定点后续「点名不要 / 换一批 / 太赶」都保留
+    excluded -= lock_ids
 
     for p in picks:
         pid = p.get("poi_id")
+        if pid in lock_ids:
+            continue
         cand = cand_by_id.get(pid) or {"name": name_by_id.get(pid, "")}
         if _feedback_mentions(cand, feedback, city):
             excluded.add(pid)
     if any(k in feedback for k in ("换一批", "全部换", "都换", "重新选", "都不满意", "都不喜欢", "换个方案")):
-        excluded.update(p["poi_id"] for p in picks)     # 换一批只累加，不清空既往排除
+        excluded.update(p["poi_id"] for p in picks
+                        if p.get("poi_id") and p.get("poi_id") not in lock_ids)   # 换一批只累加，不清空既往排除
 
+    active_lock_count = sum(
+        1 for pid in lock_ids
+        if any(x.get("poi_id") == pid and x.get("verified") for x in candidates)
+    )
     base_target = prev_selected.get("pick_target") or state.get("pick_target_override")
     target = base_target
     if any(k in feedback for k in ("太赶", "太累", "少一点", "少去", "轻松", "走不动", "别太满")) and base_target:
         target = max(1, int(base_target) - 1)
+    if target is not None:
+        target = max(int(target), active_lock_count)
 
     c = dict(state.get("constraints") or {})
     must_go = list(c.get("must_go") or [])

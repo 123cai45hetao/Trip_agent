@@ -255,8 +255,11 @@ def _stay_pieces(arrive_clock: int, leave_clock: int, meals: list[dict]) -> list
 
 def build_day(spots: list[dict], start_time: str = "09:30", matrix: dict | None = None,
               start_anchor: dict | None = None, end_anchor: dict | None = None,
-              no_evening: bool = False) -> dict:
+              no_evening: bool = False, fixed_order: bool = False) -> dict:
     """把一天的景点排成时间轴。
+
+    fixed_order=True（P6 清单编辑）：完全按传入顺序连线排时间，不做景点顺序优化；
+    默认 False 时仍走 order_spots 找最短路线。
 
     - 传 start_anchor / end_anchor（多天行程的酒店/民宿）时：从住宿出发 / 最后回住宿，两端可只传一端；
     - 都不传（单天行程）时：从第一个景点开始、到最后一个景点结束；
@@ -264,9 +267,13 @@ def build_day(spots: list[dict], start_time: str = "09:30", matrix: dict | None 
     - 午餐 11:30–13:00、晚餐 19:00–20:30 占位：活动跨饭点时暂停、饭后续剩余；
       被餐点打断的景点在时间轴上拆成两段（segment=start / continue），餐占位夹在两段之间；
     - no_evening=True（带娃 / 带爸妈）：只有午餐占位，景点须在 19:00 前结束，排不进的记进 unplaced；
-      当天结束后固定追加 19:00–20:30 晚餐占位（结束时间记 20:30）。
+      没有住宿锚点时，当天结束后固定追加 19:00–20:30 晚餐占位（结束时间记 20:30）；
+      有住宿锚点时「回住宿」是最后一项，不再补晚餐占位。
     """
-    order, _ = order_spots(spots, matrix, start_anchor, end_anchor)
+    if fixed_order:
+        order = list(spots)
+    else:
+        order, _ = order_spots(spots, matrix, start_anchor, end_anchor)
     blocks = tuple(b for b in MEAL_BLOCKS if not (no_evening and b[0] == "dinner"))
     items, total_travel, total_km = [], 0, 0
     unplaced: list[str] = []
@@ -375,7 +382,9 @@ def build_day(spots: list[dict], start_time: str = "09:30", matrix: dict | None 
             "arrive": _fmt(end_clock),
         }
 
-    if no_evening and prev is not None:
+    # 带娃/带爸妈的 19:00 晚餐占位只在“当天没有住宿锚点”时补在最后；
+    # 有住宿锚点时「回住宿」永远是最后一项（不能让 19:00 的晚餐时间跑到住宿后面）
+    if no_evening and prev is not None and end_anchor is None:
         items.append(_meal_item("dinner", "晚餐", "19:00", "20:30"))
         end_clock = max(end_clock, _to_min("20:30"))
 

@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
+from app.agent.editing import EditError
 from app.api import schemas
 from app.api.service import JobService, job_view
 from app.storage.jobs import ThreadBusy
@@ -17,6 +18,8 @@ from app.storage.jobs import ThreadBusy
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = ROOT / "data" / "tripick.db"
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+EDIT_OPS = frozenset({"lock", "unlock", "remove", "add", "move", "optimize_day",
+                      "set_cost", "set_hotel"})
 
 BUSY_DETAIL = {"code": "thread_busy", "message": "上一条还在处理，请稍候。"}
 
@@ -108,6 +111,43 @@ def create_app(db_path: str | Path | None = None, service: JobService | None = N
         if result is None:
             raise HTTPException(404, detail={"code": "thread_not_found", "message": "找不到这个会话。"})
         return result
+
+    @app.post("/api/threads/{thread_id}/edits", status_code=202,
+              response_model=schemas.JobAccepted)
+    def post_edit(thread_id: str, body: schemas.EditIn, request: Request):
+        """结果页清单编辑：走 job 队列（幂等 client_msg_id、可取消、同会话唯一活跃）。"""
+        _check_id(thread_id, "thread_id")
+        client_msg_id = body.client_msg_id.strip()
+        if not client_msg_id:
+            raise HTTPException(422, detail={"code": "empty_client_msg_id",
+                                             "message": "client_msg_id 不能为空。"})
+        op = body.op.strip()
+        if op not in EDIT_OPS:
+            raise HTTPException(422, detail={"code": "edit_bad_op",
+                                             "message": "不支持的调整操作。"})
+        svc = svc_of(request)
+        if svc.store.get_thread(thread_id) is None:
+            raise HTTPException(404, detail={"code": "thread_not_found",
+                                             "message": "找不到这个会话。"})
+        payload = body.model_dump(exclude={"client_msg_id"}, exclude_none=True)
+        payload["op"] = op
+        try:
+            job, _ = svc.submit_edit(thread_id, payload, client_msg_id)
+        except ThreadBusy:
+            raise HTTPException(409, detail=BUSY_DETAIL) from None
+        return {"job_id": job["job_id"], "thread_id": thread_id, "status": job["status"]}
+
+    @app.get("/api/threads/{thread_id}/edit-options", response_model=schemas.EditOptionsOut)
+    def get_edit_options(thread_id: str, request: Request):
+        """可添加的候选景点与当前锁定列表（结果页编辑弹层用）。"""
+        _check_id(thread_id, "thread_id")
+        try:
+            opts = svc_of(request).get_edit_options(thread_id)
+        except EditError as exc:
+            raise HTTPException(409, detail={"code": exc.code, "message": exc.message}) from None
+        if opts is None:
+            raise HTTPException(404, detail={"code": "thread_not_found", "message": "找不到这个会话。"})
+        return opts
 
     @app.get("/api/config", response_model=schemas.PublicConfigOut)
     def public_config():

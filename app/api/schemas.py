@@ -54,3 +54,22 @@ class CancelOut(BaseModel):
 
 class PublicConfigOut(BaseModel):
     map_key: str
+
+
+class EditIn(BaseModel):
+    """结果页清单编辑请求（不调 LLM）。"""
+
+    client_msg_id: str = Field(min_length=1, max_length=64)
+    op: str = Field(min_length=1, max_length=32)
+    poi_id: str | None = Field(default=None, max_length=128)
+    day: int | None = None
+    position: int | None = None
+    kind: str | None = Field(default=None, max_length=16)
+    amount: float | None = None
+    name: str | None = Field(default=None, max_length=80)
+
+
+class EditOptionsOut(BaseModel):
+    locks: list[dict]
+    candidates: list[dict]
+    manual_costs: dict | None = None

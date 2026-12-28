@@ -117,7 +117,8 @@ export function saveShareSnapshot(snapshot: ShareSnapshot): boolean {
 /** 只认当前版本的公开快照，避免旧版/手改的 localStorage 把私密字段带上分享页。 */
 export function readShareSnapshot(threadId: string): ShareSnapshot | null {
   const raw = readJson(shareKey(threadId))
-  if (!isRecord(raw) || raw.version !== 1 || raw.threadId !== threadId) return null
+  // v2 起分享快照不再包含地图；旧版 v1 快照直接作废，重新从后端生成
+  if (!isRecord(raw) || raw.version !== 2 || raw.threadId !== threadId) return null
   if (typeof raw.title !== 'string' || !isRecord(raw.data)) return null
   const data = raw.data
   if (!isRecord(data.constraints) || !isRecord(data.weather)) return null

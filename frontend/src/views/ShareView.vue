@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import BrandMark from '@/components/BrandMark.vue'
 import DayTimeline from '@/components/DayTimeline.vue'
-import ItineraryMap, { type MapViewMode } from '@/components/ItineraryMap.vue'
 import {
   formatDateSpan,
   formatWeekday,
@@ -29,7 +28,6 @@ const data = ref<ShareResult | null>(null)
 const title = ref('')
 const errorDetail = ref('')
 const activeDay = ref(0)
-const mapMode = ref<MapViewMode>('fallback')
 let requestSeq = 0
 
 const days = computed<ItineraryDay[]>(() => data.value?.itinerary?.days ?? [])
@@ -84,22 +82,10 @@ function selectDay(index: number): void {
   activeDay.value = index
 }
 
-function selectStop(payload: { dayIndex: number; itemIndex: number }): void {
-  selectDay(payload.dayIndex)
-  void nextTick(() => {
-    const target = document.getElementById(`stop-${payload.dayIndex}-${payload.itemIndex}`)
-    target?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      block: 'nearest',
-    })
-  })
-}
-
 function applySnapshot(snapshot: { title: string; data: ShareResult }): void {
   data.value = snapshot.data
   title.value = snapshot.title
   activeDay.value = 0
-  mapMode.value = 'fallback'
   state.value = 'ready'
 }
 
@@ -110,7 +96,6 @@ async function load(rawId: unknown): Promise<void> {
   title.value = ''
   errorDetail.value = ''
   activeDay.value = 0
-  mapMode.value = 'fallback'
   if (!THREAD_ID.test(threadId)) {
     state.value = 'unavailable'
     return
@@ -201,27 +186,6 @@ onBeforeUnmount(() => {
 
       <article v-else-if="data" class="share-sheet">
         <header class="share-hero">
-          <div class="share-hero__map">
-            <ItineraryMap
-              :days="days"
-              :active-day="activeIndex"
-              :city="constraints.city"
-              :map="data.itinerary?.map ?? null"
-              map-id="share-map"
-              :show-footnote="false"
-              @select-day="selectDay"
-              @select-stop="selectStop"
-              @mode-change="mapMode = $event"
-            />
-            <div v-if="mapMode !== 'real'" class="share-hero__map-tag">
-              <span class="share-hero__dot" aria-hidden="true"></span>
-              <div>
-                <strong>{{ constraints.city || '行程' }} · 路线示意</strong>
-                <small>按日程顺序排列，不是实际地理位置</small>
-              </div>
-            </div>
-          </div>
-
           <div class="share-hero__intro">
             <p class="eyebrow">朋友分享的行程</p>
             <h1 id="share-title">{{ titleText }}</h1>
@@ -238,7 +202,7 @@ onBeforeUnmount(() => {
               <span class="share-hero__note-mark" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" /><circle cx="12" cy="10.4" r="2.2" stroke="currentColor" stroke-width="1.6" /></svg>
               </span>
-              <p>先选一天看看安排；地图上的号码和时间轴一一对应，点一下就能跳过去。</p>
+              <p>先选一天看看安排；每站几点到、停多久、怎么走都写好了。</p>
             </div>
           </div>
         </header>
@@ -287,13 +251,9 @@ onBeforeUnmount(() => {
             <DayTimeline :days="days" :active-day="activeIndex" public-mode />
           </div>
 
-          <p v-if="mapMode === 'real'" class="share-footnote">
+          <p class="share-footnote">
             <span aria-hidden="true">＊</span>
-            地图点位与连线来自腾讯地图，按本次日程顺序显示。开放时间、票价与交通请在出发前再核对。
-          </p>
-          <p v-else class="share-footnote">
-            <span aria-hidden="true">＊</span>
-            圆点和连线只表达日程先后，不是真实地图定位。开放时间、票价与交通请在出发前再核对。
+            开放时间、票价与交通请在出发前再核对。
           </p>
         </section>
 
@@ -395,73 +355,15 @@ onBeforeUnmount(() => {
 }
 
 .share-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-  min-height: 430px;
+  display: block;
   border-bottom: 1px solid var(--line);
-}
-
-.share-hero__map {
-  position: relative;
-  min-height: 430px;
-  overflow: hidden;
-  background: #edf2f7;
-  border-right: 1px solid var(--line);
-}
-
-.share-hero__map :deep(.itinerary-map) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
-.share-hero__map-tag {
-  position: absolute;
-  top: 22px;
-  left: 22px;
-  z-index: 3;
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 11px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(8px);
-}
-
-.share-hero__dot {
-  width: 7px;
-  height: 7px;
-  margin-top: 5px;
-  border-radius: 50%;
-  background: var(--orange);
-  flex: none;
-}
-
-.share-hero__map-tag strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 750;
-  line-height: 1.45;
-}
-
-.share-hero__map-tag small {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
 }
 
 .share-hero__intro {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 42px 42px 38px;
+  padding: 38px 46px 34px;
   background:
     radial-gradient(circle at 92% 4%, rgba(255, 122, 69, 0.09), transparent 15rem),
     linear-gradient(180deg, #fffdfb, #fff);
@@ -837,17 +739,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 900px) {
-  .share-hero {
-    grid-template-columns: 1fr;
-  }
-
-  .share-hero__map {
-    min-height: 350px;
-    height: 350px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
   .share-hero__intro {
     padding: 28px 24px 26px;
   }
@@ -902,17 +793,6 @@ onBeforeUnmount(() => {
     border-left: 0;
     border-radius: 0;
     box-shadow: none;
-  }
-
-  .share-hero__map {
-    min-height: 320px;
-    height: 320px;
-  }
-
-  .share-hero__map-tag {
-    top: 14px;
-    left: 14px;
-    padding: 9px 11px;
   }
 
   .share-hero__intro {

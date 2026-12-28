@@ -7,7 +7,7 @@ Python 3 · LangGraph · FastAPI · SQLite · Vue 3 + 腾讯地图 JavaScript AP
 
 ## 项目简介
 
-拾程 Tripick 是一个“说一句话就能出可执行行程”的旅行规划助手：用户只描述想去哪、玩几天、和谁一起、预算，它先追问缺失条件，再检索并核实景点/住宿，按兴趣与同行人挑选组合，排出每天的时间轴与真实路线，并给出预算估算和脱敏分享链接。后端 Python 3 + LangGraph + FastAPI + SQLite，前端 Vue 3 + Vite + TypeScript + 腾讯地图，另有 Streamlit 对照测试页；离线测试全 mock（pytest 246 条 + Vitest 99 条）。
+拾程 Tripick 是一个“说一句话就能出可执行行程”的旅行规划助手：用户只描述想去哪、玩几天、和谁一起、预算，它先追问缺失条件，再检索并核实景点/住宿，按兴趣与同行人挑选组合，排出每天的时间轴与真实路线，并给出预算估算和脱敏分享链接。后端 Python 3 + LangGraph + FastAPI + SQLite，前端 Vue 3 + Vite + TypeScript + 腾讯地图，另有 Streamlit 对照测试页；结果页支持清单式编辑（锁定 / 删除 / 夹缝添加 / 当天移动 / 优化路线 / 手填门票与住宿总价 / 自定义酒店）。离线测试全 mock（pytest 300 条 + Vitest 129 条）。
 
 | 首页（桌面 1440px） | 首页（手机 390px） |
 |---|---|
@@ -68,7 +68,7 @@ scripts/        parse → research → select → route → compose 分步脚本
 frontend/       Vue 3 + Vite + TypeScript 正式前端（首页 / 追问 / 进度 / 结果 / 真实腾讯地图 / 脱敏分享；含 Vitest 测试）
 streamlit_app.py Streamlit 测试页（HTTP 调 FastAPI；分阶段进度、追问、知识库/诊断、每天一 tab、天气/预算/引用）
 docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调/修复验收测试用例 xlsx、部署上线.md、archive/（历史测试用例归档）
-tests/          pytest 离线测试（246 条，全 mock）；前端测试与依赖见 frontend/package.json
+tests/          pytest 离线测试（300 条，全 mock）；前端测试与依赖见 frontend/package.json
 Dockerfile      生产镜像（多阶段：构建前端 → 运行 FastAPI 同源托管前端与接口，默认端口 7860 适配魔搭创空间）
 requirements-streamlit.txt  可选 Streamlit 测试页依赖（后端运行不需要）
 ```
@@ -120,6 +120,10 @@ npm test
 | `POST /api/threads/{thread_id}/messages` `{message, client_msg_id}` | 提交一句话（需求 / 追问回答 / 反馈）→ **202** `{job_id, thread_id, status}` |
 | `GET /api/jobs/{job_id}` | 查任务状态：`status`（pending / running / done / failed / waiting_clarify）、`stage`、`clarify`、`result`、`error` |
 | `GET /api/threads/{thread_id}` | 恢复会话：最近 job 列表 + 最新完整结果 |
+| `POST /api/threads/{thread_id}/cancel` | 取消该会话排队/运行中的任务（返回 `{ok, cancelled, cancelling}`） |
+| `GET /api/config` | 下发浏览器端地图 JS key（`{map_key}`，绝不返回后端密钥） |
+| `POST /api/threads/{thread_id}/edits` `{client_msg_id, op, ...}` | 结果页清单式编辑（`lock/unlock/remove/add/move/optimize_day/set_cost/set_hotel`；走 job 队列、**不调 LLM**、幂等）→ **202** `{job_id, thread_id, status}` |
+| `GET /api/threads/{thread_id}/edit-options` | 结果页可添加候选（已核实、未入选、未排除，最多 15 个）+ 当前锁定列表 + 手填预算 |
 | `GET /healthz` | 健康检查 |
 
 - **不干等**：一次行程要几十秒到几分钟；提交立即返回 `job_id`，Vue 前端约每 1 秒轮询，Streamlit 测试页每 0.4 秒轮询，显示已完成阶段、下一步与已用秒数。
@@ -136,7 +140,8 @@ npm test
 - 腾讯位置服务：POI 搜索核实经纬度（景点最多 15 个、住宿 5 个；匹配支持简称与别名），路线规划 `transit` 优先地铁。定稿后后端把本次排程实际使用的地点坐标（GCJ-02）与逐段真实折线写入 `itinerary.map`；只有地点和路线都来自腾讯才为 `ready`，否则 `unavailable`，由前端明确降级为路线示意。前端只展示后端定稿数据，不在浏览器另算路。
 - 路线矩阵失败时降级为直线估算并标「估算」；7 天 SQLite 缓存（`data/route_cache.sqlite`，与业务库分开）。
 - 天气（Open-Meteo，免 key）只做提醒，不参与选点与排程。
-- 门票 / 住宿费用未核实，`amount=null` 并标注「未核实」；预算只把餐饮（120 元/人/天）和交通（5 元/人次，含回程）计入数字。
+- 门票 / 住宿费用未核实时 `amount=null` 并标注「未核实」；结果页清单编辑里用户手填的门票（按景点）与住宿总价（一次付清，不乘晚数）按填写金额计入估算，备注「您已填写的」；餐饮（120 元/人/天）和交通（5 元/人次，含回程）仍按固定标准估算。
+- 结果页清单编辑只重算被改的那一天：按用户摆的顺序连线（`build_day(fixed_order=True)`），不自动重排；每天一个「优化路线」按钮才调用算法重排当天；编辑不套 19:00 截断/23:00 诊断，餐食只作途中占位。锁定点不能删、不能移走，后续「换一批 / 太赶」会保留并放回锁定天。
 
 ## 文档与测试
 
@@ -147,9 +152,10 @@ npm test
 - 前端说明：`frontend/README.md`（启动、环境变量、真实地图和降级边界、测试）
 - 需求与验收：`docs/项目需求与验收清单.md`（31 条，REQ-A1–H3）；联调测试用例：`docs/拾程_前后端联调测试用例.xlsx`（44 条 + 边界值矩阵 16 项 + 执行统计 + 缺陷记录）
 - 本轮修复验收：`docs/拾程_修复验收测试用例.xlsx`（42 条，对应本轮问题 #1–#7、#9 + 边界值矩阵 18 项 + 执行统计 + 缺陷记录）
+- P6 清单式编辑手测：`docs/P6_清单式编辑_测试用例.xlsx`（43 条：界面/锁定/删除/添加/移动/优化/手填预算/自定义酒店/系统分享 + 执行统计 + 缺陷记录）
 - 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
 - 部署上线：`docs/部署上线.md`（魔搭 ModelScope Docker 创空间：创建、推送、环境变量、`/mnt/workspace` 数据库坑、更新与限制）
-- 离线测试：`tests/`（246 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest 99 条，前端状态机与组件测试）
+- 离线测试：`tests/`（300 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest 129 条，前端状态机、组件与结果页编辑接线测试）
 
 ## 已知限制
 

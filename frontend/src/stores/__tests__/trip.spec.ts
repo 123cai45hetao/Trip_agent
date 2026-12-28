@@ -12,6 +12,8 @@ vi.mock('@/services/tripApi', () => ({
     getThread: vi.fn(),
     checkHealth: vi.fn(),
     cancelThread: vi.fn(),
+    submitEdit: vi.fn(),
+    getEditOptions: vi.fn(),
   },
 }))
 
@@ -536,5 +538,156 @@ describe('取消接口（P4）', () => {
     expect(store.result.value).toBeNull()
     expect(store.canSend.value).toBe(true)
     expect(api.getJob).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('P6 清单式编辑（editTrip）', () => {
+  async function enterDoneState(result: TripResult = makeResult()) {
+    api.submitMessage.mockResolvedValueOnce(accepted)
+    api.getJob.mockResolvedValueOnce(makeJob({ status: 'done', stage: 'compose', result }))
+    store.draft.value = '去深圳两天'
+    await store.send()
+    await flush()
+    expect(store.phase.value).toBe('done')
+  }
+
+  it('提交编辑并轮询到 done 后替换结果，保留当前查看的天（viewEpoch 不变）', async () => {
+    await enterDoneState()
+    const epoch = store.viewEpoch.value
+    const thread = store.threadId.value
+    api.submitEdit.mockResolvedValueOnce({ job_id: 'edit-1', thread_id: thread!, status: 'pending' })
+    api.getJob.mockResolvedValueOnce(
+      makeJob({ job_id: 'edit-1', status: 'done', stage: 'edit', result: makeResult('') }),
+    )
+
+    const pending = store.editTrip({ op: 'lock', poi_id: 'A' })
+    expect(store.editing.value).toBe(true)
+    expect(store.canSend.value).toBe(false)
+    await pending
+    await flush()
+
+    expect(store.editing.value).toBe(false)
+    expect(store.canSend.value).toBe(true)
+    // 清单编辑是安静更新：后端清空 reply，store 照样接受新结果（不当作失败）
+    expect(store.result.value?.reply).toBe('')
+    expect(store.editError.value).toBeNull()
+    expect(store.viewEpoch.value).toBe(epoch)
+    expect(api.submitEdit).toHaveBeenCalledWith(
+      thread,
+      expect.objectContaining({ op: 'lock', poi_id: 'A', client_msg_id: expect.stringMatching(/^edit-/) }),
+      expect.anything(),
+    )
+    expect(store.jobId.value).toBe('edit-1')
+  })
+
+  it('编辑 job 失败时保留旧结果，只给中文提示（不进入 error 页、不丢 thread）', async () => {
+    await enterDoneState()
+    const oldResult = store.result.value
+    const thread = store.threadId.value
+    api.submitEdit.mockResolvedValueOnce({ job_id: 'edit-2', thread_id: thread!, status: 'pending' })
+    api.getJob.mockResolvedValueOnce(
+      makeJob({
+        job_id: 'edit-2',
+        status: 'failed',
+        stage: 'edit',
+        error: { code: 'edit_locked', message: '这个地点已锁定，先解锁再删除。' },
+      }),
+    )
+
+    await store.editTrip({ op: 'remove', poi_id: 'A' })
+    await flush()
+
+    expect(store.result.value).toBe(oldResult)
+    expect(store.editError.value).toBe('这个地点已锁定，先解锁再删除。')
+    expect(store.phase.value).toBe('done')
+    expect(store.error.value).toBeNull()
+    expect(store.threadId.value).toBe(thread)
+    expect(store.editing.value).toBe(false)
+  })
+
+  it('编辑请求 409/网络错误时保留旧结果并给出可读提示', async () => {
+    await enterDoneState()
+    const oldResult = store.result.value
+    api.submitEdit.mockRejectedValueOnce(new ApiError('上一条还在处理，请稍候。', { kind: 'http', status: 409 }))
+
+    await store.editTrip({ op: 'lock', poi_id: 'A' })
+    expect(store.editError.value).toBe('上一条还在处理，请稍候。')
+    expect(store.result.value).toBe(oldResult)
+    expect(store.editing.value).toBe(false)
+
+    api.submitEdit.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await store.editTrip({ op: 'lock', poi_id: 'A' })
+    expect(store.editError.value).toBe('调整没成功，请稍后再试。')
+    expect(store.result.value).toBe(oldResult)
+  })
+
+  it('编辑中再次点击不重复提交；取消的编辑任务按取消提示处理', async () => {
+    await enterDoneState()
+    const oldResult = store.result.value
+    const thread = store.threadId.value
+    api.submitEdit.mockResolvedValueOnce({ job_id: 'edit-3', thread_id: thread!, status: 'pending' })
+    api.getJob
+      .mockResolvedValueOnce(makeJob({ job_id: 'edit-3', status: 'running', stage: 'edit' }))
+      .mockResolvedValueOnce(
+        makeJob({
+          job_id: 'edit-3',
+          status: 'cancelled',
+          stage: 'cancelled',
+          error: { code: 'cancelled', message: '已取消这次生成，重新开始吧。' },
+        }),
+      )
+
+    const pending = store.editTrip({ op: 'optimize_day', day: 1 })
+    await flush()
+    expect(store.editing.value).toBe(true)
+    await store.editTrip({ op: 'lock', poi_id: 'A' })   // 编辑中：直接忽略
+    expect(api.submitEdit).toHaveBeenCalledTimes(1)
+
+    await flush(350)
+    await pending
+
+    expect(store.editing.value).toBe(false)
+    expect(store.editError.value).toBe('这次调整被取消了，原行程没动。')
+    expect(store.result.value).toBe(oldResult)
+    expect(store.phase.value).toBe('done')
+  })
+
+  it('拉取候选失败时设置 editError 并返回 null，成功返回候选', async () => {
+    await enterDoneState()
+    api.getEditOptions.mockResolvedValueOnce({
+      locks: [],
+      candidates: [{ poi_id: 'F', name: 'F点', category: '公园', desc: '顺路可逛' }],
+    })
+    const ok = await store.fetchEditOptions()
+    expect(ok?.candidates).toHaveLength(1)
+    expect(store.editError.value).toBeNull()
+
+    api.getEditOptions.mockRejectedValueOnce(new ApiError('候选没拿到', { kind: 'http', status: 500 }))
+    const failed = await store.fetchEditOptions()
+    expect(failed).toBeNull()
+    expect(store.editError.value).toBe('候选没拿到')
+
+    store.notifyEditError('已锁定，先解锁再删除。')
+    expect(store.editError.value).toBe('已锁定，先解锁再删除。')
+    store.clearEditError()
+    expect(store.editError.value).toBeNull()
+  })
+
+  it('send() 会清掉上次编辑提示并重新计数 viewEpoch', async () => {
+    await enterDoneState()
+    store.notifyEditError('旧提示')
+    const epoch = store.viewEpoch.value
+    api.submitMessage.mockResolvedValueOnce({ job_id: 'job-2', thread_id: store.threadId.value!, status: 'pending' })
+    api.getJob.mockResolvedValueOnce(
+      makeJob({ job_id: 'job-2', status: 'done', stage: 'compose', result: makeResult('换了一批。') }),
+    )
+
+    store.draft.value = '换一批'
+    await store.send()
+    await flush()
+
+    expect(store.editError.value).toBeNull()
+    expect(store.viewEpoch.value).toBe(epoch + 1)
+    expect(store.result.value?.reply).toBe('换了一批。')
   })
 })

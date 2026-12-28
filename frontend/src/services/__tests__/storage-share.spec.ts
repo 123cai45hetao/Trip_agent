@@ -84,6 +84,10 @@ function sampleResult(): TripResult {
     ],
     kb: { city: '深圳', matched_terms: [{ term: '海边', category: '兴趣' }] },
     search_queries: ['深圳 周末 景点'],
+    edit: {
+      locks: [{ poi_id: 'p1', name: '深圳湾公园', day: 1 }],
+      manual_costs: { tickets: { p1: 66 }, lodging: 8888 },
+    },
   } as TripResult
 }
 
@@ -100,10 +104,12 @@ describe('分享脱敏白名单', () => {
       reason: '海边骑行很舒服。',
     })
     expect(shared.weather['2026-12-26']).toMatchObject({ text: '晴', temp_min: 15, temp_max: 23 })
-    expect(shared.itinerary.map?.places[0]).toMatchObject({ kind: 'lodging', name: '住宿', lat: 22.49 })
-    expect(shared.itinerary.map?.places[1]).toMatchObject({ kind: 'spot', name: '深圳湾公园' })
-    expect(shared.itinerary.map?.legs[0]).toMatchObject({ kind: 'start', mode: 'walk', duration_min: 10, source: 'tencent' })
-    expect(shared.itinerary.map?.legs[0]?.polyline).toEqual([[22.49, 113.92], [22.49, 113.95]])
+    // 分享整体不含地图：没有 map 字段、没有坐标/折线/点位 id
+    expect('map' in shared.itinerary).toBe(false)
+    expect(serialized).not.toContain('polyline')
+    expect(serialized).not.toContain('coordinate_system')
+    expect(serialized).not.toContain('22.49')
+    expect(serialized).not.toContain('map-hotel')
     expect(serialized).not.toContain('深圳两日行程已排好')
     expect(serialized).not.toContain('节假日客流较大')
     expect(serialized).not.toContain('门票价格未核实')
@@ -124,45 +130,36 @@ describe('分享脱敏白名单', () => {
     expect(serialized).not.toContain('kb')
     expect(serialized).not.toContain('generated_at')
     expect(serialized).not.toContain('lodgings')
+    expect(serialized).not.toContain('manual_costs')
+    expect(serialized).not.toContain('locks')
+    expect(serialized).not.toContain('8888')
     expect(shared.itinerary.days?.[0].start_anchor).toEqual({ poi_id: null, name: '', address: '' })
     expect(shared.itinerary.days?.[0].end_anchor).toEqual({ poi_id: null, name: '', address: '' })
     expect(shared.itinerary.days?.[0].return_leg?.arrive).toBe('20:00')
   })
 
-  it('地图脱敏只改公开副本，不改原始结果里的酒店名', () => {
+  it('分享整体不含地图（坐标/折线/点位），原结果里的地图原样保留不参与分享', () => {
     const result = sampleResult()
-    const shared = buildPublicResult(result)
-
-    expect(shared.itinerary.map?.places[0]?.name).toBe('住宿')
-    expect(result.itinerary?.map?.places[0]?.name).toBe('某酒店')
-  })
-
-  it.each([
-    ['后端声明不可用', (result: TripResult) => { result.itinerary!.map!.status = 'unavailable' }],
-    ['任一路段是估算', (result: TripResult) => { result.itinerary!.map!.legs[0]!.source = 'estimate' }],
-    ['任一路段坐标不足两个点', (result: TripResult) => { result.itinerary!.map!.legs[0]!.polyline = [[22.49, 113.92]] }],
-    ['地点坐标越界', (result: TripResult) => { result.itinerary!.map!.places[1]!.lat = 99 }],
-    ['路线端点不存在', (result: TripResult) => { result.itinerary!.map!.legs[0]!.to_place_id = 'missing' }],
-    ['整份地图为空', (result: TripResult) => { result.itinerary!.map = null }],
-  ])('地图不完整时不进分享快照：%s', (_, mutate) => {
-    const result = sampleResult()
-    mutate(result)
     const shared = buildPublicResult(result)
     const snapshot = buildShareSnapshot('trip-1', result, 1234)
 
-    expect(shared.itinerary.map).toBeUndefined()
-    expect(snapshot.data.itinerary.map).toBeUndefined()
-    expect(JSON.stringify(snapshot)).not.toContain('polyline')
-    expect(JSON.stringify(snapshot)).not.toContain('map-hotel')
+    expect('map' in shared.itinerary).toBe(false)
+    expect('map' in snapshot.data.itinerary).toBe(false)
+    const serialized = JSON.stringify(snapshot)
+    expect(serialized).not.toContain('polyline')
+    expect(serialized).not.toContain('map-hotel')
+    expect(serialized).not.toContain('22.49')
+    // 地图从源头删：即使原结果有 ready 地图，分享层也一个字段都不带
+    expect(result.itinerary?.map?.status).toBe('ready')
   })
 
   it('快照带版本、会话标识和标题', () => {
     const snapshot = buildShareSnapshot('trip-1', sampleResult(), 1234)
-    expect(snapshot).toMatchObject({ version: 1, threadId: 'trip-1', title: '深圳 · 2天行程' })
+    expect(snapshot).toMatchObject({ version: 2, threadId: 'trip-1', title: '深圳 · 2天行程' })
     expect(Object.keys(snapshot.data).sort()).toEqual(['constraints', 'itinerary', 'weather'])
     expect(snapshot.data.constraints.city).toBe('深圳')
     expect(snapshot.data.itinerary.days?.[0].items?.[0].name).toBe('深圳湾公园')
-    expect(snapshot.data.itinerary.map?.places[0]?.name).toBe('住宿')
+    expect('map' in snapshot.data.itinerary).toBe(false)
   })
 })
 
@@ -204,9 +201,14 @@ describe('本地会话与最近行程', () => {
     const snapshot = buildShareSnapshot('trip-1', sampleResult(), 1234)
     expect(saveShareSnapshot(snapshot)).toBe(true)
     expect(readShareSnapshot('trip-1')?.data.constraints.city).toBe('深圳')
-    expect(readShareSnapshot('trip-1')?.data.itinerary.map?.places[0]?.name).toBe('住宿')
-    expect(readShareSnapshot('trip-1')?.data.itinerary.map?.legs[0]?.polyline).toEqual([[22.49, 113.92], [22.49, 113.95]])
+    expect('map' in (readShareSnapshot('trip-1')?.data.itinerary ?? {})).toBe(false)
     expect(readShareSnapshot('trip-2')).toBeNull()
+    // 旧版 v1 快照（可能还带地图）直接作废，重新从后端生成 v2
+    window.localStorage.setItem(
+      'tripick:share:v1:trip-old',
+      JSON.stringify({ ...snapshot, version: 1, threadId: 'trip-old' }),
+    )
+    expect(readShareSnapshot('trip-old')).toBeNull()
     window.localStorage.setItem(
       'tripick:share:v1:trip-3',
       JSON.stringify({ ...snapshot, threadId: 'trip-3', data: { ...snapshot.data, budget: { hidden: true } } }),

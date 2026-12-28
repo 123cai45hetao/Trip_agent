@@ -1,6 +1,7 @@
 """任务服务：提交、后台执行 LangGraph、查询、超时看门狗与启动恢复。"""
 from __future__ import annotations
 
+import json
 import sqlite3
 import threading
 import time
@@ -10,6 +11,8 @@ from pathlib import Path
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
+from app.agent import editing
+from app.agent.editing import EditError
 from app.agent.graph import build_graph
 from app.storage.jobs import JobStore
 
@@ -37,7 +40,13 @@ def _stage_timings(marks: list[tuple[str, float]]) -> dict:
 
 
 def _snapshot(state: dict) -> dict:
-    return {k: state.get(k) for k in SNAPSHOT_FIELDS if state.get(k) is not None}
+    out = {k: state.get(k) for k in SNAPSHOT_FIELDS if state.get(k) is not None}
+    # 结果页编辑状态（锁 + 手填预算）：更新很小，随结果快照一起返回，刷新/接力都能恢复
+    out["edit"] = {
+        "locks": state.get("locks") or [],
+        "manual_costs": state.get("manual_costs") or {},
+    }
+    return out
 
 
 def job_view(job: dict | None) -> dict | None:
@@ -97,6 +106,30 @@ class JobService:
         if not existed:
             self._executor.submit(self._run_job, job["job_id"])
         return job, existed
+
+    def submit_edit(self, thread_id: str, payload: dict, client_msg_id: str) -> tuple[dict, bool]:
+        """提交一次结果页清单编辑（不调 LLM，走同一队列/幂等/取消/唯一活跃约束）。"""
+        message = json.dumps(payload, ensure_ascii=False)
+        job, existed = self.store.create_job(thread_id, client_msg_id, message, kind="edit")
+        if not existed:
+            self._executor.submit(self._run_job, job["job_id"])
+        return job, existed
+
+    def _state_of(self, thread_id: str) -> dict:
+        cfg = {"configurable": {"thread_id": thread_id}}
+        snapshot = self.graph.get_state(cfg)
+        values = getattr(snapshot, "values", None) if snapshot is not None else None
+        return dict(values) if values else {}
+
+    def get_edit_options(self, thread_id: str) -> dict | None:
+        """可添加候选与锁定列表；会话不存在返回 None，没有行程抛 EditError(edit_no_trip)。"""
+        if self.store.get_thread(thread_id) is None:
+            return None
+        state = self._state_of(thread_id)
+        itinerary = state.get("itinerary")
+        if not isinstance(itinerary, dict) or not itinerary.get("days"):
+            raise EditError("edit_no_trip", "还没有可调整的行程，先生成一版吧。")
+        return editing.edit_options(state)
 
     def cancel_thread(self, thread_id: str) -> dict | None:
         """取消该会话的活跃任务；会话不存在返回 None。
@@ -179,6 +212,9 @@ class JobService:
         marks: list[tuple[str, float]] = []
         t_mark = time.time()
         try:
+            if job.get("kind") == "edit":
+                self._run_edit(job_id, job)
+                return
             cfg = {"configurable": {"thread_id": job["thread_id"]}}
             snapshot = self.graph.get_state(cfg)
             pending_interrupt = bool(getattr(snapshot, "interrupts", None))
@@ -225,6 +261,52 @@ class JobService:
                     self.store.save_timings(job_id, _stage_timings(marks))
                 except Exception:
                     pass
+
+    def _run_edit(self, job_id: str, job: dict) -> None:
+        """结果页清单编辑：读 checkpoint → apply_edit → update_state 写回 → done 快照。
+
+        不调 LLM；失败直接 failed（带中文 error.message，error.code 为 edit_*）。
+        """
+        try:
+            payload = json.loads(job.get("message") or "{}")
+        except Exception:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+        self.store.update_stage(job_id, "edit")
+        if self._is_cancel_requested(job_id):
+            self._finish_cancelled(job_id)
+            return
+        try:
+            state = self._state_of(job["thread_id"])
+        except Exception:
+            state = {}
+        try:
+            update = editing.apply_edit(state, payload)
+        except EditError as exc:
+            self.store.finish(job_id, "failed", stage="edit",
+                              error_code=exc.code, error_message=exc.message)
+            return
+        except Exception:
+            self.store.finish(job_id, "failed", stage="edit",
+                              error_code="internal_error", error_message=INTERNAL_MESSAGE)
+            return
+        if self._is_cancel_requested(job_id):
+            self._finish_cancelled(job_id)
+            return
+        # 清单编辑是安静更新：界面直接用锁/预算/时间轴呈现结果，不再往「拾程说」里塞
+        # “已记录… / 已锁定…”这类播报，所以把 reply 清空（前端据此隐藏回复气泡）
+        values = {**update, "reply": "", "stage": "done", "error": None, "notice": None}
+        cfg = {"configurable": {"thread_id": job["thread_id"]}}
+        try:
+            # as_node="compose"：compose 的下一步是 END，写回后不会留下待执行的节点
+            self.graph.update_state(cfg, values, as_node="compose")
+        except Exception:
+            self.store.finish(job_id, "failed", stage="edit",
+                              error_code="internal_error", error_message=INTERNAL_MESSAGE)
+            return
+        result = _snapshot({**state, **values})
+        self.store.finish(job_id, "done", stage="edit", result=result)
 
     def _finish_from_state(self, job_id: str, state: dict) -> None:
         if state.get("error"):

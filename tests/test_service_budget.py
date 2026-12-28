@@ -63,3 +63,45 @@ def test_budget_one_day_trip_has_no_lodging():
     assert lodging["amount"] is None
     assert lodging["note"] == "当天往返，无需住宿"
     assert b["estimated_total"] == 120 + 5
+
+
+def test_budget_manual_tickets_partial_and_removed_spot_ignored():
+    route = {
+        "days": [
+            {"items": [
+                {"kind": "spot", "poi_id": "A", "travel_mode": "地铁/公交"},
+                {"kind": "spot", "poi_id": "B", "travel_mode": "步行"},
+                {"kind": "meal", "poi_id": None},
+            ]},
+        ]
+    }
+    # A 填了 0 元（免费）、B 填 50、C 已不在行程里（删点后不再计入）
+    b = build_budget(route, {"party": "solo", "budget_total": 500},
+                     {"tickets": {"A": 0, "B": 50, "C": 99}})
+    by_cat = {it["category"]: it for it in b["items"]}
+    assert by_cat["门票"]["amount"] == 50
+    assert "您已填写的 2 个景点门票" in by_cat["门票"]["note"]
+    assert "还有 0 个" not in by_cat["门票"]["note"]
+    assert b["estimated_total"] == 120 + 5 + 50
+
+
+def test_budget_manual_lodging_is_total_not_times_nights():
+    b = build_budget(_route_result(), {"party": "solo", "budget_total": 1000},
+                     {"tickets": {}, "lodging": 800})
+    by_cat = {it["category"]: it for it in b["items"]}
+    assert by_cat["住宿"]["amount"] == 800
+    assert "您已填写的" in by_cat["住宿"]["note"] and "不乘晚数" in by_cat["住宿"]["note"]
+    assert b["estimated_total"] == 250 + 800
+    assert b["remaining_vs_budget"] == -50 and b["over_budget"] is True
+    assert any("超出预算 50 元" in w for w in b["warnings"])
+    # 门票仍什么都没有：提示里要说明还剩门票未核实
+    assert any("门票" in w and "未核实" in w for w in b["warnings"])
+
+
+def test_budget_manual_ignores_garbage_values():
+    b = build_budget(_route_result(), {"party": "solo", "budget_total": None},
+                     {"tickets": {"nope": 10, "A": "abc", "B": -5}, "lodging": "无限"})
+    by_cat = {it["category"]: it for it in b["items"]}
+    assert by_cat["门票"]["amount"] is None
+    assert by_cat["住宿"]["amount"] is None
+    assert b["estimated_total"] == 250

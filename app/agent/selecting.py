@@ -62,8 +62,9 @@ def evidence_for_pool(pool: list[dict], evidence: list[dict]) -> list[dict]:
 
 
 def build_prompt(*, constraints: dict, assumptions: list, pool: list[dict], evidence: list[dict],
-                 diagnostics: dict | None, target: int, feedback: str | None) -> str:
-    """渲染 SELECT_PROMPT（首次 feedback 传 null）。"""
+                 diagnostics: dict | None, target: int, feedback: str | None,
+                 locks: list[dict] | None = None) -> str:
+    """渲染 SELECT_PROMPT（首次 feedback 传 null）。locks 为必须保留的锁定点。"""
     return Template(get_prompt("SELECT_PROMPT")).substitute(
         constraints_json=json.dumps(constraints, ensure_ascii=False),
         assumptions_json=json.dumps(assumptions or [], ensure_ascii=False),
@@ -72,6 +73,7 @@ def build_prompt(*, constraints: dict, assumptions: list, pool: list[dict], evid
         diagnostics_json=json.dumps(diagnostics, ensure_ascii=False) if diagnostics else "null",
         pick_target=str(target),
         feedback_json=json.dumps(feedback, ensure_ascii=False) if feedback else "null",
+        locks_json=json.dumps(locks or [], ensure_ascii=False),
     )
 
 
@@ -109,8 +111,9 @@ def normalize_selection(data: dict, pool: list[dict]) -> dict:
 
 
 def validate_selection(data: dict, pool: list[dict], evidence: list[dict],
-                       constraints: dict, target: int) -> None:
-    """校验选点返回：数量、候选池、必去点、证据编号、理由长度/禁词/数字来源。"""
+                       constraints: dict, target: int,
+                       required_ids: list[str] | None = None) -> None:
+    """校验选点返回：数量、候选池、必去点、锁定点、证据编号、理由长度/禁词/数字来源。"""
     assert isinstance(data, dict) and isinstance(data.get("picks"), list), "顶层应含 picks 数组"
     picks = data["picks"]
     assert len(picks) == target, f"选了 {len(picks)} 个，期望 {target} 个"
@@ -125,6 +128,10 @@ def validate_selection(data: dict, pool: list[dict], evidence: list[dict],
         for p in pool:
             if spot and (spot in p["name"] or p["name"] in spot):
                 assert p["poi_id"] in ids, f"必去点「{spot}」没有被选中"
+
+    for pid in required_ids or []:
+        if pid in pool_by_id:
+            assert pid in ids, f"锁定的地点「{pool_by_id[pid].get('name') or pid}」必须保留"
 
     all_text = json.dumps({"pool": pool, "evidence": evidence, "constraints": constraints},
                           ensure_ascii=False)
@@ -150,17 +157,20 @@ def validate_selection(data: dict, pool: list[dict], evidence: list[dict],
 
 
 def fallback_selection(pool: list[dict], candidates: list[dict], constraints: dict,
-                       target: int) -> dict | None:
-    """模型选点连续失败时的兜底：必去点优先，按候选顺序取满目标数，理由用候选已有摘要。"""
+                       target: int, required_ids: list[str] | None = None) -> dict | None:
+    """模型选点连续失败时的兜底：锁定点 + 必去点优先，按候选顺序取满目标数，理由用候选已有摘要。"""
     if not pool:
         return None
     by_id = {c["poi_id"]: c for c in candidates if c.get("poi_id")}
     must_go = constraints.get("must_go") or []
+    required = [pid for pid in (required_ids or []) if any(p["poi_id"] == pid for p in pool)]
 
     def is_must(name: str) -> bool:
         return any(m and (m in name or name in m) for m in must_go)
 
-    ordered = [p for p in pool if is_must(p["name"])] + [p for p in pool if not is_must(p["name"])]
+    locked_first = [p for pid in required for p in pool if p["poi_id"] == pid]
+    rest = [p for p in pool if p["poi_id"] not in required]
+    ordered = locked_first + [p for p in rest if is_must(p["name"])] + [p for p in rest if not is_must(p["name"])]
     picks = []
     for p in ordered[:max(1, target)]:
         claims = (by_id.get(p["poi_id"]) or {}).get("claims") or []
@@ -181,7 +191,8 @@ def fallback_selection(pool: list[dict], candidates: list[dict], constraints: di
 
 
 def request_selection(prompt: str, pool: list[dict], evidence: list[dict],
-                      constraints: dict, target: int, attempts: int = 2) -> dict:
+                      constraints: dict, target: int, attempts: int = 2,
+                      required_ids: list[str] | None = None) -> dict:
     """调模型选点，校验失败最多重试 1 次；重试时把上次未通过的原因告诉模型。"""
     last_err: Exception | None = None
     prompt_try = prompt
@@ -189,7 +200,8 @@ def request_selection(prompt: str, pool: list[dict], evidence: list[dict],
         try:
             data = llm.chat_json(prompt_try, max_tokens=1800)
             data = normalize_selection(data, pool)
-            validate_selection(data, pool, evidence, constraints, target)
+            validate_selection(data, pool, evidence, constraints, target,
+                               required_ids=required_ids)
             return data
         except Exception as e:
             last_err = e

@@ -22,6 +22,7 @@ const STAGE_COPY: Record<string, StageCopy> = {
   feedback: { done: '理解你的调整意见', next: '重新挑选合适的景点' },
   select_fallback: { done: '换了一批备选景点', next: '继续安排每天的路线' },
   restart: { done: '要换个目的地重新开始', next: '重新理解新的旅行想法' },
+  edit: { done: '按你的调整更新了行程', next: '正在更新行程…' },
 }
 
 export function stageDoneLabel(stage?: string | null): string | null {

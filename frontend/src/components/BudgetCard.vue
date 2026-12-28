@@ -1,11 +1,27 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { budgetStatus, formatMoney } from '@/domain/format'
 import type { Budget } from '@/types/api'
 
-const props = defineProps<{
-  budget: Budget
+const props = withDefaults(
+  defineProps<{
+    budget: Budget
+    lodgingCost?: number | null
+    editable?: boolean
+    busy?: boolean
+    showLodging?: boolean
+  }>(),
+  {
+    lodgingCost: null,
+    editable: false,
+    busy: false,
+    showLodging: true,
+  },
+)
+
+const emit = defineEmits<{
+  'set-lodging': [amount: number | null]
 }>()
 
 const status = computed(() => budgetStatus(props.budget))
@@ -13,6 +29,67 @@ const currency = computed(() => props.budget.currency || 'CNY')
 const hasBudgetLimit = computed(() => props.budget.budget_total != null)
 const items = computed(() => props.budget.items ?? [])
 const warnings = computed(() => props.budget.warnings ?? [])
+const hasManual = computed(() =>
+  items.value.some((item) => (item.category === '门票' || item.category === '住宿') && item.amount != null),
+)
+
+const lodgingDraft = ref('')
+
+watch(
+  () => props.lodgingCost,
+  (amount) => {
+    lodgingDraft.value = draftValue(amount)
+  },
+  { immediate: true },
+)
+// 编辑成功会用新结果刷新 props；失败则 props 不变——两种情况都在 busy 结束后按后端值回填
+watch(
+  () => props.busy,
+  (busy, previous) => {
+    if (previous && !busy) lodgingDraft.value = draftValue(props.lodgingCost)
+  },
+)
+
+function draftValue(amount?: number | null): string {
+  return amount == null ? '' : String(amount)
+}
+
+function parseAmount(raw: string | number | null | undefined): { ok: true; value: number | null } | { ok: false } {
+  const text = String(raw ?? '').trim()
+  if (!text) return { ok: true, value: null }
+  const number = Number(text)
+  if (!Number.isFinite(number) || number < 0 || number > 1_000_000) return { ok: false }
+  return { ok: true, value: Math.round(number) }
+}
+
+function currentAmount(amount?: number | null): number | null {
+  return amount == null ? null : Math.round(amount)
+}
+
+function blurTarget(event: Event): void {
+  ;(event.target as HTMLInputElement | null)?.blur()
+}
+
+function onLodgingChange(): void {
+  if (props.busy) return
+  const parsed = parseAmount(lodgingDraft.value)
+  const current = currentAmount(props.lodgingCost)
+  if (!parsed.ok) {
+    lodgingDraft.value = draftValue(current)
+    return
+  }
+  if (parsed.value === current) {
+    lodgingDraft.value = draftValue(current)
+    return
+  }
+  emit('set-lodging', parsed.value)
+}
+
+const scopeText = computed(() =>
+  hasManual.value
+    ? '含餐饮、市内交通和您已填写的门票/住宿；大交通和购物先不计入。'
+    : '仅含餐饮与市内交通，门票、大交通和购物先不计入。',
+)
 
 function amountClass(amount?: number | null): string {
   return amount == null || !Number.isFinite(amount) ? 'is-unverified' : ''
@@ -46,7 +123,7 @@ function amountClass(amount?: number | null): string {
 
     <p class="budget__scope">
       <template v-if="budget.persons != null">按 {{ budget.persons }} 人估算 · </template>
-      仅含餐饮与市内交通，门票、大交通和购物先不计入。
+      {{ scopeText }}
     </p>
 
     <ul v-if="items.length" class="budget__items" aria-label="费用明细">
@@ -61,14 +138,29 @@ function amountClass(amount?: number | null): string {
       </li>
     </ul>
 
+    <div v-if="editable && showLodging" class="manual" aria-label="住宿总价">
+      <label class="manual__field manual__field--lodging">
+        <span class="manual__label">住宿总价</span>
+        <span class="manual__input-wrap">
+          <input
+            v-model="lodgingDraft"
+            class="manual__input mono"
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            placeholder="未填"
+            :disabled="busy"
+            aria-label="住宿总价（一次付清）"
+            @change="onLodgingChange"
+            @keydown.enter="blurTarget"
+          />
+          <span class="manual__unit">元</span>
+        </span>
+      </label>
+    </div>
+
     <div v-if="warnings.length" class="budget__warnings">
-      <p class="budget__warnings-title">
-        <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M9 2.6 16 15H2L9 2.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-          <path d="M9 7.2v3.6M9 13v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-        </svg>
-        预算这件事，还得啰嗦两句
-      </p>
       <ul class="budget__warning-list">
         <li v-for="(warning, index) in warnings" :key="`${index}-${warning}`">{{ warning }}</li>
       </ul>
@@ -251,31 +343,92 @@ function amountClass(amount?: number | null): string {
 
 .budget__warnings {
   margin-top: 14px;
-  padding: 11px 13px;
+  padding: 10px 13px;
   background: #fff6e9;
   border: 1px solid #f2dfc1;
   border-radius: 12px;
 }
 
-.budget__warnings-title {
+/* ---------- P6 手填住宿总价 ---------- */
+.manual {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.6;
-  color: #85531a;
+  margin-top: 12px;
 }
 
-.budget__warnings-title svg {
+.manual__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.manual__field--lodging {
+  width: 100%;
+  max-width: 220px;
+}
+
+.manual__label {
   flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manual__input-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 8px 0 9px;
+  border: 1px solid #e8ddd2;
+  border-radius: 9px;
+  background: #fff;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.manual__input-wrap:focus-within {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 122, 69, 0.14);
+}
+
+.manual__input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.manual__input::placeholder {
+  color: var(--muted-light, #a3aab4);
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+.manual__input:disabled {
+  opacity: 0.55;
+}
+
+.manual__unit {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10.5px;
 }
 
 .budget__warning-list {
-  margin-top: 6px;
-  padding-left: 20px;
+  margin: 0;
+  padding-left: 18px;
   list-style: disc;
 }
 

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import AddSpotSheet from '@/components/AddSpotSheet.vue'
 import BrandMark from '@/components/BrandMark.vue'
 import BudgetCard from '@/components/BudgetCard.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DayTimeline from '@/components/DayTimeline.vue'
 import ItineraryMap, { type MapViewMode } from '@/components/ItineraryMap.vue'
 import MessageComposer from '@/components/MessageComposer.vue'
@@ -20,12 +22,20 @@ import {
   partyLabel,
   weatherIcon,
 } from '@/domain/format'
-import { dayTabMeta, resultDays, resultSpotCount } from '@/domain/itinerary'
+import { dayTabMeta, isSpotHead, resultDays, resultSpotCount } from '@/domain/itinerary'
 import { selectResultNotices } from '@/domain/notices'
 import { buildShareSnapshot } from '@/services/share'
 import { saveShareSnapshot } from '@/services/storage'
 import { useTripStore } from '@/stores/trip'
-import type { Citation, ItineraryDay, TripResult, Weather } from '@/types/api'
+import type {
+  Citation,
+  EditLock,
+  EditOptionCandidate,
+  EditPayload,
+  ItineraryDay,
+  TripResult,
+  Weather,
+} from '@/types/api'
 
 const trip = useTripStore()
 const router = useRouter()
@@ -50,6 +60,161 @@ const notice = computed(() => visibleNotices.value.notice ?? '')
 const lodgings = computed(() =>
   (result.value?.lodgings ?? []).filter((lodging) => lodging.name?.trim()),
 )
+
+// ---------------- P6 清单式编辑 ----------------
+const locks = computed<EditLock[]>(() => result.value?.edit?.locks ?? [])
+const lockMap = computed(() => {
+  const map = new Map<string, EditLock>()
+  for (const lock of locks.value) {
+    if (lock?.poi_id && !map.has(lock.poi_id)) map.set(lock.poi_id, lock)
+  }
+  return map
+})
+const manualTickets = computed<Record<string, number | null>>(
+  () => result.value?.edit?.manual_costs?.tickets ?? {},
+)
+const manualLodging = computed<number | null>(() => result.value?.edit?.manual_costs?.lodging ?? null)
+const allSpots = computed<Array<{ poi_id: string; name: string }>>(() => {
+  const seen = new Set<string>()
+  const out: Array<{ poi_id: string; name: string }> = []
+  for (const day of days.value) {
+    for (const item of day.items ?? []) {
+      if (!isSpotHead(item) || !item.poi_id || seen.has(item.poi_id)) continue
+      seen.add(item.poi_id)
+      out.push({ poi_id: item.poi_id, name: item.name })
+    }
+  }
+  return out
+})
+const editable = computed(() => trip.phase.value === 'done' && Boolean(result.value))
+const editBusy = computed(() => trip.editing.value || trip.busy.value)
+const anchorHotelName = computed(() => result.value?.itinerary?.lodging?.name ?? '')
+const lodgingSectionVisible = computed(() => lodgings.value.length > 0 || days.value.length > 0)
+const hotelName = ref('')
+
+const confirmTarget = ref<{ poiId: string; name: string } | null>(null)
+const addSheetOpen = ref(false)
+const addTarget = ref<{ day: number; position: number } | null>(null)
+const addCandidates = ref<EditOptionCandidate[]>([])
+const addLoading = ref(false)
+const addError = ref<string | null>(null)
+const addPositionLabel = computed(() => {
+  const target = addTarget.value
+  if (!target) return ''
+  if (target.position <= 0) return '当天最前'
+  const day = days.value[target.day - 1]
+  const count = (day?.items ?? []).filter((item) => isSpotHead(item)).length
+  if (target.position >= count) return '当天末尾'
+  return `第 ${target.position} 个景点之后`
+})
+
+let editToastTimer: ReturnType<typeof setTimeout> | null = null
+watch(
+  () => trip.editError.value,
+  (message) => {
+    if (editToastTimer) clearTimeout(editToastTimer)
+    editToastTimer = null
+    if (!message) return
+    editToastTimer = setTimeout(() => {
+      trip.clearEditError()
+    }, 6000)
+  },
+)
+
+function spotName(poiId: string): string {
+  return allSpots.value.find((spot) => spot.poi_id === poiId)?.name ?? '这个地点'
+}
+
+function handleToggleLock(poiId: string): void {
+  const locked = lockMap.value.has(poiId)
+  void trip.editTrip({ op: locked ? 'unlock' : 'lock', poi_id: poiId })
+}
+
+function handleRemoveSpot(poiId: string): void {
+  const name = spotName(poiId)
+  if (lockMap.value.has(poiId)) {
+    trip.notifyEditError(`「${name}」已锁定，先解锁再删除。`)
+    return
+  }
+  if (editBusy.value) return
+  confirmTarget.value = { poiId, name }
+}
+
+function confirmRemove(): void {
+  const target = confirmTarget.value
+  confirmTarget.value = null
+  if (!target || editBusy.value) return
+  void trip.editTrip({ op: 'remove', poi_id: target.poiId })
+}
+
+function handleMoveSpot(payload: { poiId: string; day?: number; position?: number }): void {
+  if (lockMap.value.has(payload.poiId)) {
+    trip.notifyEditError(`「${spotName(payload.poiId)}」已锁定，先解锁再移动。`)
+    return
+  }
+  const request: EditPayload = { op: 'move', poi_id: payload.poiId }
+  if (payload.day != null) request.day = payload.day
+  if (payload.position != null) request.position = payload.position
+  void trip.editTrip(request)
+}
+
+function handleOptimizeDay(day: number): void {
+  void trip.editTrip({ op: 'optimize_day', day })
+}
+
+async function openAddSheet(payload: { day: number; position: number }): Promise<void> {
+  if (editBusy.value) return
+  addTarget.value = payload
+  addSheetOpen.value = true
+  addCandidates.value = []
+  addError.value = null
+  addLoading.value = true
+  const options = await trip.fetchEditOptions()
+  addLoading.value = false
+  if (!addSheetOpen.value || !addTarget.value) return
+  if (options) {
+    addCandidates.value = options.candidates ?? []
+    return
+  }
+  addError.value = trip.editError.value || '候选地点没拿到，稍后再试。'
+  trip.clearEditError()
+}
+
+function closeAddSheet(): void {
+  addSheetOpen.value = false
+  addTarget.value = null
+  addCandidates.value = []
+  addLoading.value = false
+  addError.value = null
+}
+
+function pickCandidate(poiId: string): void {
+  const target = addTarget.value
+  closeAddSheet()
+  if (!target) return
+  void trip.editTrip({ op: 'add', poi_id: poiId, day: target.day, position: target.position })
+}
+
+function handleSetTicket(payload: { poiId: string; amount: number | null }): void {
+  void trip.editTrip({ op: 'set_cost', kind: 'ticket', poi_id: payload.poiId, amount: payload.amount })
+}
+
+function handleSetLodging(amount: number | null): void {
+  void trip.editTrip({ op: 'set_cost', kind: 'lodging', amount })
+}
+
+async function submitHotel(): Promise<void> {
+  if (editBusy.value) return
+  const name = String(hotelName.value ?? '').trim()
+  if (!name) {
+    trip.notifyEditError('先填酒店名，腾讯地图核实到坐标后才能设为住宿。')
+    return
+  }
+  await trip.editTrip({ op: 'set_hotel', name })
+  if (!trip.editError.value && result.value?.itinerary?.lodging?.name) {
+    hotelName.value = ''
+  }
+}
 
 const activeDay = ref(0)
 const activeSpotKey = ref<string | null>(null)
@@ -142,13 +307,19 @@ watch(
   },
 )
 
+// 只有新一版行程（首次生成/反馈重选）才回到第 1 天；清单编辑保留用户正在看的那一天
 watch(
-  () => result.value,
+  () => trip.viewEpoch.value,
   () => {
     activeDay.value = 0
     activeSpotKey.value = null
   },
 )
+
+onBeforeUnmount(() => {
+  if (editToastTimer) clearTimeout(editToastTimer)
+  editToastTimer = null
+})
 
 function prefersReducedMotion(): boolean {
   return (
@@ -281,7 +452,7 @@ function previewShare(): void {
               </li>
             </ul>
 
-            <div class="reply-bubble">
+            <div v-if="result.reply" class="reply-bubble">
               <span class="reply-bubble__avatar" aria-hidden="true"><BrandMark /></span>
               <div class="reply-bubble__body">
                 <span class="reply-bubble__name">拾程说</span>
@@ -371,25 +542,56 @@ function previewShare(): void {
                 :days="days"
                 :active-day="activeDay"
                 :citations="citations"
+                :editable="editable"
+                :busy="editBusy"
+                :locks="locks"
+                :tickets="manualTickets"
                 @open-citation="openCitation"
+                @toggle-lock="handleToggleLock"
+                @remove-spot="handleRemoveSpot"
+                @move-spot="handleMoveSpot"
+                @optimize-day="handleOptimizeDay"
+                @open-add="openAddSheet"
+                @set-ticket="handleSetTicket"
               />
             </section>
           </template>
           <p v-else class="empty-days">这版行程里没有具体的每日安排，可以先在下方告诉我你想调整的地方。</p>
 
           <div class="plan-extras">
-            <BudgetCard v-if="result.budget" :budget="result.budget" />
+            <BudgetCard
+              v-if="result.budget"
+              :budget="result.budget"
+              :lodging-cost="manualLodging"
+              :editable="editable"
+              :busy="editBusy"
+              :show-lodging="days.length > 1"
+              @set-lodging="handleSetLodging"
+            />
 
-            <section v-if="lodgings.length" class="lodging-card" aria-labelledby="lodging-title">
+            <section v-if="lodgingSectionVisible" class="lodging-card" aria-labelledby="lodging-title">
               <div class="section-heading">
                 <p class="eyebrow eyebrow--orange">住哪儿 · 住宿参考</p>
                 <h2 id="lodging-title">晚上落脚的地方</h2>
-                <p class="section-heading__note">以下住宿只作参考，没有排进上面的路线。</p>
+                <p v-if="anchorHotelName" class="section-heading__note">
+                  当前住宿锚点：<strong>{{ anchorHotelName }}</strong>（默认一家住全程，首日送到、中间往返、最后从酒店出发）。
+                </p>
+                <p v-else class="section-heading__note">
+                  以下住宿只作参考，没有排进路线；在下面填自己的酒店，核实到坐标后会设为住宿锚点并重算首尾路线。
+                </p>
               </div>
-              <ul class="lodging-list">
-                <li v-for="lodging in lodgings" :key="lodging.name" class="lodging-item">
+              <ul v-if="lodgings.length" class="lodging-list">
+                <li
+                  v-for="lodging in lodgings"
+                  :key="`${lodging.poi_id || lodging.name}-${lodging.name}`"
+                  class="lodging-item"
+                  :class="{ 'lodging-item--anchor': anchorHotelName && lodging.name === anchorHotelName }"
+                >
                   <div class="lodging-item__top">
-                    <h3>{{ lodging.name }}</h3>
+                    <h3>
+                      {{ lodging.name }}
+                      <span v-if="anchorHotelName && lodging.name === anchorHotelName" class="lodging-item__badge">当前住宿</span>
+                    </h3>
                     <span class="lodging-item__price">{{ lodging.price_range || '价格未核实' }}</span>
                   </div>
                   <p class="lodging-item__meta">
@@ -409,6 +611,28 @@ function previewShare(): void {
                   </button>
                 </li>
               </ul>
+
+              <form v-if="editable" class="hotel-form" aria-label="填自己的酒店" @submit.prevent="submitHotel">
+                <p class="hotel-form__title">住自己订的酒店？</p>
+                <div class="hotel-form__row">
+                  <input
+                    v-model="hotelName"
+                    class="hotel-form__input"
+                    type="text"
+                    maxlength="60"
+                    placeholder="酒店名称（如：西湖国宾馆）"
+                    :disabled="editBusy"
+                    aria-label="自定义酒店名称"
+                  />
+                  <button
+                    type="submit"
+                    class="hotel-form__btn"
+                    :disabled="editBusy || !hotelName.trim()"
+                  >
+                    {{ editBusy ? '处理中…' : '设为住宿' }}
+                  </button>
+                </div>
+              </form>
             </section>
 
             <NotesPanel ref="notesRef" :result="result" class="result-notes" />
@@ -423,7 +647,7 @@ function previewShare(): void {
               ref="feedbackRef"
               v-model="trip.draft.value"
               variant="inline"
-              :busy="trip.busy.value"
+              :busy="trip.busy.value || trip.editing.value"
               placeholder="不满意？说一句让它重选（如：太赶了 / 不想去某地 / 换一批）"
               aria-label="提出修改意见"
               @submit="trip.send()"
@@ -443,6 +667,35 @@ function previewShare(): void {
       :title="titleParts.title"
       @close="shareOpen = false"
       @preview="previewShare"
+    />
+
+    <Transition name="toast">
+      <div v-if="trip.editError.value" class="edit-toast" role="alert">
+        <span class="edit-toast__text">{{ trip.editError.value }}</span>
+        <button type="button" class="edit-toast__close" aria-label="关闭提示" @click="trip.clearEditError()">×</button>
+      </div>
+    </Transition>
+
+    <ConfirmDialog
+      v-if="confirmTarget"
+      :title="`删除「${confirmTarget.name}」？`"
+      message="删除后会按剩下景点的顺序重新连线、重算当天时间，不会自动补点，也不会重排其他天。"
+      confirm-label="删除"
+      danger
+      :busy="editBusy"
+      @confirm="confirmRemove"
+      @close="confirmTarget = null"
+    />
+
+    <AddSpotSheet
+      v-if="addSheetOpen && addTarget"
+      :day="addTarget.day"
+      :position-label="addPositionLabel"
+      :candidates="addCandidates"
+      :loading="addLoading"
+      :error="addError"
+      @close="closeAddSheet"
+      @pick="pickCandidate"
     />
   </div>
 </template>
@@ -929,6 +1182,26 @@ function previewShare(): void {
   gap: 10px;
 }
 
+.lodging-item--anchor {
+  border-color: #f0c6ab;
+  background: #fffdf9;
+}
+
+.lodging-item__badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--orange-soft);
+  color: var(--orange-ink);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.6;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
 .lodging-item h3 {
   margin: 0;
   color: var(--ink);
@@ -965,6 +1238,147 @@ function previewShare(): void {
   font-size: 10.5px;
   line-height: 1.55;
   cursor: pointer;
+}
+
+/* ---------- P6 自定义酒店表单 ---------- */
+.hotel-form {
+  margin-top: 12px;
+  padding: 12px 13px 12px;
+  border: 1px dashed #ecd2bd;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.hotel-form__title {
+  margin: 0 0 8px;
+  color: #8a5a36;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.hotel-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hotel-form__input {
+  flex: 1 1 190px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid #e8ddd2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hotel-form__input::placeholder {
+  color: var(--muted-light, #a3aab4);
+}
+
+.hotel-form__input:focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 122, 69, 0.14);
+}
+
+.hotel-form__input:disabled {
+  opacity: 0.6;
+}
+
+.hotel-form__input--price {
+  flex: 0 1 112px;
+}
+
+.hotel-form__btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--orange);
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+
+.hotel-form__btn:hover:not(:disabled) {
+  background: var(--orange-deep);
+  border-color: var(--orange-deep);
+}
+
+.hotel-form__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hotel-form__btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* ---------- P6 编辑提示条 ---------- */
+.edit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 11px 12px 11px 14px;
+  border: 1px solid #f3d2c6;
+  border-radius: 14px;
+  background: #fff7f3;
+  color: #8c4a37;
+  font-size: 12.5px;
+  line-height: 1.65;
+  box-shadow: 0 18px 42px -24px rgba(35, 30, 24, 0.5);
+  transform: translateX(-50%);
+}
+
+.edit-toast__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.edit-toast__close {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: -1px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #a86c5b;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.edit-toast__close:hover {
+  background: rgba(140, 74, 55, 0.1);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 8px);
 }
 
 .result-notes {
@@ -1095,6 +1509,10 @@ function previewShare(): void {
   .result-footnote {
     padding: 0 20px;
   }
+
+  .edit-toast {
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (max-width: 560px) {
@@ -1173,12 +1591,18 @@ function previewShare(): void {
 @media (prefers-reduced-motion: reduce) {
   .text-btn,
   .share-btn,
-  .day-tab {
+  .day-tab,
+  .hotel-form__btn {
     transition: none;
   }
 
   .day-panel {
     animation: none;
+  }
+
+  .toast-enter-active,
+  .toast-leave-active {
+    transition: none;
   }
 }
 </style>

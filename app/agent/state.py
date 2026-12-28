@@ -41,6 +41,10 @@ class TripState(TypedDict, total=False):
     pick_target_override: int | None
     reselect_count: int
 
+    # P6 清单式编辑
+    locks: list[dict]          # [{poi_id, name, day}] 锁在行程里当前那一天
+    manual_costs: dict         # {"tickets": {poi_id: 元}, "lodging": 元}（用户手填，全部为正整数）
+
     # 输出
     research_warnings: list[str]
     weather: dict | None

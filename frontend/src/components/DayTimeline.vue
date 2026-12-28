@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import {
   formatClock,
@@ -13,6 +13,7 @@ import {
 } from '@/domain/itinerary'
 import type {
   Citation,
+  EditLock,
   ItineraryDay,
   ItineraryItem,
 } from '@/types/api'
@@ -23,15 +24,29 @@ const props = withDefaults(
     activeDay: number
     citations?: Citation[]
     publicMode?: boolean
+    editable?: boolean
+    busy?: boolean
+    locks?: EditLock[]
+    tickets?: Record<string, number | null>
   }>(),
   {
     citations: () => [],
     publicMode: false,
+    editable: false,
+    busy: false,
+    locks: () => [],
+    tickets: () => ({}),
   },
 )
 
 const emit = defineEmits<{
   'open-citation': [evId: string]
+  'toggle-lock': [poiId: string]
+  'remove-spot': [poiId: string]
+  'move-spot': [payload: { poiId: string; day?: number; position?: number }]
+  'optimize-day': [day: number]
+  'open-add': [payload: { day: number; position: number }]
+  'set-ticket': [payload: { poiId: string; amount: number | null }]
 }>()
 
 const day = computed<ItineraryDay | null>(() => props.days[props.activeDay] ?? null)
@@ -42,6 +57,105 @@ const dayStyle = computed(() => ({
   '--accent-deep': accent.value.deep,
   '--accent-soft': accent.value.soft,
 }))
+
+const spotItems = computed(() => items.value.filter((item) => isSpotHead(item)))
+const spotCount = computed(() => spotItems.value.length)
+const lockByPoi = computed(() => {
+  const map = new Map<string, EditLock>()
+  for (const lock of props.locks ?? []) {
+    if (lock?.poi_id && !map.has(lock.poi_id)) map.set(lock.poi_id, lock)
+  }
+  return map
+})
+
+// 景点卡片里的门票输入（P6：门票在景点卡片上填，不再塞进预算卡）
+const ticketDrafts = ref<Record<string, string>>({})
+watch(
+  () => [props.tickets, props.activeDay, props.days] as const,
+  () => syncTicketDrafts(),
+  { immediate: true, deep: true },
+)
+watch(
+  () => props.busy,
+  (busy, previous) => {
+    if (previous && !busy) syncTicketDrafts()
+  },
+)
+
+function draftValue(amount?: number | null): string {
+  return amount == null ? '' : String(amount)
+}
+
+function syncTicketDrafts(): void {
+  const next: Record<string, string> = {}
+  for (const item of spotItems.value) {
+    if (item.poi_id) next[item.poi_id] = draftValue(props.tickets[item.poi_id])
+  }
+  ticketDrafts.value = next
+}
+
+function onTicketInput(poiId: string, event: Event): void {
+  ticketDrafts.value[poiId] = (event.target as HTMLInputElement).value
+}
+
+function blurTarget(event: Event): void {
+  ;(event.target as HTMLInputElement | null)?.blur()
+}
+
+function onTicketCommit(item: ItineraryItem): void {
+  const poiId = item.poi_id
+  if (!poiId || props.busy) return
+  const raw = String(ticketDrafts.value[poiId] ?? '').trim()
+  const currentRaw = props.tickets[poiId]
+  const current = currentRaw == null ? null : Math.round(Number(currentRaw))
+  let next: number | null = null
+  if (raw) {
+    const number = Number(raw)
+    if (!Number.isFinite(number) || number < 0 || number > 1_000_000) {
+      ticketDrafts.value[poiId] = draftValue(current)
+      return
+    }
+    next = Math.round(number)
+  }
+  if (next === current) {
+    ticketDrafts.value[poiId] = draftValue(current)
+    return
+  }
+  emit('set-ticket', { poiId, amount: next })
+}
+
+function spotOrdinal(itemIndex: number): number {
+  return items.value.slice(0, itemIndex).filter((entry) => isSpotHead(entry)).length
+}
+
+function isLocked(item: ItineraryItem): boolean {
+  return Boolean(item.poi_id && lockByPoi.value.has(item.poi_id))
+}
+
+function toggleLock(item: ItineraryItem): void {
+  if (!item.poi_id || props.busy) return
+  emit('toggle-lock', item.poi_id)
+}
+
+function removeSpot(item: ItineraryItem): void {
+  if (!item.poi_id || props.busy) return
+  emit('remove-spot', item.poi_id)
+}
+
+function moveSpot(item: ItineraryItem, position: number): void {
+  if (!item.poi_id || props.busy || isLocked(item)) return
+  emit('move-spot', { poiId: item.poi_id, day: props.activeDay + 1, position })
+}
+
+function openAdd(position: number): void {
+  if (props.busy) return
+  emit('open-add', { day: props.activeDay + 1, position })
+}
+
+function optimizeDay(): void {
+  if (props.busy || spotCount.value < 2) return
+  emit('optimize-day', props.activeDay + 1)
+}
 const citationNumbers = computed(
   () => new Map(props.citations.map((citation, index) => [citation.ev_id, index + 1])),
 )
@@ -131,9 +245,32 @@ function citationTitle(evId: string): string {
       </span>
       <p class="timeline-empty__title">这一天的具体安排还没出来</p>
       <p class="timeline-empty__text">可以先看看其他日期，或把你想调整的地方告诉我。</p>
+      <button
+        v-if="editable && day"
+        type="button"
+        class="gap-btn gap-btn--empty"
+        :disabled="busy"
+        @click="openAdd(0)"
+      >
+        ＋ 给这一天添加地点
+      </button>
     </div>
 
-    <ol v-else class="timeline" aria-label="当天时间轴">
+    <template v-else>
+      <div v-if="editable" class="day-edit-actions">
+        <span v-if="busy" class="day-edit-actions__busy">正在更新行程…</span>
+        <button
+          type="button"
+          class="day-edit-optimize"
+          :disabled="busy || spotCount < 2"
+          :title="spotCount < 2 ? '至少两个地点才需要优化路线' : '按最短路线重排当天顺序'"
+          @click="optimizeDay"
+        >
+          优化路线
+        </button>
+      </div>
+
+      <ol class="timeline" aria-label="当天时间轴">
       <li v-if="startAnchorVisible" class="tl-row tl-row--anchor">
         <div class="tl-time">
           <span class="tl-time__tiny">出发</span>
@@ -152,6 +289,16 @@ function citationTitle(evId: string): string {
             <p v-if="day.start_anchor?.name" class="anchor-card__name">{{ day.start_anchor.name }}</p>
             <p class="anchor-card__meta">{{ day.start_anchor?.address || '地址未核实' }}</p>
           </template>
+        </div>
+      </li>
+
+      <li v-if="editable" class="tl-row tl-row--gap">
+        <div class="tl-time" />
+        <div class="tl-rail" aria-hidden="true">
+          <span class="tl-gap-dot" />
+        </div>
+        <div class="tl-body">
+          <button type="button" class="gap-btn" :disabled="busy" @click="openAdd(0)">＋ 在当天最前添加地点</button>
         </div>
       </li>
 
@@ -178,6 +325,17 @@ function citationTitle(evId: string): string {
         </li>
 
         <template v-else-if="isSpotHead(item)">
+          <li v-if="editable && spotOrdinal(itemIndex) > 0" class="tl-row tl-row--gap">
+            <div class="tl-time" />
+            <div class="tl-rail" aria-hidden="true">
+              <span class="tl-gap-dot" />
+            </div>
+            <div class="tl-body">
+              <button type="button" class="gap-btn" :disabled="busy" @click="openAdd(spotOrdinal(itemIndex))">
+                ＋ 在此添加地点
+              </button>
+            </div>
+          </li>
           <li v-if="item.travel_min != null" class="tl-row tl-row--travel">
             <div class="tl-time" />
             <div class="tl-rail" aria-hidden="true">
@@ -210,9 +368,18 @@ function citationTitle(evId: string): string {
               <span class="tl-line" />
             </div>
             <div class="tl-body">
-              <article class="spot-card">
+              <article class="spot-card" :class="{ 'spot-card--locked': isLocked(item) }">
                 <div class="spot-card__top">
-                  <h4 class="spot-card__name">{{ item.name }}</h4>
+                  <h4 class="spot-card__name">
+                    {{ item.name }}
+                    <span v-if="isLocked(item)" class="spot-card__lock-badge">
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="3.2" y="7" width="9.6" height="6.4" rx="1.6" stroke="currentColor" stroke-width="1.4" />
+                        <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                      </svg>
+                      已锁定 · 第 {{ lockByPoi.get(item.poi_id ?? '')?.day ?? activeDay + 1 }} 天
+                    </span>
+                  </h4>
                   <div v-if="citationList(item).length" class="spot-card__cites">
                     <button
                       v-for="cite in citationList(item)"
@@ -228,6 +395,73 @@ function citationTitle(evId: string): string {
                 </div>
                 <p v-if="item.stay_min != null" class="spot-card__stay">建议停留 {{ formatMinutes(item.stay_min) }}</p>
                 <p v-if="item.reason" class="spot-card__reason">{{ item.reason }}</p>
+
+                <label v-if="editable && item.poi_id" class="spot-ticket">
+                  <span class="spot-ticket__label">门票</span>
+                  <span class="spot-ticket__wrap">
+                    <span class="spot-ticket__unit">¥</span>
+                    <input
+                      class="spot-ticket__input mono"
+                      type="number"
+                      min="0"
+                      step="1"
+                      inputmode="numeric"
+                      placeholder="未填"
+                      :value="ticketDrafts[item.poi_id] ?? ''"
+                      :disabled="busy"
+                      :aria-label="`${item.name} 门票金额`"
+                      @input="onTicketInput(item.poi_id, $event)"
+                      @change="onTicketCommit(item)"
+                      @keydown.enter="blurTarget"
+                    />
+                    <span class="spot-ticket__unit">元</span>
+                  </span>
+                </label>
+
+                <div v-if="editable" class="spot-tools" role="group" :aria-label="`调整 ${item.name}`">
+                  <button
+                    type="button"
+                    class="spot-tool"
+                    :class="{ 'is-active': isLocked(item) }"
+                    :aria-pressed="isLocked(item)"
+                    :disabled="busy"
+                    @click="toggleLock(item)"
+                  >
+                    <svg v-if="isLocked(item)" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="3.2" y="7" width="9.6" height="6.4" rx="1.6" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    </svg>
+                    <svg v-else viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="3.2" y="7" width="9.6" height="6.4" rx="1.6" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M5.4 7V5.2a2.6 2.6 0 0 1 4.6-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    </svg>
+                    {{ isLocked(item) ? '解锁' : '锁定' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="spot-tool"
+                    :disabled="busy || isLocked(item) || spotOrdinal(itemIndex) <= 0"
+                    @click="moveSpot(item, spotOrdinal(itemIndex) - 1)"
+                  >
+                    上移
+                  </button>
+                  <button
+                    type="button"
+                    class="spot-tool"
+                    :disabled="busy || isLocked(item) || spotOrdinal(itemIndex) >= spotCount - 1"
+                    @click="moveSpot(item, spotOrdinal(itemIndex) + 1)"
+                  >
+                    下移
+                  </button>
+                  <button
+                    type="button"
+                    class="spot-tool spot-tool--danger"
+                    :disabled="busy"
+                    @click="removeSpot(item)"
+                  >
+                    删除
+                  </button>
+                </div>
               </article>
             </div>
           </li>
@@ -249,6 +483,18 @@ function citationTitle(evId: string): string {
           </div>
         </li>
       </template>
+
+      <li v-if="editable" class="tl-row tl-row--gap">
+        <div class="tl-time" />
+        <div class="tl-rail" aria-hidden="true">
+          <span class="tl-gap-dot" />
+        </div>
+        <div class="tl-body">
+          <button type="button" class="gap-btn" :disabled="busy" @click="openAdd(spotCount)">
+            ＋ 在当天末尾添加地点
+          </button>
+        </div>
+      </li>
 
       <li v-if="returnLegVisible && day?.return_leg" class="tl-row tl-row--return">
         <div class="tl-time">
@@ -279,6 +525,7 @@ function citationTitle(evId: string): string {
         </div>
       </li>
     </ol>
+    </template>
 
     <div v-if="day?.unplaced?.length" class="unplaced" role="note">
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -462,6 +709,254 @@ function citationTitle(evId: string): string {
   font-size: 13px;
   line-height: 1.8;
   color: var(--ink-2);
+}
+
+/* ---------- P6 清单式编辑 ---------- */
+.day-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.day-edit-actions__busy {
+  color: #8b7565;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.day-edit-optimize {
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid #f5cdb8;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--orange-deep);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.day-edit-optimize:hover:not(:disabled) {
+  background: var(--orange-soft);
+  border-color: var(--orange);
+}
+
+.day-edit-optimize:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tl-row--gap .tl-body {
+  padding: 2px 0 10px;
+}
+
+.tl-gap-dot {
+  position: relative;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  margin-bottom: 10px;
+  border: 1.5px dashed #d3b8a4;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.gap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px dashed #e3cfbf;
+  border-radius: 999px;
+  background: rgba(255, 252, 248, 0.82);
+  color: #9a7a63;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.gap-btn:hover:not(:disabled) {
+  border-color: var(--orange);
+  background: #fff7f0;
+  color: var(--orange-deep);
+}
+
+.gap-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gap-btn--empty {
+  margin-top: 12px;
+}
+
+.spot-card--locked {
+  border-color: color-mix(in srgb, var(--orange) 42%, var(--line));
+  background: linear-gradient(180deg, #fffdfa 0%, #fff9f2 100%);
+}
+
+.spot-card__lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--orange-soft);
+  color: var(--orange-ink);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.6;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.spot-card__lock-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+.spot-ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 3px 8px 3px 10px;
+  border: 1px solid #efe3d7;
+  border-radius: 999px;
+  background: #fffaf5;
+  cursor: text;
+}
+
+.spot-ticket__label {
+  color: #8a6a52;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.spot-ticket__wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.spot-ticket__input {
+  width: 58px;
+  height: 22px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 6px;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: right;
+}
+
+.spot-ticket__input::placeholder {
+  color: var(--muted-light, #a3aab4);
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+.spot-ticket__input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 122, 69, 0.22);
+}
+
+.spot-ticket__input:disabled {
+  opacity: 0.55;
+}
+
+.spot-ticket__unit {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.spot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed #ece6de;
+}
+
+.spot-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid #e8e2da;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted-strong, #5d6873);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.spot-tool svg {
+  width: 12px;
+  height: 12px;
+}
+
+.spot-tool:hover:not(:disabled) {
+  border-color: var(--orange-soft);
+  background: #fffaf5;
+  color: var(--ink);
+}
+
+.spot-tool:focus-visible,
+.gap-btn:focus-visible,
+.day-edit-optimize:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.spot-tool:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.spot-tool.is-active {
+  border-color: #f5c9b1;
+  background: var(--orange-soft);
+  color: var(--orange-ink);
+}
+
+.spot-tool--select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 12px;
+  max-width: 118px;
+}
+
+.spot-tool--danger {
+  border-color: #f2d6cd;
+  color: var(--danger);
+}
+
+.spot-tool--danger:hover:not(:disabled) {
+  border-color: #e9b8aa;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .tl-row--travel .tl-body {

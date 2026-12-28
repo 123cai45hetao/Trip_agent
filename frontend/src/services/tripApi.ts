@@ -1,5 +1,7 @@
 import type {
   CancelOut,
+  EditOptions,
+  EditRequest,
   HealthOut,
   JobAccepted,
   JobView,
@@ -14,6 +16,8 @@ const REQUEST_TIMEOUTS = {
   thread: 12_000,
   health: 5_000,
   cancel: 8_000,
+  edit: 15_000,
+  editOptions: 10_000,
 } as const
 
 /**
@@ -48,6 +52,23 @@ export const tripApi = {
       method: 'POST',
       signal,
       timeoutMs: REQUEST_TIMEOUTS.cancel,
+    })
+  },
+
+  /** P6 结果页清单编辑：走 job 队列（不调 LLM），用 getJob 轮询编辑任务。 */
+  submitEdit(threadId: string, payload: EditRequest, signal?: AbortSignal): Promise<JobAccepted> {
+    return requestJson<JobAccepted>(`/threads/${encodeURIComponent(threadId)}/edits`, {
+      method: 'POST',
+      body: payload,
+      signal,
+      timeoutMs: REQUEST_TIMEOUTS.edit,
+    })
+  },
+
+  getEditOptions(threadId: string, signal?: AbortSignal): Promise<EditOptions> {
+    return requestJson<EditOptions>(`/threads/${encodeURIComponent(threadId)}/edit-options`, {
+      signal,
+      timeoutMs: REQUEST_TIMEOUTS.editOptions,
     })
   },
 

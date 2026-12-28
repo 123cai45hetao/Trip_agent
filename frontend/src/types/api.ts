@@ -218,6 +218,69 @@ export interface Lodging {
   address?: string | null
   poi_id?: string | null
   evidence_ids?: string[]
+  lat?: number | null
+  lng?: number | null
+  district?: string | null
+  category?: string | null
+  verified?: boolean
+  source?: string
+}
+
+/** P6 清单式编辑：锁定在某一天的地点（不能删、不能移走，换一批/太赶保留）。 */
+export interface EditLock {
+  poi_id: string
+  name?: string | null
+  day: number
+}
+
+/** 用户在结果页手填的预算：门票按景点、住宿为一次付清总价。 */
+export interface ManualCosts {
+  tickets?: Record<string, number | null>
+  lodging?: number | null
+}
+
+export interface ResultEdit {
+  locks?: EditLock[]
+  manual_costs?: ManualCosts
+}
+
+export type EditOp =
+  | 'lock'
+  | 'unlock'
+  | 'remove'
+  | 'add'
+  | 'move'
+  | 'optimize_day'
+  | 'set_cost'
+  | 'set_hotel'
+
+export interface EditPayload {
+  op: EditOp
+  poi_id?: string
+  day?: number
+  position?: number
+  kind?: 'ticket' | 'lodging'
+  amount?: number | null
+  name?: string
+}
+
+export interface EditRequest extends EditPayload {
+  client_msg_id: string
+}
+
+export interface EditOptionCandidate {
+  poi_id: string
+  name: string
+  category?: string | null
+  tags?: string[]
+  best_for?: string[]
+  desc?: string | null
+}
+
+export interface EditOptions {
+  locks: EditLock[]
+  candidates: EditOptionCandidate[]
+  manual_costs?: ManualCosts
 }
 
 export interface Diagnostics {
@@ -256,6 +319,8 @@ export interface TripResult {
   kb?: KnowledgeBase | null
   search_queries?: string[]
   stage?: string | null
+  /** P6 清单式编辑状态（锁 + 手填预算）；分享快照不包含此字段。 */
+  edit?: ResultEdit | null
 }
 
 /** 分享页使用的公开子集：不包含预算、住宿、检索词、知识库与生成时间。 */
@@ -275,10 +340,10 @@ export interface ShareItineraryDay
     | 'unplaced'
   > {}
 
+/** 分享行程只带日程与概况；地图（坐标/折线）整体不进分享。 */
 export interface ShareItinerary {
   totals?: ItineraryTotals
   days: ShareItineraryDay[]
-  map?: ItineraryMap | null
 }
 
 export interface ShareConstraints {
@@ -299,7 +364,7 @@ export interface ShareResult {
 }
 
 export interface ShareSnapshot {
-  version: 1
+  version: 2
   threadId: string
   savedAt: number
   title: string

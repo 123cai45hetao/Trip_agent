@@ -13,7 +13,15 @@ import {
   rememberRecentTrip,
   writeStoredSession,
 } from '@/services/storage'
-import type { ClarifyPayload, JobAccepted, JobView, ThreadView, TripResult } from '@/types/api'
+import type {
+  ClarifyPayload,
+  EditOptions,
+  EditPayload,
+  JobAccepted,
+  JobView,
+  ThreadView,
+  TripResult,
+} from '@/types/api'
 import type {
   ChatMessage,
   HealthState,
@@ -41,6 +49,9 @@ const RECOVERABLE_FAILURE_CODES = new Set([
 ])
 const MAX_POLL_FAILURES = 3
 const POLL_INTERVAL_MS = 1000
+// 清单编辑不调模型，正常 1–3 秒；给地图折线重算留余量
+const EDIT_POLL_MS = 350
+const EDIT_WAIT_MS = 90_000
 
 interface PendingSubmission {
   threadId: string
@@ -95,6 +106,10 @@ export function createTripStore() {
   const pollNotice = ref<string | null>(null)
   const lastJobId = ref<string | null>(null)
   const lastSubmittedText = ref<string | null>(null)
+  const editing = ref(false)
+  const editError = ref<string | null>(null)
+  // 每次「非编辑」的新结果（首次生成/反馈重选）自增，结果页据此回到第 1 天；编辑不动当前天
+  const viewEpoch = ref(0)
 
   let generation = 0
   let pollController: AbortController | null = null
@@ -104,14 +119,19 @@ export function createTripStore() {
   let ticker: ReturnType<typeof setInterval> | null = null
   let restoreTarget: string | null = null
   let healthController: AbortController | null = null
+  let editController: AbortController | null = null
+  let editTimer: ReturnType<typeof setTimeout> | null = null
 
   const busy = computed(() => phase.value === 'submitting' || phase.value === 'pending' || phase.value === 'running')
   const isRunning = computed(() => busy.value || initializing.value)
   const elapsed = computed(() => elapsedSeconds(nowMs.value, startedAtMs.value))
   const isSlow = computed(() => busy.value && elapsed.value >= 10)
   const hasRecoverablePoll = computed(() => Boolean(error.value?.kind === 'poll' && jobId.value && threadId.value))
+  const canEdit = computed(
+    () => phase.value === 'done' && Boolean(result.value) && Boolean(threadId.value) && !editing.value && !busy.value,
+  )
   const canSend = computed(() => {
-    if (initializing.value || restoreError.value || busy.value || pendingSubmission.value) return false
+    if (initializing.value || restoreError.value || busy.value || editing.value || pendingSubmission.value) return false
     if (hasRecoverablePoll.value) return false
     return ['idle', 'done', 'waiting_clarify', 'error'].includes(phase.value)
   })
@@ -150,6 +170,38 @@ export function createTripStore() {
     pollController = null
     controller?.abort()
     resolvePollWait()
+  }
+
+  function resolveEditWait(): void {
+    if (editTimer !== null) clearTimeout(editTimer)
+    editTimer = null
+  }
+
+  function stopEditWait(): void {
+    const controller = editController
+    editController = null
+    controller?.abort()
+    resolveEditWait()
+  }
+
+  function waitForEditPoll(ms: number, controller: AbortController): Promise<void> {
+    return new Promise((resolve) => {
+      if (controller.signal.aborted) {
+        resolve()
+        return
+      }
+      let settled = false
+      const finish = (): void => {
+        if (settled) return
+        settled = true
+        if (editTimer !== null) clearTimeout(editTimer)
+        editTimer = null
+        controller.signal.removeEventListener('abort', finish)
+        resolve()
+      }
+      editTimer = setTimeout(finish, ms)
+      controller.signal.addEventListener('abort', finish, { once: true })
+    })
   }
 
   function stopRestore(): void {
@@ -207,9 +259,12 @@ export function createTripStore() {
     restoreTarget = null
     lastJobId.value = null
     lastSubmittedText.value = null
+    editing.value = false
+    editError.value = null
     stopTicker()
     stopPolling()
     stopRestore()
+    stopEditWait()
   }
 
   function beginNewSession(): void {
@@ -235,6 +290,9 @@ export function createTripStore() {
     stopPolling()
     stopTicker()
     stopRestore()
+    stopEditWait()
+    editing.value = false
+    editError.value = null
     const text = message?.trim() || '这次没有排成功，请再试一次。'
     const lastUserMessage = [...messages.value].reverse().find((item) => item.role === 'user')?.text
     if (!draft.value.trim() && lastUserMessage) draft.value = lastUserMessage
@@ -261,7 +319,11 @@ export function createTripStore() {
     phase.value = 'error'
   }
 
-  function rememberCompletedResult(resultValue: TripResult, latestJobId: string | null): void {
+  function rememberCompletedResult(
+    resultValue: TripResult,
+    latestJobId: string | null,
+    options: { fromEdit?: boolean } = {},
+  ): void {
     stopTicker()
     stopPolling()
     const parts = buildTripTitle(resultValue)
@@ -277,6 +339,8 @@ export function createTripStore() {
     jobId.value = latestJobId
     lastJobId.value = latestJobId
     phase.value = 'done'
+    // 编辑后保留用户当前查看的那一天/那个景点；只有新一版行程才回到第 1 天
+    if (!options.fromEdit) viewEpoch.value += 1
     if (threadId.value) {
       persistSession()
       recentTrips.value = rememberRecentTrip({
@@ -352,6 +416,9 @@ export function createTripStore() {
   function settleCancelledJob(): void {
     stopPolling()
     stopTicker()
+    stopEditWait()
+    editing.value = false
+    editError.value = null
     jobId.value = null
     stage.value = null
     progressLog.value = []
@@ -372,6 +439,9 @@ export function createTripStore() {
     if (!draft.value.trim() && lastUser) draft.value = lastUser
     stopPolling()
     stopTicker()
+    stopEditWait()
+    editing.value = false
+    editError.value = null
     generation += 1
     clearStoredSession()
     jobId.value = null
@@ -623,6 +693,7 @@ export function createTripStore() {
     result.value = null
     clarify.value = null
     error.value = null
+    editError.value = null
     busyNotice.value = null
     pollNotice.value = null
     stage.value = null
@@ -665,6 +736,89 @@ export function createTripStore() {
     pollAccepted(targetJob, targetThread, generation)
   }
 
+  /**
+   * P6 清单式编辑：提交一次编辑并等待编辑 job 完成。
+   * - 成功：用后端返回的新结果替换（保留当前查看的日期/景点）；
+   * - 失败/取消：保留旧结果，只在 editError 里给出中文提示；
+   * - 并发/忙碌：直接提示，不动聊天任务状态。
+   */
+  async function editTrip(payload: EditPayload): Promise<void> {
+    const thread = threadId.value
+    if (!thread || !result.value || editing.value) return
+    if (busy.value) {
+      editError.value = '上一条还在处理，请稍候。'
+      return
+    }
+    editing.value = true
+    editError.value = null
+    stopEditWait()
+    const controller = new AbortController()
+    editController = controller
+    try {
+      const accepted = await tripApi.submitEdit(
+        thread,
+        { ...payload, client_msg_id: createId('edit') },
+        controller.signal,
+      )
+      if (editController !== controller || controller.signal.aborted) return
+      const deadline = Date.now() + EDIT_WAIT_MS
+      while (!controller.signal.aborted && editController === controller) {
+        const view = await tripApi.getJob(accepted.job_id, controller.signal)
+        if (editController !== controller || controller.signal.aborted) return
+        if (view.status === 'done') {
+          if (view.result && typeof view.result.reply === 'string') {
+            rememberCompletedResult(view.result, view.job_id, { fromEdit: true })
+          } else {
+            editError.value = '调整没成功，原行程没动。'
+          }
+          return
+        }
+        if (view.status === 'failed') {
+          editError.value = view.error?.message?.trim() || '调整没成功，原行程没动。'
+          return
+        }
+        if (view.status === 'cancelled') {
+          editError.value = '这次调整被取消了，原行程没动。'
+          return
+        }
+        if (Date.now() >= deadline) {
+          editError.value = '这次调整等太久了，先停一下；刷新页面看看是否已经生效。'
+          return
+        }
+        await waitForEditPoll(EDIT_POLL_MS, controller)
+      }
+    } catch (caught) {
+      if (controller.signal.aborted) return
+      editError.value = readableError(caught, '调整没成功，请稍后再试。')
+    } finally {
+      if (editController === controller) {
+        editController = null
+        resolveEditWait()
+        editing.value = false
+      }
+    }
+  }
+
+  async function fetchEditOptions(): Promise<EditOptions | null> {
+    const thread = threadId.value
+    if (!thread) return null
+    try {
+      return await tripApi.getEditOptions(thread)
+    } catch (caught) {
+      editError.value = readableError(caught, '候选地点没拿到，稍后再试。')
+      return null
+    }
+  }
+
+  function clearEditError(): void {
+    editError.value = null
+  }
+
+  /** 结果页本地校验不通过时的提示（如锁定点不能删），复用同一个提示条。 */
+  function notifyEditError(message: string): void {
+    editError.value = message
+  }
+
   function toggleClarifyAnswer(field: string, value: string): void {
     const next = { ...selectedClarifyAnswers.value }
     if (next[field] === value) delete next[field]
@@ -678,6 +832,9 @@ export function createTripStore() {
     stopPolling()
     stopTicker()
     stopRestore()
+    stopEditWait()
+    editing.value = false
+    editError.value = null
     const cached = readStoredSession()
     phase.value = 'idle'
     initializing.value = true
@@ -796,6 +953,8 @@ export function createTripStore() {
     stopTicker()
     stopPolling()
     stopRestore()
+    stopEditWait()
+    editing.value = false
     healthController?.abort()
     healthController = null
   }
@@ -830,12 +989,16 @@ export function createTripStore() {
     pollNotice,
     lastJobId,
     lastSubmittedText,
+    editing,
+    editError,
+    viewEpoch,
     // computed
     busy,
     isRunning,
     elapsed,
     isSlow,
     canSend,
+    canEdit,
     hasRecoverablePoll,
     nextAction,
     // actions
@@ -843,6 +1006,10 @@ export function createTripStore() {
     retryRestore,
     openRecent,
     send,
+    editTrip,
+    fetchEditOptions,
+    clearEditError,
+    notifyEditError,
     retryPendingSubmission,
     recoverPolling,
     toggleClarifyAnswer,

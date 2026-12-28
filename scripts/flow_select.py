@@ -159,9 +159,11 @@ def main() -> None:
         diagnostics_json="null",
         pick_target=str(target),
         feedback_json="null",
+        locks_json="[]",
     )
     for ph in ("$constraints_json", "$candidates_json", "$evidence_json",
-               "$diagnostics_json", "$pick_target", "$assumptions_json", "$feedback_json"):
+               "$diagnostics_json", "$pick_target", "$assumptions_json", "$feedback_json",
+               "$locks_json"):
         assert ph not in prompt, f"占位符未替换: {ph}"
 
     resp = client.chat.completions.create(

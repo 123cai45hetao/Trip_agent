@@ -2,7 +2,6 @@ import type {
   Anchor,
   ItineraryDay,
   ItineraryItem,
-  ItineraryMap,
   ReturnLeg,
   ShareItineraryDay,
   ShareResult,
@@ -12,12 +11,11 @@ import type {
   Weather,
 } from '@/types/api'
 import { buildTripTitle } from '@/domain/format'
-import { resolveUsableMap } from '@/domain/mapData'
 
 /**
  * 分享页只吃这一份公开白名单快照。
  * 只保留行程才能看懂的内容：日期与同行人、每天的安排、天气。
- * 回复、提醒、来源、预算、住宿（含酒店名/地址）、检索词和知识库都不进入快照。
+ * 回复、提醒、来源、预算、住宿（含酒店名/地址）、检索词、知识库和**地图（坐标/折线）**都不进入快照。
  */
 
 function publicAnchor(anchor?: Anchor | null): Anchor | null {
@@ -87,32 +85,16 @@ function publicConstraints(constraints: TripConstraints): ShareResult['constrain
   }
 }
 
-/**
- * 分享的是后端校验过的腾讯地图坐标与折线，不在浏览器里重新算路。
- * 即使后端已把住宿统一命名，这里仍再脱敏一次，避免将来 provider 改名把酒店带出去。
- */
-function publicMap(map?: ItineraryMap | null): ItineraryMap | null {
-  const usable = resolveUsableMap(map)
-  if (!usable) return null
-  return {
-    ...usable,
-    places: usable.places.map((place) =>
-      place.kind === 'lodging' ? { ...place, name: '住宿' } : place,
-    ),
-  }
-}
-
+/** 分享只保留每日安排、概况和天气；地图（地点坐标与折线）整体不进分享，从源头删掉。 */
 export function buildPublicResult(result: TripResult): ShareResult {
   const constraints = result.constraints ?? result.itinerary?.constraints ?? {}
   const weather: Record<string, Weather> = {}
   for (const [date, item] of Object.entries(result.weather ?? {})) weather[date] = publicWeather(item)
-  const map = publicMap(result.itinerary?.map)
   return {
     constraints: publicConstraints(constraints),
     itinerary: {
       totals: result.itinerary?.totals ? { ...result.itinerary.totals } : undefined,
       days: (result.itinerary?.days ?? []).map(publicDay),
-      ...(map ? { map } : {}),
     },
     weather,
   }
@@ -120,7 +102,7 @@ export function buildPublicResult(result: TripResult): ShareResult {
 
 export function buildShareSnapshot(threadId: string, result: TripResult, savedAt = Date.now()): ShareSnapshot {
   return {
-    version: 1,
+    version: 2,
     threadId,
     savedAt,
     title: buildTripTitle(result).title,

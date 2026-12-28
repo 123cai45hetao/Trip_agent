@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     message TEXT NOT NULL,
     status TEXT NOT NULL,
     stage TEXT,
+    kind TEXT NOT NULL DEFAULT 'chat',
     error_code TEXT,
     error_message TEXT,
     clarify_json TEXT,
@@ -52,6 +53,8 @@ class JobStore:
             cols = {row["name"] for row in conn.execute("PRAGMA table_info(jobs)").fetchall()}
             if "timings_json" not in cols:
                 conn.execute(f"ALTER TABLE jobs ADD COLUMN {_TIMINGS_COLUMN}")
+            if "kind" not in cols:
+                conn.execute("ALTER TABLE jobs ADD COLUMN kind TEXT NOT NULL DEFAULT 'chat'")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=5.0)
@@ -83,9 +86,11 @@ class JobStore:
             ).fetchone()
         return dict(row) if row else None
 
-    def create_job(self, thread_id: str, client_msg_id: str, message: str) -> tuple[dict, bool]:
+    def create_job(self, thread_id: str, client_msg_id: str, message: str,
+                   kind: str = "chat") -> tuple[dict, bool]:
         """新建任务；同 (thread_id, client_msg_id) 已存在则返回旧任务（幂等）。
 
+        kind: chat（发消息走图）/ edit（结果页清单编辑，不调 LLM）。
         返回 (job, existed)。同会话已有 pending/running 时抛 ThreadBusy。
         """
         now = time.time()
@@ -105,9 +110,9 @@ class JobStore:
         try:
             with self._connect() as conn:
                 conn.execute(
-                    "INSERT INTO jobs(job_id, thread_id, client_msg_id, message, status, stage, created_at) "
-                    "VALUES (?, ?, ?, ?, 'pending', 'queued', ?)",
-                    (job_id, thread_id, client_msg_id, message, now),
+                    "INSERT INTO jobs(job_id, thread_id, client_msg_id, message, status, stage, kind, "
+                    "created_at) VALUES (?, ?, ?, ?, 'pending', 'queued', ?, ?)",
+                    (job_id, thread_id, client_msg_id, message, kind, now),
                 )
                 conn.execute("UPDATE threads SET updated_at = ? WHERE thread_id = ?", (now, thread_id))
         except sqlite3.IntegrityError:

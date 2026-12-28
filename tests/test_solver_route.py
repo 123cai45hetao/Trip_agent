@@ -380,3 +380,15 @@ def test_matrix_deadline_and_estimate_cache(tmp_path):
         fetcher=fetcher, retries=0, sleeper=lambda s: None,
     )
     assert calls == [] and m2[("a", "b")]["estimated"] is True
+
+
+def test_build_day_no_evening_with_lodging_anchor_keeps_return_last():
+    """带娃/带爸妈 + 住宿锚点：回住宿永远最后，不再在最后补 19:00 晚餐占位。"""
+    spots = [_spot("p1", 114.05, category="公园")]
+    anchor = {"poi_id": "hotel", "name": "测试酒店", "address": "地址", "lat": 22.55, "lng": 114.06}
+    day = build_day(spots, start_time="09:30", no_evening=True, end_anchor=anchor)
+    assert day["return_leg"] is not None
+    assert [it.get("kind", "spot") for it in day["items"]] == ["spot"]
+    assert day["end_time"] == day["return_leg"]["arrive"]
+    assert day["end_anchor"]["poi_id"] == "hotel"
+    assert not any(it.get("name") == "晚餐" for it in day["items"])
