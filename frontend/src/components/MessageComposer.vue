@@ -265,6 +265,10 @@ defineExpose({ focus })
 }
 
 @media (max-width: 560px) {
+  .composer-wrap__meta {
+    display: none;
+  }
+
   .composer-wrap__keys {
     display: none;
   }

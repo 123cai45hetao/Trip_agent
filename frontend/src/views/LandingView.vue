@@ -219,7 +219,7 @@ async function openRecent(threadId: string): Promise<void> {
 
 @media (max-width: 640px) {
   .landing {
-    padding: 5px 0 28px;
+    padding: 10px 0 30px;
   }
 
   .hero__intro {
@@ -227,15 +227,14 @@ async function openRecent(threadId: string): Promise<void> {
     justify-self: stretch;
   }
 
+  /* 移动端收掉眉标，让首屏只有标题 + 输入框，留白更干净 */
   .hero__kicker {
-    margin-bottom: 8px;
-    font-size: 10px;
-    letter-spacing: 0.15em;
+    display: none;
   }
 
   .hero__title {
-    font-size: clamp(30px, 8.8vw, 38px);
-    line-height: 1.22;
+    font-size: clamp(28px, 8.2vw, 34px);
+    line-height: 1.24;
   }
 
   .hero__title-break {
@@ -248,16 +247,16 @@ async function openRecent(threadId: string): Promise<void> {
   }
 
   .hero__composer {
-    margin-top: 14px;
+    margin-top: 18px;
   }
 
   .hero__ideas {
-    margin-top: 16px;
+    margin-top: 26px;
   }
 
   .hero__foot {
-    margin-top: 18px;
-    padding-top: 14px;
+    margin-top: 22px;
+    padding-top: 16px;
   }
 
   .highlights {
@@ -267,6 +266,8 @@ async function openRecent(threadId: string): Promise<void> {
   .hero__disclaimer {
     margin-top: 0;
     text-align: left;
+    font-size: 10.5px;
+    line-height: 1.7;
   }
 }
 </style>

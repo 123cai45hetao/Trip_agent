@@ -378,6 +378,8 @@ onBeforeUnmount(() => {
 
 .share-footer__cta h2 {
   margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.01em;
 }
 
 .share-tabs {
@@ -514,7 +516,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 24px 26px;
+  padding: 20px 24px;
   border: 1px solid #e2e8f8;
   border-radius: 22px;
   background: linear-gradient(110deg, #f2f5fc 0%, #f8f9fd 52%, #f5fafe 100%);

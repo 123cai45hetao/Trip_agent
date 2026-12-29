@@ -1486,11 +1486,10 @@ function previewShare(): void {
   }
 
   .map-panel {
-    height: clamp(330px, 43vh, 430px);
+    height: clamp(210px, 30vh, 270px);
     overflow: hidden;
-    border: 1px solid rgba(32, 36, 43, 0.08);
-    border-bottom: 0;
-    border-radius: 24px 24px 0 0;
+    border: 0;
+    border-radius: 20px 20px 0 0;
   }
 
   .map-panel :deep(.itinerary-map) {
@@ -1500,12 +1499,11 @@ function previewShare(): void {
 
   .plan-panel {
     z-index: 2;
-    margin-top: -24px;
-    padding: 22px 20px 0;
-    border: 1px solid rgba(32, 36, 43, 0.08);
-    border-bottom: 0;
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -14px 30px -20px rgba(32, 36, 43, 0.28);
+    margin-top: -16px;
+    padding: 18px 18px 0;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 26px -22px rgba(26, 35, 48, 0.25);
   }
 
   .day-tabs {
@@ -1546,65 +1544,103 @@ function previewShare(): void {
   }
 
   .plan-panel {
-    padding: 20px 16px 0;
+    padding: 16px 16px 0;
   }
 
   .plan-head__bar {
-    gap: 10px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
   }
 
   .plan-head__eyebrow {
-    width: 100%;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
     margin-top: 0;
+    padding: 6px 10px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .plan-head__actions {
-    width: 100%;
-    justify-content: space-between;
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: flex-end;
   }
 
-  .text-btn,
+  /* 手机上「再排一版」顶栏已有入口，这里只留分享，避免一排大按钮 */
+  .plan-head__actions .text-btn {
+    display: none;
+  }
+
   .share-btn {
-    min-height: 38px;
-    padding: 0 15px;
-    font-size: 12.5px;
+    min-height: 34px;
+    padding: 0 13px;
+    font-size: 12px;
   }
 
   .plan-head__title {
-    margin-top: 9px;
-    font-size: 32px;
+    margin: 12px 0 10px;
+    font-size: 25px;
+  }
+
+  .meta-strip {
+    gap: 6px;
+  }
+
+  .meta-strip__item {
+    padding: 5px 10px;
+    font-size: 11px;
   }
 
   .reply-bubble {
-    margin-top: 13px;
-    padding: 13px;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
   }
 
   .reply-bubble__text {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
+  /* 手机上的按天切换改回单行横滑，省掉两行卡片占的纵向空间 */
   .day-tabs {
-    margin-right: -4px;
-    margin-left: -4px;
-    padding: 4px;
+    display: flex;
+    gap: 8px;
+    margin: 14px -16px 0;
+    padding: 2px 16px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .day-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .day-tab {
-    flex-basis: 142px;
+    flex: 0 0 138px;
     padding: 10px 12px;
   }
 
+  .weather-bar {
+    margin-top: 8px;
+    padding: 9px 12px;
+    gap: 4px 8px;
+  }
+
   .weather-bar__sun {
-    width: 100%;
-    margin-left: 30px;
+    display: none;
   }
 
   .feedback-dock {
     margin-right: -16px;
     margin-left: -16px;
-    padding-right: 16px;
-    padding-left: 16px;
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .feedback-dock__label {
+    display: none;
   }
 
   .result-footnote {

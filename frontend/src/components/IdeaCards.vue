@@ -36,28 +36,28 @@ const ideas = computed(() => {
   const later = upcomingSaturday(2)
   return [
     {
-      slug: 'shenzhen',
-      title: '深圳 · 周末看海',
-      meta: '2 天 · 朋友同行 · 预算 ¥3,000',
-      image: '/images/szbay.jpg',
-      alt: '深圳湾海边的日落',
-      prompt: `${shortDate(saturday)}去深圳玩两天，和朋友一起，预算3000，想看海、逛创意园和老街。`,
-    },
-    {
       slug: 'hangzhou',
-      title: '杭州 · 陪爸妈慢游',
-      meta: '3 天 · 带爸妈 · 预算 ¥5,000',
+      title: '杭州 · 带爸妈慢游',
+      meta: '3 天 · 带爸妈',
       image: '/images/westlake.jpg',
       alt: '杭州西湖边的绿树与湖水',
-      prompt: `${shortDate(friday)}带爸妈去杭州玩三天，节奏慢一点，预算5000，少走路。`,
+      prompt: `${shortDate(friday)}带爸妈去杭州玩三天。`,
     },
     {
       slug: 'xiamen',
-      title: '厦门 · 一个人放空',
-      meta: '3 天 · 一个人 · 预算 ¥1,500',
+      title: '厦门 · 和朋友看海',
+      meta: '3 天 · 朋友同行',
       image: '/images/xiamen.jpg',
       alt: '厦门环岛路旁的海滩',
-      prompt: `${shortDate(later)}一个人去厦门看海，玩三天，预算1500，想躺平一点。`,
+      prompt: `${shortDate(saturday)}和朋友去厦门玩三天，想看海。`,
+    },
+    {
+      slug: 'qingdao',
+      title: '青岛 · 情侣吹海风',
+      meta: '2 天 · 情侣同行',
+      image: '/images/szbay.jpg',
+      alt: '海边日落',
+      prompt: `${shortDate(later)}和对象去青岛玩两天。`,
     },
   ]
 })
@@ -337,6 +337,54 @@ function openRecent(threadId: string): void {
 }
 
 @media (max-width: 560px) {
+  .ideas__row {
+    gap: 10px;
+  }
+
+  .ideas__title,
+  .recents__title {
+    font-size: 14px;
+  }
+
+  .idea {
+    padding: 10px 12px 10px 10px;
+    gap: 11px;
+  }
+
+  .idea__img {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+
+  .idea__title {
+    font-size: 13.5px;
+  }
+
+  .idea__meta {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+
+  .idea__arrow {
+    width: 26px;
+    height: 26px;
+  }
+
+  .recents {
+    margin-top: 14px;
+    padding: 14px 18px 4px;
+    border-radius: 18px;
+  }
+
+  .recents__hint {
+    display: none;
+  }
+
+  .recent {
+    padding: 11px 2px;
+  }
+
   .recent__text small {
     display: none;
   }

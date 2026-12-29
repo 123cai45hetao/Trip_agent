@@ -369,6 +369,19 @@ function forwardSelectStop(selection: MapMarkerSelection): void {
   }
 }
 
+@media (max-width: 720px) {
+  /* 手机地图只留底图 + 路线，浮层文字收掉，避免压住地图 */
+  .itinerary-map__place,
+  .itinerary-map__legend,
+  .itinerary-map__footnote {
+    display: none;
+  }
+
+  .itinerary-map {
+    min-height: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .itinerary-map__loading-dot {
     animation: none;
