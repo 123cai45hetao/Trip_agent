@@ -136,10 +136,10 @@ function openRecent(threadId: string): void {
 
 .ideas__title,
 .recents__title {
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.01em;
-  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  color: var(--ink);
 }
 
 .recents__hint {
@@ -150,40 +150,38 @@ function openRecent(threadId: string): void {
 .ideas__row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .idea {
   position: relative;
   display: flex;
   min-width: 0;
-  padding: 8px;
+  padding: 11px 12px 11px 11px;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   text-align: left;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 12px 26px -24px rgba(31, 41, 55, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-soft);
   transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
 }
 
 .idea:hover {
-  border-color: #f3c4ad;
   background: #fff;
-  box-shadow: 0 18px 28px -22px rgba(193, 100, 57, 0.45);
-  transform: translateY(-2px);
+  box-shadow: 0 28px 46px -26px rgba(26, 35, 48, 0.32);
+  transform: translateY(-4px);
 }
 
 .idea__img {
-  width: 54px;
-  height: 54px;
+  width: 62px;
+  height: 62px;
   flex: 0 0 auto;
-  border-radius: 12px;
+  border-radius: 14px;
   object-fit: cover;
 }
 
@@ -196,9 +194,10 @@ function openRecent(threadId: string): void {
 
 .idea__title {
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 800;
   line-height: 1.45;
+  letter-spacing: -0.005em;
   color: var(--ink);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -206,7 +205,8 @@ function openRecent(threadId: string): void {
 
 .idea__meta {
   overflow: hidden;
-  font-size: 10.5px;
+  margin-top: 3px;
+  font-size: 11.5px;
   line-height: 1.4;
   color: var(--muted);
   text-overflow: ellipsis;
@@ -215,21 +215,23 @@ function openRecent(threadId: string): void {
 
 .idea__arrow {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  color: var(--muted);
-  background: var(--paper);
+  color: var(--ink-2);
+  background: var(--canvas-2);
   transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
+    color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .idea:hover .idea__arrow {
   color: #fff;
-  background: var(--orange);
+  background: var(--teal);
+  transform: rotate(45deg);
 }
 
 .idea__arrow svg {
@@ -238,43 +240,50 @@ function openRecent(threadId: string): void {
 }
 
 .recents {
-  margin-top: 2px;
-  padding: 14px 16px;
-  border: 1px dashed #d9e1e8;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.5);
+  margin-top: 18px;
+  padding: 18px 24px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--shadow-soft);
 }
 
 .recents__head {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .recents__list {
   display: grid;
-  gap: 2px;
+  gap: 0;
 }
 
 .recent {
   display: flex;
   width: 100%;
-  padding: 9px 6px;
+  padding: 12px 2px;
   align-items: center;
-  gap: 10px;
-  border-radius: 10px;
+  gap: 12px;
+  border-top: 1px dashed var(--line);
+  border-radius: 0;
   text-align: left;
   background: transparent;
-  transition: background-color 0.18s ease;
+  transition: padding-left 0.25s ease;
+}
+
+.recents__list li:first-child .recent {
+  border-top: none;
 }
 
 .recent:hover {
-  background: #fff;
+  padding-left: 8px;
+  background: transparent;
 }
 
 .recent__dot {
   width: 8px;
   height: 8px;
   flex: 0 0 auto;
-  border: 2px solid var(--orange);
+  border: 2px solid var(--teal);
   border-radius: 50%;
   background: #fff;
 }
@@ -289,8 +298,8 @@ function openRecent(threadId: string): void {
 
 .recent__text strong {
   overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--ink);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -298,15 +307,21 @@ function openRecent(threadId: string): void {
 
 .recent__text small {
   flex: 0 0 auto;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
 .recent__arrow {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--faint);
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.recent:hover .recent__arrow {
+  color: var(--teal);
+  transform: translateX(4px);
 }
 
 @media (max-width: 900px) {

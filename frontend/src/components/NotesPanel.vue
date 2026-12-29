@@ -167,7 +167,7 @@ defineExpose({ openCitation })
   display: none;
 }
 .notes__summary:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--teal);
   outline-offset: 3px;
   border-radius: 6px;
 }

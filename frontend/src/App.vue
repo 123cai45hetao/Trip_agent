@@ -102,7 +102,7 @@ async function startFreshFromRestore(): Promise<void> {
 
 .app-frame--share {
   min-height: 100dvh;
-  background: var(--paper);
+  background: var(--canvas);
 }
 
 .app-boot {
@@ -112,8 +112,8 @@ async function startFreshFromRestore(): Promise<void> {
   padding: 32px 20px;
   place-items: center;
   background:
-    radial-gradient(760px 360px at 50% 0%, rgba(255, 122, 69, 0.12), transparent 70%),
-    var(--paper);
+    radial-gradient(760px 360px at 50% 0%, rgba(74, 110, 210, 0.12), transparent 70%),
+    var(--canvas);
 }
 
 .app-boot__card {
@@ -132,10 +132,10 @@ async function startFreshFromRestore(): Promise<void> {
   height: 58px;
   margin: 0 auto 20px;
   place-items: center;
-  border: 1px solid #ffdac2;
+  border: 1px solid #D1D9F0;
   border-radius: 20px;
-  background: #fff4ea;
-  color: var(--orange);
+  background: #EFF2FA;
+  color: var(--teal);
 }
 
 .app-boot__mark :deep(svg) {
@@ -145,8 +145,8 @@ async function startFreshFromRestore(): Promise<void> {
 
 .app-boot__mark--muted {
   border-color: var(--line);
-  background: #fff7f2;
-  color: #c65120;
+  background: #F5F7FC;
+  color: #3A59AE;
   font-family: var(--font-mono);
   font-size: 24px;
   font-weight: 800;
@@ -170,7 +170,7 @@ async function startFreshFromRestore(): Promise<void> {
 .app-boot .spinner {
   display: inline-block;
   margin-top: 24px;
-  color: var(--orange);
+  color: var(--teal);
 }
 
 .app-boot__actions {

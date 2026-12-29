@@ -155,10 +155,10 @@ function renderOverlays(): void {
   const legStyleId = `leg-${props.activeDay}`
   type PolylineStyleOptions = ConstructorParameters<TencentMapNamespace['PolylineStyle']>[0]
   const legStyleOptions: Record<MapTravelMode, PolylineStyleOptions> = {
-    transit: { color: currentAccent.main, width: 6, borderWidth: 2, borderColor: '#ffffff', lineCap: 'round', lineJoin: 'round' },
-    walk: { color: currentAccent.main, width: 5, borderWidth: 2, borderColor: '#ffffff', lineCap: 'round', lineJoin: 'round', dashArray: [7, 7] },
-    drive: { color: currentAccent.main, width: 6, borderWidth: 2, borderColor: '#ffffff', lineCap: 'round', lineJoin: 'round' },
-    bicycling: { color: currentAccent.main, width: 4, borderWidth: 2, borderColor: '#ffffff', lineCap: 'round', lineJoin: 'round', dashArray: [4, 6] },
+    transit: { color: currentAccent.main, width: 6, borderWidth: 2, borderColor: '#FFFFFF', lineCap: 'round', lineJoin: 'round' },
+    walk: { color: currentAccent.main, width: 5, borderWidth: 2, borderColor: '#FFFFFF', lineCap: 'round', lineJoin: 'round', dashArray: [7, 7] },
+    drive: { color: currentAccent.main, width: 6, borderWidth: 2, borderColor: '#FFFFFF', lineCap: 'round', lineJoin: 'round' },
+    bicycling: { color: currentAccent.main, width: 4, borderWidth: 2, borderColor: '#FFFFFF', lineCap: 'round', lineJoin: 'round', dashArray: [4, 6] },
   }
   for (const mode of Object.keys(legStyleOptions) as MapTravelMode[]) {
     legStyles[`${legStyleId}-${mode}`] = new sdk.PolylineStyle(legStyleOptions[mode])
@@ -285,7 +285,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #e8f0f4;
+  background: #E8F0F4;
 }
 
 .tencent-map__canvas {

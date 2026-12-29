@@ -90,7 +90,7 @@ function pick(field: string, value: string): void {
   padding: 28px 30px 26px;
   border-radius: 24px;
   background:
-    radial-gradient(340px 170px at 100% 0%, rgba(255, 122, 69, 0.09), transparent 72%),
+    radial-gradient(340px 170px at 100% 0%, rgba(74, 110, 210, 0.09), transparent 72%),
     #fff;
   animation: rise-in 0.28s ease both;
 }
@@ -107,8 +107,8 @@ function pick(field: string, value: string): void {
   width: 44px;
   height: 44px;
   place-items: center;
-  color: var(--orange-deep);
-  background: var(--orange-soft);
+  color: var(--teal-deep);
+  background: var(--teal-soft);
   border-radius: 15px;
 }
 
@@ -140,7 +140,7 @@ function pick(field: string, value: string): void {
 
 .slot {
   padding: 15px 16px;
-  background: #fbfbf9;
+  background: #FAFAFA;
   border: 1px solid var(--line);
   border-radius: 16px;
 }
@@ -157,8 +157,8 @@ function pick(field: string, value: string): void {
   padding: 2px 6px;
   font-size: 10.5px;
   line-height: 1.5;
-  color: var(--orange-ink);
-  background: var(--orange-soft);
+  color: var(--teal-ink);
+  background: var(--teal-soft);
   border-radius: 6px;
 }
 
@@ -198,15 +198,15 @@ function pick(field: string, value: string): void {
 
 .choice:hover {
   color: var(--ink);
-  border-color: #f0bfa6;
+  border-color: #B8C2DE;
   transform: translateY(-1px);
 }
 
 .choice.is-picked {
   font-weight: 600;
-  color: var(--orange-ink);
-  background: var(--orange-soft);
-  border-color: #f4b08c;
+  color: var(--teal-ink);
+  background: var(--teal-soft);
+  border-color: #A5B3DB;
 }
 
 .choice svg {

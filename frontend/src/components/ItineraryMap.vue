@@ -152,7 +152,7 @@ function forwardSelectStop(selection: MapMarkerSelection): void {
   height: 100%;
   min-height: 360px;
   overflow: hidden;
-  background: #edf2f4;
+  background: #EDF2F4;
 }
 
 .itinerary-map > :deep(.route-map),
@@ -191,8 +191,8 @@ function forwardSelectStop(selection: MapMarkerSelection): void {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: #fff0e8;
-  color: var(--orange);
+  background: #EEF1F9;
+  color: var(--teal);
 }
 
 .itinerary-map__place strong,
@@ -273,8 +273,8 @@ function forwardSelectStop(selection: MapMarkerSelection): void {
 }
 
 .itinerary-map__day.is-active {
-  background: #fff3ec;
-  color: #9b3f16;
+  background: #F1F3FA;
+  color: #293D88;
 }
 
 .itinerary-map__day.is-active .itinerary-map__day-dot {
@@ -283,7 +283,7 @@ function forwardSelectStop(selection: MapMarkerSelection): void {
 }
 
 .itinerary-map__day:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--teal);
   outline-offset: 1px;
 }
 
@@ -293,7 +293,7 @@ function forwardSelectStop(selection: MapMarkerSelection): void {
   left: 50%;
   width: calc(100% - 28px);
   margin: 0;
-  color: #68737f;
+  color: #68737F;
   font-size: 10px;
   line-height: 1.5;
   text-align: center;
@@ -353,7 +353,7 @@ function forwardSelectStop(selection: MapMarkerSelection): void {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--teal);
   animation: map-loading-pulse 1.1s ease-in-out infinite;
 }
 

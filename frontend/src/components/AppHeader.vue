@@ -191,35 +191,38 @@ onBeforeUnmount(() => {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   border-radius: 12px;
   color: var(--ink);
   text-decoration: none;
 }
 
 .brand__mark {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
-  filter: drop-shadow(0 8px 12px rgba(233, 97, 43, 0.26));
+  filter: drop-shadow(0 10px 14px rgba(58, 89, 174, 0.5));
 }
 
 .brand__text {
   display: flex;
-  align-items: baseline;
-  gap: 9px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 
 .brand__name {
   font-size: 18px;
-  font-weight: 750;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
 }
 
 .brand__en {
   font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  line-height: 1;
+  letter-spacing: 0.26em;
   color: var(--muted);
 }
 
@@ -244,36 +247,55 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #b0bac5;
+  background: #B0BAC5;
 }
 
 .service-status--online .service-status__dot {
-  background: #36a675;
-  box-shadow: 0 0 0 3px rgba(54, 166, 117, 0.13);
+  background: #3BAE8A;
+  box-shadow: 0 0 0 3px rgba(59, 174, 138, 0.16);
 }
 
 .service-status--offline {
-  color: var(--orange-ink);
-  background: var(--orange-soft);
+  color: var(--teal-ink);
+  background: var(--teal-soft);
 }
 
 .service-status--offline .service-status__dot {
-  background: var(--orange);
+  background: var(--teal);
 }
 
 .service-status--checking .service-status__dot {
   animation: soft-pulse 1.5s ease-in-out infinite;
-  background: var(--muted-light);
+  background: var(--faint);
+}
+
+.new-trip-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.new-trip-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float);
+  border-color: var(--line);
 }
 
 .new-trip-btn .icon {
   width: 15px;
   height: 15px;
+  color: var(--teal);
 }
 
 .new-trip-btn:focus-visible {
-  border-color: var(--orange);
-  box-shadow: 0 0 0 4px rgba(255, 122, 69, 0.14);
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px rgba(74, 110, 210, 0.14);
   outline: none;
 }
 
@@ -285,11 +307,11 @@ onBeforeUnmount(() => {
   max-width: min(360px, calc(100vw - 36px));
   margin: 0;
   padding: 10px 14px;
-  border: 1px solid #f3d5c2;
+  border: 1px solid #CED5E7;
   border-radius: 14px;
-  background: #fff8f3;
-  color: #7d3f21;
-  box-shadow: 0 16px 36px -22px rgba(94, 53, 30, 0.5);
+  background: #F6F8FC;
+  color: #2E3C70;
+  box-shadow: 0 16px 36px -22px rgba(26, 35, 48, 0.5);
   font-size: 13px;
   line-height: 1.65;
 }
@@ -310,11 +332,11 @@ onBeforeUnmount(() => {
 .restart-dialog {
   width: min(470px, calc(100vw - 32px));
   padding: 0;
-  border: 1px solid rgba(229, 218, 207, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 24px;
-  background: #fffdfb;
+  background: #fff;
   color: var(--ink);
-  box-shadow: 0 36px 90px -28px rgba(41, 31, 24, 0.45);
+  box-shadow: 0 36px 90px -28px rgba(26, 35, 48, 0.45);
 }
 
 .restart-dialog::backdrop {
@@ -325,8 +347,8 @@ onBeforeUnmount(() => {
 .restart-dialog__body {
   padding: 28px 28px 24px;
   background:
-    radial-gradient(320px 170px at 0% 0%, rgba(255, 122, 69, 0.12), transparent 72%),
-    #fffdfb;
+    radial-gradient(320px 170px at 0% 0%, rgba(74, 110, 210, 0.12), transparent 72%),
+    #FFFFFF;
 }
 
 .restart-dialog__mark {
@@ -335,10 +357,10 @@ onBeforeUnmount(() => {
   height: 40px;
   margin-bottom: 16px;
   place-items: center;
-  border: 1px solid #f4d5c2;
+  border: 1px solid #CED5E8;
   border-radius: 13px;
-  background: #fff5ee;
-  color: var(--orange-deep);
+  background: #F2F5FB;
+  color: var(--teal-deep);
   font-size: 20px;
   font-weight: 700;
 }
@@ -367,19 +389,19 @@ onBeforeUnmount(() => {
 }
 
 .restart-dialog__danger {
-  border-color: #eed9cc;
-  color: #8f4728;
+  border-color: #D4D9E6;
+  color: #364681;
   background: transparent;
 }
 
 .restart-dialog__danger:hover {
-  border-color: #e6b89d;
-  background: #fff4ec;
-  color: #7e3719;
+  border-color: #AFB9D4;
+  background: #F1F3FA;
+  color: #273770;
 }
 
 .restart-dialog__actions .btn:focus-visible {
-  outline: 3px solid rgba(255, 122, 69, 0.35);
+  outline: 3px solid rgba(26, 35, 48, 0.35);
   outline-offset: 2px;
 }
 

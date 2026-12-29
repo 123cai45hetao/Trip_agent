@@ -157,7 +157,7 @@ function resume(): void {
   margin: 0;
   border: 0;
   border-radius: 16px;
-  background: #d8dfe7;
+  background: #D8DFE7;
   box-shadow: 0 16px 36px -26px rgba(31, 41, 55, 0.58);
 }
 
@@ -309,7 +309,7 @@ function resume(): void {
 }
 
 .carousel__arrow:hover {
-  border-color: #ccd6e0;
+  border-color: #CCD6E0;
   background: #fff;
 }
 
@@ -341,7 +341,7 @@ function resume(): void {
   height: 6px;
   border-radius: 999px;
   content: '';
-  background: #bdc7d2;
+  background: #BDC7D2;
   transform: translate(-50%, -50%);
   transition:
     width 0.24s ease,
@@ -350,7 +350,7 @@ function resume(): void {
 
 .carousel__dot.is-active::after {
   width: 18px;
-  background: var(--orange);
+  background: var(--teal);
 }
 
 @keyframes slide-in {

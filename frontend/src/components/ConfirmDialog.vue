@@ -78,8 +78,8 @@ onMounted(() => {
   border: 1px solid var(--line);
   border-radius: 22px;
   color: var(--ink);
-  background: #fffdf9;
-  box-shadow: 0 28px 80px rgba(35, 30, 24, 0.24);
+  background: #FFFFFF;
+  box-shadow: 0 28px 80px rgba(26, 35, 48, 0.24);
 }
 
 .confirm-dialog::backdrop {
@@ -125,7 +125,7 @@ onMounted(() => {
 
 .confirm-dialog__btn:hover:not(:disabled) {
   background: #fff;
-  border-color: var(--orange-soft);
+  border-color: var(--teal-soft);
 }
 
 .confirm-dialog__btn:disabled {
@@ -134,14 +134,14 @@ onMounted(() => {
 }
 
 .confirm-dialog__btn--primary {
-  border-color: var(--orange);
-  background: var(--orange);
+  border-color: var(--teal);
+  background: var(--teal);
   color: #fff;
 }
 
 .confirm-dialog__btn--primary:hover:not(:disabled) {
-  background: var(--orange-deep);
-  border-color: var(--orange-deep);
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
 }
 
 .confirm-dialog__btn--danger {
@@ -150,12 +150,12 @@ onMounted(() => {
 }
 
 .confirm-dialog__btn--danger:hover:not(:disabled) {
-  background: #b03d26;
-  border-color: #b03d26;
+  background: #B03D26;
+  border-color: #B03D26;
 }
 
 .confirm-dialog__btn:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--teal);
   outline-offset: 2px;
 }
 </style>

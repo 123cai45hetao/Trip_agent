@@ -6,11 +6,11 @@ export interface DayAccent {
   soft: string
 }
 
-/** DAY1 橙、DAY2 天空蓝与 UI 稿一致；多天行程用紫/青扩展，仍保持一天一色。 */
+/** DAY1 海盐蓝、DAY2 晴空蓝，多天用鸢尾紫/青绿扩展，一天一色。 */
 export const DAY_ACCENTS: DayAccent[] = [
-  { main: '#FF7A45', deep: '#F26A2E', soft: '#FFEDE3' },
-  { main: '#3FA9F5', deep: '#2B93E3', soft: '#E3F1FF' },
-  { main: '#7C6CF2', deep: '#6657E0', soft: '#ECEAFF' },
+  { main: '#4A6ED2', deep: '#3A59AE', soft: '#EDF0FA' },
+  { main: '#52A5E8', deep: '#3C8ACD', soft: '#E8F3FD' },
+  { main: '#8A7EE3', deep: '#6F63CE', soft: '#F1EFFC' },
   { main: '#20A486', deep: '#15866E', soft: '#E2F5EF' },
 ]
 

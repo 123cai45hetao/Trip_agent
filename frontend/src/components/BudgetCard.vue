@@ -170,12 +170,10 @@ function amountClass(amount?: number | null): string {
 
 <style scoped>
 .budget {
-  padding: 20px 22px 21px;
-  background:
-    radial-gradient(280px 140px at 100% 0%, rgba(255, 122, 69, 0.09), transparent 70%),
-    #fffdfa;
-  border: 1px solid #f0dfcf;
-  border-radius: 20px;
+  padding: 20px 20px 18px;
+  background: linear-gradient(180deg, #f6f8fd, #f4f6fc);
+  border: 1px solid #dbe2f6;
+  border-radius: 22px;
 }
 
 .budget__head {
@@ -187,58 +185,58 @@ function amountClass(amount?: number | null): string {
 }
 
 .budget__title {
-  margin-top: 3px;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: -0.02em;
+  margin-top: 10px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
 .budget__status {
   flex: 0 0 auto;
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
   border-radius: var(--radius-pill);
 }
 
 .budget__status--remaining {
-  color: #1f6e54;
-  background: #e3f3eb;
+  color: #1F6E54;
+  background: #E3F3EB;
 }
 
 .budget__status--over {
-  color: #a23625;
-  background: #fde8e1;
+  color: #A23625;
+  background: #FDE8E1;
 }
 
 .budget__status--unbounded {
   color: var(--muted-strong);
-  background: #f0f1f3;
+  background: #F0F1F3;
 }
 
 .budget__status--unknown {
-  color: #8a5a17;
-  background: #fcf0d8;
+  color: #805D21;
+  background: #F4EDE0;
 }
 
 .budget__figures {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .budget__figure {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
   min-width: 0;
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid #f1e7dc;
+  background: #fff;
+  border: 1px solid #e6ebf9;
   border-radius: 14px;
 }
 
@@ -247,24 +245,26 @@ function amountClass(amount?: number | null): string {
 }
 
 .budget__label {
-  font-size: 11.5px;
+  font-size: 10.5px;
   line-height: 1.5;
   color: var(--muted);
 }
 
 .budget__amount {
-  font-size: clamp(22px, 3vw, 29px);
-  font-weight: 650;
-  line-height: 1.3;
-  letter-spacing: -0.035em;
+  font-family: var(--font-mono);
+  font-size: clamp(21px, 2.8vw, 24px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--ink);
   white-space: nowrap;
 }
 
 .budget__limit {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.8;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--ink-2);
   white-space: nowrap;
 }
@@ -281,19 +281,18 @@ function amountClass(amount?: number | null): string {
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0;
-  color: #a26718;
+  color: #956C25;
 }
 
 .budget__scope {
-  margin-top: 10px;
-  font-size: 11.5px;
-  line-height: 1.75;
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.7;
   color: var(--muted);
 }
 
 .budget__items {
-  margin-top: 13px;
-  border-top: 1px dashed #ecdfd2;
+  margin-top: 8px;
 }
 
 .budget__item {
@@ -301,13 +300,16 @@ function amountClass(amount?: number | null): string {
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(236, 223, 210, 0.68);
+  padding: 11px 0;
+  border-top: 1px dashed #e2e8f8;
+}
+
+.budget__item:first-child {
+  border-top: 0;
 }
 
 .budget__item:last-child {
   padding-bottom: 3px;
-  border-bottom: 0;
 }
 
 .budget__item-main {
@@ -317,9 +319,9 @@ function amountClass(amount?: number | null): string {
 .budget__item-category {
   display: block;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.6;
-  color: var(--ink-2);
+  color: var(--ink);
 }
 
 .budget__item-note {
@@ -335,17 +337,17 @@ function amountClass(amount?: number | null): string {
 .budget__item-amount {
   flex: 0 0 auto;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.6;
   color: var(--ink);
   white-space: nowrap;
 }
 
 .budget__warnings {
-  margin-top: 14px;
+  margin-top: 10px;
   padding: 10px 13px;
-  background: #fff6e9;
-  border: 1px solid #f2dfc1;
+  background: #fffbf0;
+  border: 1px solid #f0e7cc;
   border-radius: 12px;
 }
 
@@ -386,15 +388,15 @@ function amountClass(amount?: number | null): string {
   gap: 4px;
   min-width: 0;
   padding: 0 8px 0 9px;
-  border: 1px solid #e8ddd2;
+  border: 1px solid var(--line);
   border-radius: 9px;
   background: #fff;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .manual__input-wrap:focus-within {
-  border-color: var(--orange);
-  box-shadow: 0 0 0 3px rgba(255, 122, 69, 0.14);
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(74, 110, 210, 0.14);
 }
 
 .manual__input {
@@ -411,7 +413,7 @@ function amountClass(amount?: number | null): string {
 }
 
 .manual__input::placeholder {
-  color: var(--muted-light, #a3aab4);
+  color: var(--faint, #A3AAB4);
   font-family: var(--font-sans);
   font-weight: 500;
 }
@@ -435,9 +437,9 @@ function amountClass(amount?: number | null): string {
 .budget__warning-list li {
   margin-top: 3px;
   padding-left: 1px;
-  font-size: 11.5px;
-  line-height: 1.75;
-  color: #765a3a;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #8a7126;
   overflow-wrap: anywhere;
 }
 

@@ -38,8 +38,8 @@ const showConversation = computed(
   justify-content: center;
   gap: 14px;
   padding: 10px 24px;
-  background: #fff4ea;
-  color: #7c3d1f;
+  background: #EFF2FA;
+  color: #2C3B6F;
   font-size: 13px;
   line-height: 1.6;
   text-align: center;
@@ -48,16 +48,16 @@ const showConversation = computed(
 .home-notice__close {
   flex: none;
   padding: 3px 10px;
-  border: 1px solid #f3c6a5;
+  border: 1px solid #B8C3E0;
   border-radius: 999px;
   background: #fff;
-  color: #8a451f;
+  color: #2E3F7B;
   font: inherit;
   cursor: pointer;
 }
 
 .home-notice__close:hover {
-  border-color: var(--orange);
-  color: var(--orange-deep);
+  border-color: var(--teal);
+  color: var(--teal-deep);
 }
 </style>

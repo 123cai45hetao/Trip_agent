@@ -68,34 +68,34 @@ function pickMarker(marker: RouteMarker): void {
 
       <defs>
         <filter id="pin-shadow" x="-60%" y="-60%" width="220%" height="220%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1f2933" flood-opacity="0.22" />
+          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1F2933" flood-opacity="0.22" />
         </filter>
         <pattern id="map-grid" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-          <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#ffffff" stroke-opacity="0.36" stroke-width="1" />
+          <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#FFFFFF" stroke-opacity="0.36" stroke-width="1" />
         </pattern>
       </defs>
 
       <!-- 抽象城市底图：只承担插画与衬托作用，不对应真实地理信息。 -->
-      <rect width="600" height="760" fill="#edf2f4" />
+      <rect width="600" height="760" fill="#EDF2F4" />
       <rect width="600" height="760" fill="url(#map-grid)" />
       <path
         d="M0 0H136C166 50 122 98 78 126C42 151 27 199 0 225Z"
-        fill="#dbeaf2"
+        fill="#DBEAF2"
       />
       <path
         d="M600 380C555 414 558 468 510 500C483 518 464 560 460 602C456 660 498 706 600 740Z"
-        fill="#d6e8f2"
+        fill="#D6E8F2"
       />
       <path
         d="M600 380C555 414 558 468 510 500"
         fill="none"
-        stroke="#f8fbfd"
+        stroke="#F8FBFD"
         stroke-width="11"
         stroke-linecap="round"
       />
-      <ellipse cx="253" cy="343" rx="96" ry="58" transform="rotate(-22 253 343)" fill="#dfeadf" />
-      <ellipse cx="165" cy="118" rx="54" ry="34" transform="rotate(14 165 118)" fill="#dfeadf" />
-      <g fill="#e2e8eb">
+      <ellipse cx="253" cy="343" rx="96" ry="58" transform="rotate(-22 253 343)" fill="#DFEADF" />
+      <ellipse cx="165" cy="118" rx="54" ry="34" transform="rotate(14 165 118)" fill="#DFEADF" />
+      <g fill="#E2E8EB">
         <rect x="62" y="272" width="74" height="42" rx="9" transform="rotate(-12 62 272)" />
         <rect x="174" y="92" width="96" height="38" rx="8" transform="rotate(9 174 92)" />
         <rect x="348" y="72" width="88" height="58" rx="9" transform="rotate(-7 348 72)" />
@@ -107,19 +107,19 @@ function pickMarker(marker: RouteMarker): void {
         <rect x="50" y="380" width="62" height="30" rx="7" transform="rotate(14 50 380)" />
         <rect x="442" y="110" width="72" height="36" rx="8" transform="rotate(11 442 110)" />
       </g>
-      <g fill="#f6f8f9" stroke="#d7e0e5" stroke-width="1">
+      <g fill="#F6F8F9" stroke="#D7E0E5" stroke-width="1">
         <rect x="80" y="332" width="42" height="22" rx="6" transform="rotate(-9 80 332)" />
         <rect x="180" y="414" width="48" height="22" rx="6" transform="rotate(12 180 414)" />
         <rect x="302" y="486" width="44" height="24" rx="6" transform="rotate(-8 302 486)" />
         <rect x="506" y="96" width="34" height="26" rx="6" transform="rotate(8 506 96)" />
         <rect x="132" y="188" width="40" height="20" rx="6" transform="rotate(15 132 188)" />
       </g>
-      <g fill="none" stroke="#ffffff" stroke-linecap="round">
+      <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
         <path d="M-20 432C134 406 212 330 356 354S536 324 630 252" stroke-width="13" />
         <path d="M52 -20C92 134 58 232 128 334S326 440 372 594 458 732 520 790" stroke-width="11" />
         <path d="M-20 702C136 658 260 704 384 634S544 564 626 522" stroke-width="10" />
       </g>
-      <g fill="none" stroke="#d5dee4" stroke-width="1.4" stroke-dasharray="3 9" stroke-linecap="round">
+      <g fill="none" stroke="#D5DEE4" stroke-width="1.4" stroke-dasharray="3 9" stroke-linecap="round">
         <path d="M-20 432C134 406 212 330 356 354S536 324 630 252" />
         <path d="M52 -20C92 134 58 232 128 334S326 440 372 594 458 732 520 790" />
       </g>
@@ -130,7 +130,7 @@ function pickMarker(marker: RouteMarker): void {
             v-if="route.d"
             :d="route.d"
             fill="none"
-            stroke="#ffffff"
+            stroke="#FFFFFF"
             :stroke-width="route.dayIndex === props.activeDay ? 10 : 6"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -193,7 +193,7 @@ function pickMarker(marker: RouteMarker): void {
               :cy="marker.point.y"
               :r="marker.dayIndex === props.activeDay ? 18 : 15"
               :fill="marker.color"
-              stroke="#ffffff"
+              stroke="#FFFFFF"
               :stroke-width="marker.dayIndex === props.activeDay ? 4 : 3"
               filter="url(#pin-shadow)"
             />
@@ -249,7 +249,7 @@ function pickMarker(marker: RouteMarker): void {
   height: 100%;
   min-height: 360px;
   overflow: hidden;
-  background: #edf2f4;
+  background: #EDF2F4;
   color: var(--ink);
   isolation: isolate;
 }
@@ -301,7 +301,7 @@ function pickMarker(marker: RouteMarker): void {
 .route-map__place svg {
   width: 15px;
   height: 15px;
-  color: var(--orange-deep);
+  color: var(--teal-deep);
 }
 
 .route-map__kind {
@@ -361,7 +361,7 @@ function pickMarker(marker: RouteMarker): void {
   text-align: center;
   font-size: 10px;
   line-height: 1.5;
-  color: #61717e;
+  color: #61717E;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
   pointer-events: none;
 }
@@ -404,7 +404,7 @@ function pickMarker(marker: RouteMarker): void {
 }
 
 .marker__name {
-  fill: #33414f;
+  fill: #33414F;
   stroke: rgba(255, 255, 255, 0.94);
   stroke-width: 4.5px;
   paint-order: stroke;

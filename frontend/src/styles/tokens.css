@@ -1,30 +1,60 @@
 :root {
-  --paper: #f6f6f2;
-  --paper-2: #eef1f5;
-  --paper-warm: #fff8f2;
+  --canvas: #f5f6fa;
+  --canvas-2: #edf0f6;
+  --paper-warm: #f4f6fc;
   --card: #ffffff;
-  --ink: #1f2933;
-  --ink-2: #44515e;
-  --muted: #74808d;
-  --muted-light: #98a3af;
-  --line: #e5e9ee;
-  --line-2: #eff2f5;
-  --line-strong: #cfd8e2;
+  --ink: #1a2330;
+  --ink-2: #3e4a5c;
+  --muted: #7e899b;
+  --muted-strong: #5c6879;
+  --faint: #a6afbe;
+  --muted-2: #8c96a6;
+  --line: #e4e8f0;
+  --line-2: #edf0f6;
+  --line-strong: #ccd5e2;
 
-  --orange: #ff7a45;
-  --orange-deep: #e9612b;
-  --orange-soft: #ffede3;
-  --orange-ink: #9d431f;
-  --blue: #3fa9f5;
-  --blue-deep: #2b93e3;
-  --blue-soft: #e4f2ff;
-  --blue-ink: #1d6fb8;
-  --amber: #d88a2c;
-  --amber-soft: #fff3e2;
+  --teal: #4a6ed2;
+  --teal-deep: #3a59ae;
+  --teal-soft: #edf0fa;
+  --teal-ink: #2f4682;
+  --teal-light-border: #d4dcf4;
+
+  --ocean: #52a5e8;
+  --ocean-deep: #3c8acd;
+  --ocean-soft: #e8f3fd;
+  --ocean-ink: #2d5c86;
+
+  --dusk: #8a7ee3;
+  --dusk-soft: #f1effc;
+
+  --sun: #d9a441;
+  --sun-soft: #fbf1dc;
+  --sun-ink: #8a6417;
+
   --danger: #c5492f;
   --danger-soft: #fdece7;
   --success: #2a8560;
   --success-soft: #e9f6ef;
+
+  /* 兼容别名 */
+  --orange: var(--teal);
+  --orange-deep: var(--teal-deep);
+  --orange-soft: var(--teal-soft);
+  --orange-ink: var(--teal-ink);
+  --blue: var(--ocean);
+  --blue-deep: var(--ocean-deep);
+  --blue-soft: var(--ocean-soft);
+  --blue-ink: var(--ocean-ink);
+  --amber: var(--sun);
+  --amber-soft: var(--sun-soft);
+  --paper: var(--canvas);
+  --paper-2: var(--canvas-2);
+  --muted-light: var(--faint);
+  --day-1: #4a6ed2;
+  --day-2: #52a5e8;
+  --day-3: #8a7ee3;
+  --day-4: #20a486;
+  --danger-strong: #a23625;
 
   --font-sans: 'Inter', 'HarmonyOS Sans SC', 'MiSans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Courier New', monospace;
@@ -35,7 +65,8 @@
   --radius-xl: 28px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 20px 44px -32px rgba(31, 41, 55, 0.42);
-  --shadow-float: 0 26px 54px -32px rgba(31, 41, 55, 0.46);
-  --shadow-soft: 0 10px 24px -20px rgba(31, 41, 55, 0.38);
+  --shadow-sm: 0 1px 2px rgba(26, 35, 48, 0.04);
+  --shadow-card: 0 1px 2px rgba(26, 35, 48, 0.04), 0 10px 26px -16px rgba(26, 35, 48, 0.16);
+  --shadow-float: 0 2px 6px rgba(26, 35, 48, 0.05), 0 26px 52px -28px rgba(26, 35, 48, 0.26);
+  --shadow-soft: 0 1px 2px rgba(26, 35, 48, 0.04), 0 10px 26px -16px rgba(26, 35, 48, 0.16);
 }

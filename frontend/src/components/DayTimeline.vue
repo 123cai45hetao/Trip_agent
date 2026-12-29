@@ -543,8 +543,8 @@ function citationTitle(evId: string): string {
 
 <style scoped>
 .day-timeline {
-  --timeline-time: 88px;
-  --timeline-rail: 34px;
+  --timeline-time: 84px;
+  --timeline-rail: 32px;
   color: var(--ink);
 }
 
@@ -562,17 +562,18 @@ function citationTitle(evId: string): string {
 }
 
 .tl-time {
-  padding-top: 3px;
-  padding-right: 8px;
-  text-align: right;
+  padding-top: 11px;
+  padding-right: 10px;
+  text-align: left;
 }
 
 .tl-time__range {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--muted-strong);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
   word-break: keep-all;
   white-space: nowrap;
 }
@@ -596,8 +597,8 @@ function citationTitle(evId: string): string {
   min-height: 18px;
   background: repeating-linear-gradient(
     to bottom,
-    #dadfe6 0,
-    #dadfe6 4px,
+    #DADFE6 0,
+    #DADFE6 4px,
     transparent 4px,
     transparent 8px
   );
@@ -617,20 +618,22 @@ function citationTitle(evId: string): string {
   z-index: 1;
   display: grid;
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
+  margin-top: 8px;
   margin-bottom: 7px;
   place-items: center;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   color: var(--accent-deep);
-  background: var(--accent-soft);
-  border: 2px solid #fff;
+  background: #fff;
+  border: 1.5px solid var(--accent);
   border-radius: 50%;
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
-    0 4px 9px -5px color-mix(in srgb, var(--accent) 65%, transparent);
+    0 0 0 4px #f6f8fd,
+    0 6px 12px -8px color-mix(in srgb, var(--accent) 50%, transparent);
   transition: transform 0.18s ease;
 }
 
@@ -639,21 +642,21 @@ function citationTitle(evId: string): string {
 }
 
 .spot-card {
-  padding: 14px 16px 15px;
+  padding: 14px 16px 13px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 12px 24px -24px rgba(37, 41, 49, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(26, 35, 48, 0.03), 0 12px 26px -20px rgba(26, 35, 48, 0.3);
   transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
 }
 
 .tl-row--spot:hover .spot-card {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
-  box-shadow: 0 16px 28px -22px color-mix(in srgb, var(--accent) 38%, rgba(37, 41, 49, 0.35));
-  transform: translateY(-1px);
+  border-color: #dfe0e2;
+  box-shadow: 0 2px 4px rgba(26, 35, 48, 0.04), 0 28px 44px -26px rgba(26, 35, 48, 0.34);
+  transform: translateY(-3px);
 }
 
 .spot-card__top {
@@ -666,9 +669,9 @@ function citationTitle(evId: string): string {
 .spot-card__name {
   margin: 0;
   font-size: 15.5px;
-  font-weight: 680;
+  font-weight: 800;
   line-height: 1.55;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.005em;
   color: var(--ink);
 }
 
@@ -680,21 +683,27 @@ function citationTitle(evId: string): string {
 }
 
 .citation-badge {
-  padding: 2px 4px;
-  font-size: 10.5px;
-  line-height: 1.6;
-  color: var(--accent-deep);
-  background: var(--accent-soft);
-  border: 0;
-  border-radius: 5px;
+  display: inline-grid;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 5px;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sun-ink);
+  background: var(--sun-soft);
+  border: 1px solid #eedfb9;
+  border-radius: 6px;
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
 }
 
 .citation-badge:hover {
-  color: #fff;
-  background: var(--accent-deep);
+  color: var(--sun-ink);
+  background: #f8e8c6;
 }
 
 .spot-card__stay {
@@ -721,28 +730,30 @@ function citationTitle(evId: string): string {
 }
 
 .day-edit-actions__busy {
-  color: #8b7565;
+  color: #6A7086;
   font-size: 11px;
   line-height: 1.5;
 }
 
 .day-edit-optimize {
-  min-height: 28px;
+  min-height: 30px;
   padding: 0 12px;
-  border: 1px solid #f5cdb8;
+  border: 1px solid #d4dcf4;
   border-radius: 999px;
-  background: #fff;
-  color: var(--orange-deep);
+  background: var(--teal-soft);
+  color: var(--teal-deep);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .day-edit-optimize:hover:not(:disabled) {
-  background: var(--orange-soft);
-  border-color: var(--orange);
+  background: #fff;
+  border-color: #d4dcf4;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
 }
 
 .day-edit-optimize:disabled {
@@ -761,7 +772,7 @@ function citationTitle(evId: string): string {
   height: 8px;
   margin-top: 6px;
   margin-bottom: 10px;
-  border: 1.5px dashed #d3b8a4;
+  border: 1.5px dashed #AFB6C8;
   border-radius: 50%;
   background: #fff;
 }
@@ -771,23 +782,23 @@ function citationTitle(evId: string): string {
   align-items: center;
   gap: 4px;
   min-height: 28px;
-  padding: 0 10px;
-  border: 1px dashed #e3cfbf;
+  padding: 0 12px;
+  border: 1px dashed #dadcde;
   border-radius: 999px;
-  background: rgba(255, 252, 248, 0.82);
-  color: #9a7a63;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
   font-family: inherit;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
 .gap-btn:hover:not(:disabled) {
-  border-color: var(--orange);
-  background: #fff7f0;
-  color: var(--orange-deep);
+  border-color: var(--teal);
+  background: #fff;
+  color: var(--teal-deep);
 }
 
 .gap-btn:disabled {
@@ -800,8 +811,8 @@ function citationTitle(evId: string): string {
 }
 
 .spot-card--locked {
-  border-color: color-mix(in srgb, var(--orange) 42%, var(--line));
-  background: linear-gradient(180deg, #fffdfa 0%, #fff9f2 100%);
+  border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+  background: linear-gradient(180deg, #fbfcfe 0%, #f4f6fc 100%);
 }
 
 .spot-card__lock-badge {
@@ -811,8 +822,8 @@ function citationTitle(evId: string): string {
   margin-left: 6px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--orange-soft);
-  color: var(--orange-ink);
+  background: var(--teal-soft);
+  color: var(--teal-ink);
   font-size: 10px;
   font-weight: 650;
   line-height: 1.6;
@@ -831,14 +842,14 @@ function citationTitle(evId: string): string {
   gap: 6px;
   margin-top: 10px;
   padding: 3px 8px 3px 10px;
-  border: 1px solid #efe3d7;
+  border: 1px solid #DDE0E9;
   border-radius: 999px;
-  background: #fffaf5;
+  background: #F8F9FC;
   cursor: text;
 }
 
 .spot-ticket__label {
-  color: #8a6a52;
+  color: #5A6382;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -865,14 +876,14 @@ function citationTitle(evId: string): string {
 }
 
 .spot-ticket__input::placeholder {
-  color: var(--muted-light, #a3aab4);
+  color: var(--faint, #A3AAB4);
   font-family: var(--font-sans);
   font-weight: 500;
 }
 
 .spot-ticket__input:focus {
   background: #fff;
-  box-shadow: 0 0 0 2px rgba(255, 122, 69, 0.22);
+  box-shadow: 0 0 0 2px rgba(74, 110, 210, 0.22);
 }
 
 .spot-ticket__input:disabled {
@@ -889,27 +900,27 @@ function citationTitle(evId: string): string {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px dashed #ece6de;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
 }
 
 .spot-tool {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
   min-height: 28px;
-  padding: 0 9px;
-  border: 1px solid #e8e2da;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
-  color: var(--muted-strong, #5d6873);
+  background: #fafafc;
+  color: var(--ink-2);
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .spot-tool svg {
@@ -918,15 +929,17 @@ function citationTitle(evId: string): string {
 }
 
 .spot-tool:hover:not(:disabled) {
-  border-color: var(--orange-soft);
-  background: #fffaf5;
+  border-color: #d6d7da;
+  background: #fff;
   color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
 }
 
 .spot-tool:focus-visible,
 .gap-btn:focus-visible,
 .day-edit-optimize:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--teal);
   outline-offset: 2px;
 }
 
@@ -936,9 +949,9 @@ function citationTitle(evId: string): string {
 }
 
 .spot-tool.is-active {
-  border-color: #f5c9b1;
-  background: var(--orange-soft);
-  color: var(--orange-ink);
+  border-color: #C1CBE5;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
 }
 
 .spot-tool--select {
@@ -949,14 +962,15 @@ function citationTitle(evId: string): string {
 }
 
 .spot-tool--danger {
-  border-color: #f2d6cd;
-  color: var(--danger);
+  border-color: #f0d9d9;
+  background: #fdf4f4;
+  color: #b45b5b;
 }
 
 .spot-tool--danger:hover:not(:disabled) {
-  border-color: #e9b8aa;
-  background: var(--danger-soft);
-  color: var(--danger);
+  border-color: #e8c4c4;
+  background: #fbeaea;
+  color: #a44d4d;
 }
 
 .tl-row--travel .tl-body {
@@ -965,13 +979,14 @@ function citationTitle(evId: string): string {
 
 .tl-travel-icon {
   display: grid;
-  width: 24px;
-  height: 24px;
-  margin-bottom: 5px;
+  width: 20px;
+  height: 20px;
+  margin-top: 7px;
+  margin-bottom: 4px;
   place-items: center;
-  color: #8b929b;
-  background: #f3f4f6;
-  border-radius: 8px;
+  color: var(--ink-2);
+  background: var(--canvas-2);
+  border-radius: 50%;
 }
 
 .tl-travel-icon svg {
@@ -995,11 +1010,13 @@ function citationTitle(evId: string): string {
 }
 
 .travel-line__mode {
-  padding: 1px 7px;
-  font-weight: 500;
-  color: var(--muted-strong);
-  background: #f1f2f4;
-  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 
 .travel-line__km {
@@ -1015,11 +1032,11 @@ function citationTitle(evId: string): string {
   height: 28px;
   margin-bottom: 7px;
   place-items: center;
-  color: #8e6b45;
-  background: #fff1df;
+  color: #87714C;
+  background: #F8F2E6;
   border: 2px solid #fff;
   border-radius: 10px;
-  box-shadow: 0 0 0 1px #f1dec6;
+  box-shadow: 0 0 0 1px #EDE0CA;
 }
 
 .tl-meal-dot svg {
@@ -1036,21 +1053,21 @@ function citationTitle(evId: string): string {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 10px;
-  padding: 9px 13px;
-  background: #fffaf4;
-  border: 1px dashed #efd8bc;
-  border-radius: 12px;
+  padding: 10px 14px;
+  background: #faf6ec;
+  border: 1px dashed #e9dfc8;
+  border-radius: 14px;
 }
 
 .meal-card__name {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #6e5235;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-2);
 }
 
 .meal-card__tag {
   font-size: 11px;
-  color: #a4835f;
+  color: var(--muted);
 }
 
 .tl-continue-dot {
@@ -1090,21 +1107,21 @@ function citationTitle(evId: string): string {
   z-index: 1;
   display: grid;
   flex: 0 0 auto;
-  width: 27px;
-  height: 27px;
+  width: 26px;
+  height: 26px;
+  margin-top: 8px;
   margin-bottom: 7px;
   place-items: center;
-  color: var(--ink-2);
-  background: #f0f1f3;
-  border: 2px solid #fff;
-  border-radius: 9px;
-  box-shadow: 0 0 0 1px #dde0e5;
+  color: var(--ocean-deep);
+  background: var(--ocean-soft);
+  border: 1.5px solid #cbe4f8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fafcfe, 0 6px 12px -8px rgba(60, 138, 205, 0.5);
 }
 
 .tl-anchor-dot--return {
-  color: var(--blue-ink);
-  background: var(--blue-soft);
-  box-shadow: 0 0 0 1px #bfdef7;
+  color: var(--ocean-deep);
+  background: var(--ocean-soft);
 }
 
 .tl-anchor-dot svg {
@@ -1114,22 +1131,22 @@ function citationTitle(evId: string): string {
 
 .anchor-card {
   padding: 11px 14px;
-  background: #f8f9fa;
-  border: 1px solid #e8ebef;
-  border-radius: 13px;
+  background: rgba(251, 251, 253, 0.82);
+  border: 1px dashed #dadcde;
+  border-radius: 16px;
 }
 
 .anchor-card--return {
   margin-bottom: 10px;
-  background: #f6faff;
-  border-color: #dbeaf8;
+  background: rgba(251, 251, 253, 0.82);
+  border-color: #dadcde;
 }
 
 .anchor-card__title {
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 800;
   line-height: 1.6;
-  color: var(--ink-2);
+  color: var(--ink);
 }
 
 .anchor-card__name {
@@ -1154,9 +1171,9 @@ function citationTitle(evId: string): string {
   gap: 10px;
   margin-top: 2px;
   padding: 14px 16px;
-  background: #fff8ec;
-  border: 1px solid #f2dfbd;
-  border-radius: 15px;
+  background: #fbf5e6;
+  border: 1px solid #f1e4c4;
+  border-radius: 16px;
 }
 
 .unplaced > svg {
@@ -1164,13 +1181,13 @@ function citationTitle(evId: string): string {
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  color: #a06a21;
+  color: #956E2C;
 }
 
 .unplaced__title {
   font-size: 12.5px;
   font-weight: 650;
-  color: #7b521b;
+  color: #725524;
 }
 
 .unplaced__names {
@@ -1185,13 +1202,13 @@ function citationTitle(evId: string): string {
   margin-top: 5px;
   font-size: 11.5px;
   line-height: 1.7;
-  color: #8a6b43;
+  color: #846E49;
 }
 
 .timeline-empty {
   padding: 38px 20px;
   text-align: center;
-  background: #fbfbf9;
+  background: #FAFAFA;
   border: 1px dashed var(--line);
   border-radius: 18px;
 }
@@ -1202,7 +1219,7 @@ function citationTitle(evId: string): string {
   height: 42px;
   place-items: center;
   color: var(--muted);
-  background: #f1f2f4;
+  background: #F1F2F4;
   border-radius: 14px;
 }
 

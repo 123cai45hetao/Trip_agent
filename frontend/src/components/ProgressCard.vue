@@ -74,7 +74,7 @@ withDefaults(
   overflow: hidden;
   border-radius: 24px;
   background:
-    radial-gradient(380px 180px at 100% 0%, rgba(255, 122, 69, 0.12), transparent 70%),
+    radial-gradient(380px 180px at 100% 0%, rgba(74, 110, 210, 0.12), transparent 70%),
     #fff;
 }
 
@@ -84,7 +84,7 @@ withDefaults(
   left: 0;
   width: 4px;
   height: 100%;
-  background: linear-gradient(var(--orange), #ffb170);
+  background: linear-gradient(var(--teal), #A9BDF0);
   content: '';
 }
 
@@ -101,8 +101,8 @@ withDefaults(
   width: 52px;
   height: 52px;
   place-items: center;
-  color: var(--orange-deep);
-  background: var(--orange-soft);
+  color: var(--teal-deep);
+  background: var(--teal-soft);
   border-radius: 18px;
 }
 
@@ -121,13 +121,13 @@ withDefaults(
 .progress-card__dot--one {
   top: 5px;
   right: 7px;
-  background: var(--blue);
+  background: var(--ocean);
 }
 
 .progress-card__dot--two {
   bottom: 7px;
   left: 4px;
-  background: var(--orange);
+  background: var(--teal);
 }
 
 .progress-card__heading {
@@ -148,8 +148,8 @@ withDefaults(
   flex: 0 0 auto;
   padding: 4px 10px;
   font-size: 12px;
-  color: var(--orange-ink);
-  background: var(--orange-soft);
+  color: var(--teal-ink);
+  background: var(--teal-soft);
   border-radius: var(--radius-pill);
 }
 
@@ -161,7 +161,7 @@ withDefaults(
 }
 
 .progress-card__lead.is-slow {
-  color: var(--orange-ink);
+  color: var(--teal-ink);
 }
 
 .progress-steps {
@@ -169,7 +169,7 @@ withDefaults(
   gap: 10px;
   margin-top: 20px;
   padding: 16px 18px;
-  background: rgba(246, 246, 242, 0.78);
+  background: rgba(255, 255, 255, 0.78);
   border: 1px solid var(--line-2);
   border-radius: 16px;
 }
@@ -203,8 +203,8 @@ withDefaults(
 }
 
 .is-done .progress-step__mark {
-  color: var(--orange-deep);
-  background: var(--orange-soft);
+  color: var(--teal-deep);
+  background: var(--teal-soft);
 }
 
 .is-done .progress-step__mark svg {
@@ -218,7 +218,7 @@ withDefaults(
   font-size: 12.5px;
   line-height: 1.6;
   color: var(--ink-2);
-  background: var(--blue-soft);
+  background: var(--ocean-soft);
   border-radius: 12px;
 }
 
@@ -237,9 +237,9 @@ withDefaults(
   width: 7px;
   height: 7px;
   margin-top: 5px;
-  background: var(--orange);
+  background: var(--teal);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px rgba(255, 122, 69, 0.14);
+  box-shadow: 0 0 0 4px rgba(74, 110, 210, 0.14);
   animation: soft-pulse 1.8s ease-in-out infinite;
 }
 

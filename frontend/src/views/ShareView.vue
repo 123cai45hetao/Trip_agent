@@ -4,11 +4,7 @@ import { useRouter } from 'vue-router'
 
 import BrandMark from '@/components/BrandMark.vue'
 import DayTimeline from '@/components/DayTimeline.vue'
-import {
-  formatDateSpan,
-  formatWeekday,
-  partyLabel,
-} from '@/domain/format'
+import { formatWeekday } from '@/domain/format'
 import { isSpotHead } from '@/domain/itinerary'
 import { buildShareSnapshot } from '@/services/share'
 import { ApiError } from '@/services/http'
@@ -44,17 +40,6 @@ const titleText = computed(() => {
   const total = constraints.value.days ?? days.value.length
   if (city && total) return `${city} · ${total}天行程`
   return city || (total ? `${total}天行程` : '分享的行程')
-})
-const dateLabel = computed(() => {
-  const first = days.value[0]?.date ?? constraints.value.start_date
-  const last = days.value[days.value.length - 1]?.date
-  return formatDateSpan(first, last)
-})
-const party = computed(() => partyLabel(constraints.value.party))
-const totalSpots = computed(() => {
-  const backendTotal = data.value?.itinerary?.totals?.spot_count
-  if (backendTotal != null) return backendTotal
-  return days.value.reduce((sum, day) => sum + (day.items ?? []).filter(isSpotHead).length, 0)
 })
 const weatherTemps = computed(() => {
   const weather = currentWeather.value
@@ -189,21 +174,6 @@ onBeforeUnmount(() => {
           <div class="share-hero__intro">
             <p class="eyebrow">朋友分享的行程</p>
             <h1 id="share-title">{{ titleText }}</h1>
-            <p class="share-hero__lead">
-              每天的路线、停留时间和路上花多久，都在这份行程里。照着走，或者按自己的节奏改一改。
-            </p>
-            <ul class="share-meta" aria-label="行程概况">
-              <li v-if="dateLabel">{{ dateLabel }}</li>
-              <li>{{ days.length }} 天</li>
-              <li>{{ totalSpots }} 个地点</li>
-              <li v-if="party">{{ party }}</li>
-            </ul>
-            <div class="share-hero__note">
-              <span class="share-hero__note-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" /><circle cx="12" cy="10.4" r="2.2" stroke="currentColor" stroke-width="1.6" /></svg>
-              </span>
-              <p>先选一天看看安排；每站几点到、停多久、怎么走都写好了。</p>
-            </div>
           </div>
         </header>
 
@@ -213,7 +183,6 @@ onBeforeUnmount(() => {
               <p class="eyebrow">Daily plan</p>
               <h2 id="share-plan-title">每天的安排</h2>
             </div>
-            <p class="share-plan__hint">每天先去哪、待多久，一眼看清。</p>
           </div>
 
           <div class="share-tabs" role="tablist" aria-label="选择要看的日程">
@@ -259,16 +228,11 @@ onBeforeUnmount(() => {
 
         <footer class="share-footer">
           <div class="share-footer__cta">
-            <div>
-              <p class="eyebrow">Your turn</p>
-              <h2>也想按自己的节奏来一版？</h2>
-              <p>说一句想去哪儿、玩几天、预算多少就行。顺序和花销交给拾程排。</p>
-            </div>
+            <h2>也想按自己的节奏来一版？</h2>
             <button type="button" class="share-button share-button--primary" @click="startMine">用我的想法排一版 <span aria-hidden="true">→</span></button>
           </div>
           <div class="share-footer__fine">
             <span>拾程 · 分享的行程</span>
-            <span>只展示安排与天气，不含预算、住宿推荐和聊天记录。</span>
           </div>
         </footer>
       </article>
@@ -281,9 +245,9 @@ onBeforeUnmount(() => {
   min-height: 100vh;
   padding-bottom: 36px;
   background:
-    radial-gradient(circle at 8% 4%, rgba(255, 122, 69, 0.08), transparent 28rem),
+    radial-gradient(circle at 8% 4%, rgba(74, 110, 210, 0.08), transparent 28rem),
     radial-gradient(circle at 94% 12%, rgba(124, 176, 255, 0.09), transparent 26rem),
-    var(--paper);
+    var(--canvas);
   color: var(--ink);
 }
 
@@ -300,7 +264,7 @@ onBeforeUnmount(() => {
 .share-nav__brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   padding: 4px;
   border: 0;
   border-radius: 12px;
@@ -310,35 +274,42 @@ onBeforeUnmount(() => {
 }
 
 .share-nav__mark {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex: none;
+  filter: drop-shadow(0 10px 14px rgba(58, 89, 174, 0.5));
 }
 
 .share-nav__name {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 .share-nav__latin {
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.26em;
   color: var(--muted);
 }
 
 .share-nav__action {
   min-height: 40px;
-  padding: 0 18px;
+  padding: 0 17px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: var(--card);
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 650;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: var(--shadow-soft);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.share-nav__action:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float);
 }
 
 .share-main {
@@ -348,30 +319,29 @@ onBeforeUnmount(() => {
 
 .share-sheet {
   overflow: clip;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 26px;
-  box-shadow: var(--shadow-card);
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 28px;
+  box-shadow: 0 34px 70px -46px rgba(26, 35, 48, 0.42);
 }
 
 .share-hero {
   display: block;
-  border-bottom: 1px solid var(--line);
 }
 
 .share-hero__intro {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 38px 46px 34px;
+  padding: 38px 46px 6px;
   background:
-    radial-gradient(circle at 92% 4%, rgba(255, 122, 69, 0.09), transparent 15rem),
-    linear-gradient(180deg, #fffdfb, #fff);
+    radial-gradient(circle at 92% 4%, rgba(74, 110, 210, 0.08), transparent 16rem),
+    #fff;
 }
 
 .eyebrow {
   margin: 0;
-  color: var(--orange-deep);
+  color: var(--teal-deep);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.16em;
@@ -379,74 +349,15 @@ onBeforeUnmount(() => {
 }
 
 .share-hero h1 {
-  margin: 10px 0 12px;
+  margin: 10px 0 0;
   font-size: clamp(30px, 3.2vw, 42px);
-  line-height: 1.18;
-  letter-spacing: -0.03em;
-  font-weight: 850;
-}
-
-.share-hero__lead {
-  margin: 0;
-  max-width: 34em;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.share-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.share-meta li {
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: #fbfcfd;
-  color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1.25;
-}
-
-.share-hero__note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-2);
-  color: var(--ink-2);
-  font-size: 12.5px;
-  line-height: 1.75;
-}
-
-.share-hero__note p {
-  margin: 0;
-}
-
-.share-hero__note-mark {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  border-radius: 9px;
-  background: var(--orange-soft);
-  color: var(--orange-deep);
-}
-
-.share-hero__note-mark svg {
-  width: 16px;
-  height: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  font-weight: 800;
 }
 
 .share-plan {
-  padding: 30px 46px 26px;
+  padding: 22px 46px 26px;
 }
 
 .share-plan__head {
@@ -454,68 +365,80 @@ onBeforeUnmount(() => {
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .share-plan__head h2,
 .share-footer__cta h2 {
   margin: 5px 0 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.share-plan__hint {
-  margin: 0 0 3px;
-  color: var(--muted);
-  font-size: 12.5px;
+.share-footer__cta h2 {
+  margin: 0;
 }
 
 .share-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  overflow-x: auto;
-  padding: 2px 2px 10px;
-  scrollbar-width: thin;
 }
 
 .share-tab {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  min-width: 170px;
-  flex: 1 0 170px;
-  padding: 11px 16px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: #fbfcfd;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: rgba(246, 248, 250, 0.7);
   color: var(--ink-2);
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .share-tab:hover {
-  border-color: var(--line-strong);
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-2px);
 }
 
 .share-tab.is-active {
-  border-color: var(--ink);
-  background: var(--card);
+  border-color: var(--teal);
+  background: #fff;
   color: var(--ink);
-  box-shadow: 0 8px 18px -16px rgba(31, 41, 55, 0.5);
+  box-shadow: 0 0 0 1px var(--teal), 0 14px 26px -20px rgba(74, 110, 210, 0.5);
 }
 
 .share-tab__day {
-  font-size: 11px;
-  font-weight: 800;
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.12em;
+  color: var(--teal-deep);
+}
+
+.share-tab:not(.is-active) .share-tab__day {
+  color: var(--muted);
 }
 
 .share-tab__meta {
-  color: var(--muted);
-  font-size: 11.5px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.share-tab.is-active .share-tab__meta {
+  color: var(--ink);
 }
 
 .share-weather {
@@ -523,13 +446,13 @@ onBeforeUnmount(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 9px 12px;
-  margin-top: 4px;
-  padding: 11px 15px;
-  border: 1px solid #dcebf8;
-  border-radius: 13px;
-  background: #f3f9ff;
-  color: var(--ink-2);
-  font-size: 12px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #dcedfa;
+  border-radius: 14px;
+  background: var(--ocean-soft);
+  color: #2d5c86;
+  font-size: 11.5px;
 }
 
 .share-weather__icon {
@@ -540,7 +463,7 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 8px;
   background: rgba(63, 169, 245, 0.14);
-  color: var(--blue-ink);
+  color: var(--ocean-ink);
 }
 
 .share-weather__icon svg {
@@ -556,8 +479,9 @@ onBeforeUnmount(() => {
 }
 
 .share-weather__main strong {
-  color: var(--ink);
+  color: #295177;
   font-size: 13px;
+  font-weight: 700;
 }
 
 .share-weather__sun {
@@ -578,7 +502,7 @@ onBeforeUnmount(() => {
 
 .share-footnote span {
   margin-right: 4px;
-  color: var(--orange-deep);
+  color: var(--teal-deep);
 }
 
 .share-footer {
@@ -591,24 +515,10 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 24px;
   padding: 24px 26px;
-  border: 1px solid #ffe1d0;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 94% 10%, rgba(255, 122, 69, 0.15), transparent 12rem),
-    var(--paper-warm);
-}
-
-.share-footer__cta :deep(.eyebrow),
-.share-footer__cta .eyebrow {
-  color: var(--orange-ink);
-}
-
-.share-footer__cta p:not(.eyebrow) {
-  margin: 8px 0 0;
-  max-width: 34em;
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1.7;
+  border: 1px solid #e2e8f8;
+  border-radius: 22px;
+  background: linear-gradient(110deg, #f2f5fc 0%, #f8f9fd 52%, #f5fafe 100%);
+  box-shadow: inset 0 1px 0 #fff;
 }
 
 .share-footer__fine {
@@ -647,21 +557,22 @@ onBeforeUnmount(() => {
 }
 
 .share-button--primary {
-  border-color: var(--orange);
-  background: var(--orange);
+  border-color: transparent;
+  background: linear-gradient(135deg, #7592e3, #3a59ae);
   color: #fff;
-  box-shadow: 0 12px 24px -14px rgba(255, 122, 69, 0.8);
+  box-shadow: 0 18px 30px -16px rgba(74, 110, 210, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .share-button--primary:hover {
-  background: var(--orange-deep);
+  background: linear-gradient(135deg, #6a87dd, #33509f);
+  box-shadow: 0 24px 36px -16px rgba(74, 110, 210, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .share-nav :focus-visible,
 .share-button:focus-visible,
 .share-tab:focus-visible,
 .share-plan button:focus-visible {
-  outline: 3px solid rgba(255, 122, 69, 0.32);
+  outline: 3px solid rgba(26, 35, 48, 0.32);
   outline-offset: 3px;
 }
 
@@ -683,8 +594,8 @@ onBeforeUnmount(() => {
   width: 30px;
   height: 30px;
   margin-bottom: 16px;
-  border: 3px solid var(--orange-soft);
-  border-top-color: var(--orange);
+  border: 3px solid var(--teal-soft);
+  border-top-color: var(--teal);
   border-radius: 50%;
   animation: share-spin 0.8s linear infinite;
 }
@@ -696,8 +607,8 @@ onBeforeUnmount(() => {
   height: 54px;
   margin-bottom: 16px;
   border-radius: 18px;
-  background: var(--orange-soft);
-  color: var(--orange-deep);
+  background: var(--teal-soft);
+  color: var(--teal-deep);
 }
 
 .share-state__glyph svg {
@@ -745,10 +656,6 @@ onBeforeUnmount(() => {
 
   .share-plan {
     padding: 24px 22px 22px;
-  }
-
-  .share-plan__hint {
-    display: none;
   }
 
   .share-footer {
@@ -803,11 +710,6 @@ onBeforeUnmount(() => {
     font-size: 30px;
   }
 
-  .share-hero__note {
-    margin-top: 18px;
-    padding-top: 15px;
-  }
-
   .share-plan {
     padding: 22px 16px 20px;
   }
@@ -816,11 +718,12 @@ onBeforeUnmount(() => {
     margin-bottom: 14px;
   }
 
+  .share-tabs {
+    grid-template-columns: 1fr;
+  }
+
   .share-tab {
-    flex: 1 0 142px;
-    min-width: 142px;
     padding: 10px 13px;
-    gap: 10px;
   }
 
   .share-weather__sun {

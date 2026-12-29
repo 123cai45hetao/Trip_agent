@@ -118,8 +118,8 @@ onBeforeUnmount(() => {
   border-radius: 24px;
   padding: 28px;
   color: var(--ink);
-  background: #fffdf9;
-  box-shadow: 0 28px 80px rgba(35, 30, 24, 0.24);
+  background: #FEFDFA;
+  box-shadow: 0 28px 80px rgba(26, 35, 48, 0.24);
 }
 .share-dialog::backdrop {
   background: rgba(24, 24, 27, 0.44);
@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
 }
 .share-dialog__eyebrow {
   margin: 0 0 6px;
-  color: var(--orange-deep);
+  color: var(--teal-deep);
   font: 700 11px/1.4 var(--font-mono);
   letter-spacing: 0.1em;
 }
@@ -173,16 +173,16 @@ onBeforeUnmount(() => {
   border-radius: 11px;
   padding: 10px 11px;
   color: var(--ink-2);
-  background: #f7f4ee;
+  background: #F7F8FA;
   font: 12px/1.5 var(--font-mono);
 }
 .share-dialog__link:focus {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--teal);
   outline-offset: 1px;
 }
 .share-dialog__hint {
   margin: 8px 0 0;
-  color: #b85c1e;
+  color: #344CA2;
   font-size: 12px;
 }
 .share-dialog__actions {

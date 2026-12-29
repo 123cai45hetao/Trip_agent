@@ -7,7 +7,7 @@ Python 3 · LangGraph · FastAPI · SQLite · Vue 3 + 腾讯地图 JavaScript AP
 
 ## 项目简介
 
-拾程 Tripick 是一个“说一句话就能出可执行行程”的旅行规划助手：用户只描述想去哪、玩几天、和谁一起、预算，它先追问缺失条件，再检索并核实景点/住宿，按兴趣与同行人挑选组合，排出每天的时间轴与真实路线，并给出预算估算和脱敏分享链接。后端 Python 3 + LangGraph + FastAPI + SQLite，前端 Vue 3 + Vite + TypeScript + 腾讯地图，另有 Streamlit 对照测试页；结果页支持清单式编辑（锁定 / 删除 / 夹缝添加 / 当天移动 / 优化路线 / 手填门票与住宿总价 / 自定义酒店）。离线测试全 mock（pytest 300 条 + Vitest 129 条）。
+拾程 Tripick 是一个“说一句话就能出可执行行程”的旅行规划助手：用户只描述想去哪、玩几天、和谁一起、预算，它先追问缺失条件，再检索并核实景点/住宿，按兴趣与同行人挑选组合，排出每天的时间轴与真实路线，并给出预算估算和脱敏分享链接。后端 Python 3 + LangGraph + FastAPI + SQLite，前端 Vue 3 + Vite + TypeScript + 腾讯地图，另有 Streamlit 对照测试页；结果页支持清单式编辑（锁定 / 删除 / 夹缝添加 / 当天移动 / 优化路线 / 手填门票与住宿总价 / 自定义酒店）。离线测试全 mock（pytest 300 条 + Vitest 124 条）。
 
 | 首页（桌面 1440px） | 首页（手机 390px） |
 |---|---|
@@ -155,7 +155,7 @@ npm test
 - P6 清单式编辑手测：`docs/P6_清单式编辑_测试用例.xlsx`（43 条：界面/锁定/删除/添加/移动/优化/手填预算/自定义酒店/系统分享 + 执行统计 + 缺陷记录）
 - 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
 - 部署上线：`docs/部署上线.md`（魔搭 ModelScope Docker 创空间：创建、推送、环境变量、`/mnt/workspace` 数据库坑、更新与限制）
-- 离线测试：`tests/`（300 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest 129 条，前端状态机、组件与结果页编辑接线测试）
+- 离线测试：`tests/`（300 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest 124 条，前端状态机、组件与结果页编辑接线测试）
 
 ## 已知限制
 

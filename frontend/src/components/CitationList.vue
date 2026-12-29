@@ -64,8 +64,8 @@ function displayDate(raw?: string | null): string | null {
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: #f8eee3;
-  color: #b76b32;
+  background: #F8F9FC;
+  color: #4559A4;
   font: 700 11px/1 var(--font-mono);
 }
 .citation-item__body {
@@ -77,12 +77,12 @@ function displayDate(raw?: string | null): string | null {
   font-weight: 650;
   line-height: 1.55;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 122, 69, 0.38);
+  text-decoration-color: rgba(26, 35, 48, 0.38);
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
 .citation-item__title:hover {
-  color: var(--orange-deep);
+  color: var(--teal-deep);
 }
 .citation-item__title--plain {
   text-decoration: none;
@@ -97,6 +97,6 @@ function displayDate(raw?: string | null): string | null {
   line-height: 1.6;
 }
 .citation-item__stale {
-  color: #ad6b22;
+  color: #A0772F;
 }
 </style>

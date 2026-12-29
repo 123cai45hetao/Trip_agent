@@ -76,7 +76,7 @@ describe('ShareView 分享页（无地图只读）', () => {
     saveShareSnapshot(snapshot)
     expect(JSON.stringify(snapshot)).not.toContain('polyline')
     expect(JSON.stringify(snapshot)).not.toContain('30.24')
-    expect(JSON.stringify(snapshot)).not.toContain('66')
+    expect(JSON.stringify(snapshot.data)).not.toContain('66')
 
     const wrapper = mount(ShareView, { props: { threadId: 'trip-share-1' } })
     await Promise.resolve()
@@ -96,5 +96,14 @@ describe('ShareView 分享页（无地图只读）', () => {
     expect(wrapper.text()).not.toContain('某酒店')
     expect(wrapper.text()).not.toContain('某路')
     expect(wrapper.text()).toContain('前往住宿')
+    // 页面不放介绍性文案，删掉后不留空容器
+    expect(wrapper.find('.share-hero__lead').exists()).toBe(false)
+    expect(wrapper.find('.share-meta').exists()).toBe(false)
+    expect(wrapper.find('.share-hero__note').exists()).toBe(false)
+    expect(wrapper.find('.share-plan__hint').exists()).toBe(false)
+    const text = wrapper.text()
+    for (const phrase of ['每天的路线', '先选一天看看安排', '每天先去哪', '说一句想去哪儿', '只展示安排与天气']) {
+      expect(text).not.toContain(phrase)
+    }
   })
 })

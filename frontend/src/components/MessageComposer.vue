@@ -139,15 +139,18 @@ defineExpose({ focus })
 }
 
 .composer:focus-within {
-  border-color: #f5b89b;
+  border-color: #c6d4f5;
   box-shadow:
-    0 0 0 4px rgba(255, 122, 69, 0.1),
-    0 22px 42px -30px rgba(31, 41, 55, 0.42);
+    0 0 0 4px rgba(74, 110, 210, 0.1),
+    0 30px 60px -34px rgba(26, 35, 48, 0.4);
 }
 
 .composer--hero {
-  border-radius: 24px;
-  padding: 0;
+  align-items: center;
+  padding: 8px 8px 8px 30px;
+  border: 1px solid #fff;
+  border-radius: 99px;
+  box-shadow: 0 30px 60px -34px rgba(26, 35, 48, 0.36), 0 2px 6px rgba(26, 35, 48, 0.05);
 }
 
 .composer--inline {
@@ -179,9 +182,10 @@ defineExpose({ focus })
 }
 
 .composer--hero .composer__input {
-  min-height: 64px;
-  padding: 19px 76px 19px 24px;
-  font-size: 15.5px;
+  min-height: 24px;
+  padding: 12px 60px 12px 0;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .composer--inline .composer__input {
@@ -191,21 +195,22 @@ defineExpose({ focus })
 
 .composer__send {
   position: absolute;
-  right: 11px;
-  bottom: 11px;
+  right: 8px;
+  bottom: 8px;
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border-radius: 50%;
   color: #fff;
-  background: var(--orange);
-  box-shadow: 0 10px 20px -10px rgba(233, 97, 43, 0.8);
+  background: linear-gradient(140deg, #7592e3, #3a59ae);
+  box-shadow: 0 14px 24px -12px rgba(74, 110, 210, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition:
     background-color 0.18s ease,
     transform 0.18s ease,
-    opacity 0.18s ease;
+    opacity 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .composer--inline .composer__send {
@@ -216,18 +221,20 @@ defineExpose({ focus })
 }
 
 .composer__send:hover:not(:disabled) {
-  background: var(--orange-deep);
-  transform: translateY(-1px);
+  background: linear-gradient(140deg, #6a87dd, #33509f);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 18px 28px -12px rgba(74, 110, 210, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .composer__send:disabled {
   color: #fff;
-  background: #c5ccd4;
+  background: linear-gradient(140deg, #7592e3, #3a59ae);
   box-shadow: none;
+  opacity: 0.42;
 }
 
 .composer.is-busy .composer__send:disabled {
-  background: var(--orange);
+  background: linear-gradient(140deg, #7592e3, #3a59ae);
   opacity: 0.82;
 }
 
@@ -238,10 +245,10 @@ defineExpose({ focus })
 
 .composer-wrap__meta {
   display: flex;
-  padding: 10px 6px 0;
+  padding: 12px 12px 0;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   font-size: 11.5px;
   line-height: 1.5;
   color: var(--muted);
@@ -254,7 +261,7 @@ defineExpose({ focus })
 }
 
 .composer-wrap__count {
-  color: var(--orange-deep);
+  color: var(--teal-deep);
 }
 
 @media (max-width: 560px) {
@@ -262,10 +269,18 @@ defineExpose({ focus })
     display: none;
   }
 
+  .composer--hero {
+    padding: 6px 6px 6px 18px;
+  }
+
   .composer--hero .composer__input {
-    padding-left: 18px;
-    padding-right: 68px;
+    padding: 12px 56px 12px 0;
     font-size: 15px;
+  }
+
+  .composer__send {
+    width: 42px;
+    height: 42px;
   }
 }
 </style>

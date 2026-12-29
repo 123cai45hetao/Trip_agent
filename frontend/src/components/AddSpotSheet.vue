@@ -95,8 +95,8 @@ onMounted(() => {
   border: 1px solid var(--line);
   border-radius: 24px;
   color: var(--ink);
-  background: #fffdf9;
-  box-shadow: 0 28px 80px rgba(35, 30, 24, 0.24);
+  background: #FFFFFF;
+  box-shadow: 0 28px 80px rgba(26, 35, 48, 0.24);
 }
 
 .add-sheet::backdrop {
@@ -126,7 +126,7 @@ onMounted(() => {
 
 .add-sheet__eyebrow {
   margin: 0 0 5px;
-  color: var(--orange-deep);
+  color: var(--teal-deep);
   font: 700 11px/1.4 var(--font-mono);
   letter-spacing: 0.08em;
 }
@@ -158,9 +158,9 @@ onMounted(() => {
 }
 
 .add-sheet__state--error {
-  border-color: #f3d2c6;
-  background: #fff6f2;
-  color: #8c4d3b;
+  border-color: #F1E4C4;
+  background: #FBF5E6;
+  color: #7C5C16;
 }
 
 .add-sheet__list {
@@ -190,8 +190,8 @@ onMounted(() => {
 
 .add-sheet__item:hover:not(:disabled),
 .add-sheet__item:focus-visible {
-  border-color: color-mix(in srgb, var(--orange) 45%, var(--line));
-  box-shadow: 0 12px 22px -20px rgba(233, 97, 43, 0.55);
+  border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+  box-shadow: 0 12px 22px -20px rgba(26, 35, 48, 0.55);
   transform: translateY(-1px);
   outline: none;
 }
@@ -202,8 +202,8 @@ onMounted(() => {
 }
 
 .add-sheet__item.is-picked {
-  border-color: var(--orange);
-  background: var(--orange-soft);
+  border-color: var(--teal);
+  background: var(--teal-soft);
   opacity: 1;
 }
 
@@ -223,8 +223,8 @@ onMounted(() => {
 .add-sheet__item-category {
   padding: 1px 7px;
   border-radius: 6px;
-  background: #f2f4f7;
-  color: var(--muted-strong, #5d6873);
+  background: #F2F4F7;
+  color: var(--muted-strong, #5D6873);
   font-size: 10.5px;
   line-height: 1.6;
 }
@@ -245,15 +245,15 @@ onMounted(() => {
 .add-sheet__tag {
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--orange-soft);
-  color: var(--orange-ink);
+  background: var(--teal-soft);
+  color: var(--teal-ink);
   font-size: 10px;
   line-height: 1.65;
 }
 
 .add-sheet__tag--soft {
-  background: var(--blue-soft);
-  color: var(--blue-ink);
+  background: var(--ocean-soft);
+  color: var(--ocean-ink);
 }
 
 .add-sheet__foot {
