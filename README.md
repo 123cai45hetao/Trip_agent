@@ -155,6 +155,9 @@ npm test
 - P6 清单式编辑手测：`docs/P6_清单式编辑_测试用例.xlsx`（43 条：界面/锁定/删除/添加/移动/优化/手填预算/自定义酒店/系统分享 + 执行统计 + 缺陷记录）
 - 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
 - 部署上线：`docs/部署上线.md`（魔搭 ModelScope Docker 创空间：创建、推送、环境变量、`/mnt/workspace` 数据库坑、更新与限制）
+- **UI 常用设计稿**：`docs/UI常用设计稿.html`（v0.5 色板 / 字体 / 组件 / 移动端适配，可复用到其它项目）
+- **Agent 项目实践路线**：`docs/Agent项目实践路线.md`（从选题到部署的 10 个阶段，做下一个 Agent 项目按它走）
+- **Agent 项目注意事项**：`docs/Agent项目注意事项.md`（本项目的真实踩坑清单：模型、外部服务、部署、前端、协作）
 - 离线测试：`tests/`（300 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest 124 条，前端状态机、组件与结果页编辑接线测试）
 
 ## 已知限制
@@ -163,4 +166,5 @@ npm test
 - 知识库是 JSON 关键词 / 属性匹配（节假日 + 城市词条 + 城市景点库），不是向量检索；城市景点库已收录 30 城、共 750 个景点（`knowledge/city_spots.json`，每城 25 个；字段为 name / aliases / category / activities / tags / best_for；仍可继续扩到每城 40 个）。新增景点均经同程程心核实，同程未收录的再用腾讯地点搜索兜底。
 - `docs/prompts.md` 中的 AGENT_SYSTEM / EXPLAIN_DAY 提示词尚未接入节点；9 个工具与 explain_day 未实现。
 - 地图底图依赖腾讯地图 JavaScript API GL 的合法浏览器 key 与域名白名单；后端 WebService key 的 POI 配额耗尽时，行程仍可能生成但地图降级为示意。没有真实 key 的自动化验证使用 fake SDK，不等于线上底图验收。
-- 已部署为魔搭创空间免费演示实例（空闲可能休眠、容器重建会清空 SQLite 会话；线上地图 key 暂未做运行期注入，地图区域显示路线示意）；无登录鉴权、无多副本；会话结果按 `thread_id` 隔离，请勿把 `thread_id` 当作安全凭据。
+- 已部署为魔搭创空间免费演示实例（空闲可能休眠、容器重建会清空 SQLite 会话）；线上地图底图由环境变量 `TENCENT_MAP_JS_KEY` 经 `GET /api/config` 运行期下发，缺 key 或 SDK 加载失败时降级为明确标注的路线示意；无登录鉴权、无多副本；会话结果按 `thread_id` 隔离，请勿把 `thread_id` 当作安全凭据。
+- 视觉规范（2026-12-29 起 v0.5）：海盐蓝 `#4A6ED2` 主色 + 晴空蓝 `#52A5E8` 辅色 + 鸢尾紫/沙金点缀 + 冷雾白底；完整色板、组件与移动端规则见 `docs/UI常用设计稿.html`。
