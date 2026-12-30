@@ -67,7 +67,7 @@ knowledge/      holidays.json（2026/2027）、city_terms.json（5 城 × 30 词
 scripts/        parse → research → select → route → compose 分步脚本 + kb_demo
 frontend/       Vue 3 + Vite + TypeScript 正式前端（首页 / 追问 / 进度 / 结果 / 真实腾讯地图 / 脱敏分享；含 Vitest 测试）
 streamlit_app.py Streamlit 测试页（HTTP 调 FastAPI；分阶段进度、追问、知识库/诊断、每天一 tab、天气/预算/引用）
-docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、前端交接说明.md、openapi.json、详细设计.html、需求与验收清单、联调/修复验收测试用例 xlsx、部署上线.md、archive/（历史测试用例归档）
+docs/           prompts.md（7 段提示词 + 字段约定 + 校验规格）、openapi.json、详细设计.html、主流程图.html、部署上线.md、测试用例 xlsx、archive/（历史测试用例归档）
 tests/          pytest 离线测试（300 条，全 mock）；前端测试与依赖见 frontend/package.json
 Dockerfile      生产镜像（多阶段：构建前端 → 运行 FastAPI 同源托管前端与接口，默认端口 7860 适配魔搭创空间）
 requirements-streamlit.txt  可选 Streamlit 测试页依赖（后端运行不需要）
@@ -148,16 +148,13 @@ npm test
 - 文档导航：`docs/README.md`（按设计 / 测试 / 部署 / 截图分类的索引）
 - 提示词与字段约定：`docs/prompts.md`（代码按标题正则加载，唯一维护源）
 - 详细设计：`docs/详细设计.html`（v0.19，含第 15 节后端与持久化）
-- 前端交接资料：`docs/前端交接说明.md`（第 9 节为真实腾讯地图增补）、`docs/openapi.json`（接口契约、状态机、字段、视觉与验收清单）
+- 接口契约：`docs/openapi.json`（接口、状态机、字段）
 - 前端说明：`frontend/README.md`（启动、环境变量、真实地图和降级边界、测试）
-- 需求与验收：`docs/项目需求与验收清单.md`（31 条，REQ-A1–H3）；联调测试用例：`docs/拾程_前后端联调测试用例.xlsx`（44 条 + 边界值矩阵 16 项 + 执行统计 + 缺陷记录）
+- 联调测试用例：`docs/拾程_前后端联调测试用例.xlsx`（44 条 + 边界值矩阵 16 项 + 执行统计 + 缺陷记录）
 - 本轮修复验收：`docs/拾程_修复验收测试用例.xlsx`（42 条，对应本轮问题 #1–#7、#9 + 边界值矩阵 18 项 + 执行统计 + 缺陷记录）
 - P6 清单式编辑手测：`docs/P6_清单式编辑_测试用例.xlsx`（43 条：界面/锁定/删除/添加/移动/优化/手填预算/自定义酒店/系统分享 + 执行统计 + 缺陷记录）
 - 归档测试用例：`docs/archive/`（早期 LangGraph 流程 108 条、功能与边界 47 条，已被需求验收清单与前后端联调用例取代）
 - 部署上线：`docs/部署上线.md`（魔搭 ModelScope Docker 创空间：创建、推送、环境变量、`/mnt/workspace` 数据库坑、更新与限制）
-- **UI 常用设计稿**：`docs/UI常用设计稿.html`（v0.5 色板 / 字体 / 组件 / 移动端适配，可复用到其它项目）
-- **Agent 项目实践路线**：`docs/Agent项目实践路线.md`（从选题到部署的 10 个阶段，做下一个 Agent 项目按它走）
-- **Agent 项目注意事项**：`docs/Agent项目注意事项.md`（本项目的真实踩坑清单：模型、外部服务、部署、前端、协作）
 - 离线测试：`tests/`（300 条，mock 掉所有外部接口与 LLM）；`frontend/src/**/*.spec.ts`（Vitest 124 条，前端状态机、组件与结果页编辑接线测试）
 
 ## 已知限制
@@ -167,4 +164,4 @@ npm test
 - `docs/prompts.md` 中的 AGENT_SYSTEM / EXPLAIN_DAY 提示词尚未接入节点；9 个工具与 explain_day 未实现。
 - 地图底图依赖腾讯地图 JavaScript API GL 的合法浏览器 key 与域名白名单；后端 WebService key 的 POI 配额耗尽时，行程仍可能生成但地图降级为示意。没有真实 key 的自动化验证使用 fake SDK，不等于线上底图验收。
 - 已部署为魔搭创空间免费演示实例（空闲可能休眠、容器重建会清空 SQLite 会话）；线上地图底图由环境变量 `TENCENT_MAP_JS_KEY` 经 `GET /api/config` 运行期下发，缺 key 或 SDK 加载失败时降级为明确标注的路线示意；无登录鉴权、无多副本；会话结果按 `thread_id` 隔离，请勿把 `thread_id` 当作安全凭据。
-- 视觉规范（2026-12-29 起 v0.5）：海盐蓝 `#4A6ED2` 主色 + 晴空蓝 `#52A5E8` 辅色 + 鸢尾紫/沙金点缀 + 冷雾白底；完整色板、组件与移动端规则见 `docs/UI常用设计稿.html`。
+- 视觉规范（2026-12-29 起 v0.5）：海盐蓝 `#4A6ED2` 主色 + 晴空蓝 `#52A5E8` 辅色 + 鸢尾紫/沙金点缀 + 冷雾白底；实现以 `frontend/src/styles/tokens.css` 为准。
